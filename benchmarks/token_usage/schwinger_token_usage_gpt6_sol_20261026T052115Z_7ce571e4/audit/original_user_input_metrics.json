@@ -1,0 +1,22 @@
+{
+  "characters": 1039,
+  "clarification_answer_tokens": 0,
+  "clarification_count": 0,
+  "content_sha256": "8e2cff434af26318f51555911c011ff6170567f1d1582836fa79fade7c7118cc",
+  "encoding": "o200k_base",
+  "fields": [
+    "continuum_conventions",
+    "external_states",
+    "model",
+    "observable",
+    "parameters"
+  ],
+  "is_estimate": true,
+  "original_user_input_tokens": 316,
+  "schema_version": "1.0",
+  "scope": "Submitted scientific fields counted once, excluding execution settings, system prompts, generated questions, agent outputs, retries and repeated context. Clarification answers are separate. This measures input length, not scientific complexity or billed API usage.",
+  "serialization": "compact sorted Unicode JSON; includes field names and punctuation",
+  "source": "submitted_config",
+  "status": "counted",
+  "tokenizer_version": "0.14.0"
+}

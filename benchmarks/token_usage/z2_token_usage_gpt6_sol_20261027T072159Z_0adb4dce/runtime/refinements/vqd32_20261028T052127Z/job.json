@@ -1,0 +1,15 @@
+{
+  "workflow_root": "workflow",
+  "job_directory": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/vqd32_20261028T052127Z",
+  "source_result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T155045Z/result.json",
+  "source_result_sha256": "1c30a860761cd73317c9593c8904c58fac8211d609a13813a052db18f09cbccc",
+  "adapter": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/adapters/StatePreparationAdapter_20261027T072159Z_0adb4dce.py",
+  "log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/vqe_vqd32_20261028T052127Z.log",
+  "depth": 32,
+  "max_iterations": 1200,
+  "penalty_strength": 72.60000000000001,
+  "benchmark_source": "benchmarks/z2/runtime/VQE_Runtime_Result_20260920T073518Z_799c77bd.json",
+  "objective": "energy + beta * squared overlap with frozen current vacuum",
+  "method": "BFGS",
+  "gtol": 1e-08
+}

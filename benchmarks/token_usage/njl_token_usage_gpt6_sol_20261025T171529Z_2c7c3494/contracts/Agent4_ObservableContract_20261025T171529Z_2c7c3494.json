@@ -1,0 +1,770 @@
+{
+  "adapter_interface": {
+    "assignment_rule": "One immutable sample_values mapping with exactly z_index; validate using assignment_and_indices. The runtime, not this builder, iterates assignments. If z_index!=0 require positive integer trotter_steps=N_T; if z_index=0 omit evolution and do not use trotter_steps.",
+    "builder": "build_observable_measurements",
+    "builder_signature": "build_observable_measurements(state_circuits, trotter_steps, sample_values)",
+    "reconstructor": "reconstruct_observable",
+    "return_rule": "Return exactly the sixteen measurement.circuit_recipes in measurement.circuit_recipe_ids order, each with its declared ancilla-Z readout_pauli. reconstruct_observable consumes an expectation mapping keyed by exactly those sixteen IDs and the same sample_values."
+  },
+  "contract_type": "observable_measurement",
+  "literature_sources": [
+    {
+      "applicability": "modified: motivates ancilla matrix-element measurement and finite second-order evolution; its gauge transporter, mapped operator, and ODR normalization are not used",
+      "locator": "Quantum Computations, paragraphs (1) and (3), and equation (OO2)",
+      "source_path": "arXiv-2506.16829v2/QCPDF.tex"
+    }
+  ],
+  "measurement": {
+    "ancilla_qubits": 1,
+    "branch_overlap": "c_(label,A,B)=<U_label 0|U(z_index*a)^dagger M_(p_z,A) U(z_index*a) M_(p_0,B)|U_label 0>; real readout is Re(c), S-dagger then H readout is +Im(c)",
+    "circuit_recipe_ids": [
+      "hadron_XX_real",
+      "hadron_XX_imag",
+      "hadron_XY_real",
+      "hadron_XY_imag",
+      "hadron_YX_real",
+      "hadron_YX_imag",
+      "hadron_YY_real",
+      "hadron_YY_imag",
+      "vacuum_XX_real",
+      "vacuum_XX_imag",
+      "vacuum_XY_real",
+      "vacuum_XY_imag",
+      "vacuum_YX_real",
+      "vacuum_YX_imag",
+      "vacuum_YY_real",
+      "vacuum_YY_imag"
+    ],
+    "circuit_recipes": [
+      {
+        "component": "real",
+        "operations": [
+          {
+            "bindings": {
+              "A": "X",
+              "B": "X",
+              "component": "real",
+              "label": "hadron"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "hadron_XX_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "bindings": {
+              "A": "X",
+              "B": "X",
+              "component": "imag",
+              "label": "hadron"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "hadron_XX_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "bindings": {
+              "A": "X",
+              "B": "Y",
+              "component": "real",
+              "label": "hadron"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "hadron_XY_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "bindings": {
+              "A": "X",
+              "B": "Y",
+              "component": "imag",
+              "label": "hadron"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "hadron_XY_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "bindings": {
+              "A": "Y",
+              "B": "X",
+              "component": "real",
+              "label": "hadron"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "hadron_YX_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "bindings": {
+              "A": "Y",
+              "B": "X",
+              "component": "imag",
+              "label": "hadron"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "hadron_YX_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "bindings": {
+              "A": "Y",
+              "B": "Y",
+              "component": "real",
+              "label": "hadron"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "hadron_YY_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "bindings": {
+              "A": "Y",
+              "B": "Y",
+              "component": "imag",
+              "label": "hadron"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "hadron_YY_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "bindings": {
+              "A": "X",
+              "B": "X",
+              "component": "real",
+              "label": "vacuum"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "vacuum_XX_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "bindings": {
+              "A": "X",
+              "B": "X",
+              "component": "imag",
+              "label": "vacuum"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "vacuum_XX_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "bindings": {
+              "A": "X",
+              "B": "Y",
+              "component": "real",
+              "label": "vacuum"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "vacuum_XY_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "bindings": {
+              "A": "X",
+              "B": "Y",
+              "component": "imag",
+              "label": "vacuum"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "vacuum_XY_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "bindings": {
+              "A": "Y",
+              "B": "X",
+              "component": "real",
+              "label": "vacuum"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "vacuum_YX_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "bindings": {
+              "A": "Y",
+              "B": "X",
+              "component": "imag",
+              "label": "vacuum"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "vacuum_YX_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "bindings": {
+              "A": "Y",
+              "B": "Y",
+              "component": "real",
+              "label": "vacuum"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "vacuum_YY_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "bindings": {
+              "A": "Y",
+              "B": "Y",
+              "component": "imag",
+              "label": "vacuum"
+            },
+            "operation": "compose",
+            "reference": "same_state_trajectory"
+          }
+        ],
+        "readout_pauli": "Z[anc] tensor I[data]",
+        "recipe_id": "vacuum_YY_imag"
+      }
+    ],
+    "components": [
+      "real",
+      "imag"
+    ],
+    "per_recipe_resources": {
+      "ancillas": "1",
+      "depth_scaling": "D_prep(label)+O(L)+O(N_T) for parallel disjoint-link layers",
+      "endpoint_control_two_qubit_gates": "p_z+L+2",
+      "evolution_two_qubit_upper_count": "0 if z_index=0; otherwise 4*L*(N_T+1)+16*(L-1)*N_T+8*(2*n_0+n_1)*N_T, n_e=# {k in 0,...,L-2 : k mod 2=e}",
+      "state_preparation": "one U_label; include its supplied two-qubit count C_prep(label) and depth D_prep(label)",
+      "total_logical_two_qubit_upper_count": "C_prep(label)+p_z+L+2+C_evolution"
+    },
+    "protocol_id": "njl_ordered_lightlike_same_state_majorana_common_evolution",
+    "readout_pauli_rule": "Z on anc and I on every data qubit; with qubit-label strings ordered from 2*L down to 0, this is Z followed by 2*L copies of I when anc has logical index 2*L"
+  },
+  "operator_recipes": [
+    {
+      "id": "assignment_and_indices",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "require sample_values has exactly the key z_index; z_index is an integer in [-(L-1)/2,(L-1)/2]; L is odd and positive; a>0",
+          "operation": "validate_single_assignment",
+          "targets": []
+        },
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "p_z=2*(z_index+(L-1)/2)+1; p_0=L; link k=j+(L-1)/2 for j=-(L-1)/2,...,(L-3)/2; t=z_index*a",
+          "operation": "define_indices",
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "controlled_M_u_A",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [
+            "anc"
+          ],
+          "gate": "controlled-Z[q]",
+          "operation": "for q=0,...,u-1 in increasing order",
+          "targets": [
+            "q"
+          ]
+        },
+        {
+          "angle": null,
+          "controls": [
+            "anc"
+          ],
+          "gate": "controlled-A[u], A is the bound value X or Y",
+          "operation": "apply",
+          "targets": [
+            "u"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onsite_O",
+      "operations": [
+        {
+          "angle": "tau*(m+r/a)",
+          "controls": [],
+          "gate": "exp(-i*tau*(m+r/a)*G_R(p,p+1)); G_R(p,q)=(S_XX(p,q)+S_YY(p,q))/2",
+          "operation": "for j=-(L-1)/2,...,(L-1)/2, independently on disjoint sites; p=2*(j+(L-1)/2)",
+          "targets": [
+            "p",
+            "p+1"
+          ]
+        },
+        {
+          "angle": "tau*g/(2*a)",
+          "controls": [],
+          "gate": "exp(-i*tau*g*Z[p]*Z[p+1]/(2*a))",
+          "operation": "for the same j; commutes with the preceding on-site factor",
+          "targets": [
+            "p",
+            "p+1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kinetic_K_e",
+      "operations": [
+        {
+          "angle": "tau*(1-2*s)/(2*a)",
+          "controls": [],
+          "gate": "exp(-i*tau*(1-2*s)*G_I(p,q)/(2*a)); G_I(p,q)=(S_XY(p,q)-S_YX(p,q))/2",
+          "operation": "for k=0,...,L-2 with k mod 2=e, j=k-(L-1)/2; for s=0,1; p=2*k+s; q=p+2; disjoint fermionic pairs within this layer",
+          "targets": [
+            "p",
+            "q",
+            "all Jordan-Wigner parity qubits strictly between p and q"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wilson_W_e",
+      "operations": [
+        {
+          "angle": "-tau*r/(2*a)",
+          "controls": [],
+          "gate": "exp(+i*tau*r*G_R(p,p+3)/(2*a))",
+          "operation": "for k=0,...,L-2 with k mod 2=e; p=2*k; disjoint fermionic pairs within this layer",
+          "targets": [
+            "p",
+            "p+3",
+            "all Jordan-Wigner parity qubits strictly between p and p+3"
+          ]
+        },
+        {
+          "angle": "-tau*r/(2*a)",
+          "controls": [],
+          "gate": "exp(+i*tau*r*G_R(p+1,p+2)/(2*a))",
+          "operation": "for the same k and p; commutes with the preceding disjoint-pair factor",
+          "targets": [
+            "p+1",
+            "p+2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "common_evolution",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "identity: omit all evolution operations",
+          "operation": "if z_index=0",
+          "targets": []
+        },
+        {
+          "angle": "z_index*a/N_T",
+          "controls": [],
+          "gate": "execute time_evolution.step_operations with positive integer N_T=trotter_steps and signed tau=z_index*a/N_T; no controlled evolution",
+          "operation": "if z_index!=0",
+          "targets": [
+            "all 2*L data qubits"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same_state_trajectory",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "prepare_label: apply the bound U_label once to |0^(2L)>; initialize anc in |0> and apply H[anc]",
+          "operation": "compose",
+          "targets": [
+            "all 2*L data qubits",
+            "anc"
+          ]
+        },
+        {
+          "angle": null,
+          "controls": [
+            "anc"
+          ],
+          "gate": "controlled endpoint B=M_(p_0,B)",
+          "operation": "compose controlled_M_u_A with u=p_0 and A=bound B",
+          "targets": [
+            "0,...,p_0"
+          ]
+        },
+        {
+          "angle": "z_index*a/N_T if z_index!=0; otherwise null",
+          "controls": [],
+          "gate": "common_evolution",
+          "operation": "compose",
+          "targets": [
+            "all 2*L data qubits"
+          ]
+        },
+        {
+          "angle": null,
+          "controls": [
+            "anc"
+          ],
+          "gate": "controlled endpoint A=M_(p_z,A)",
+          "operation": "compose controlled_M_u_A with u=p_z and A=bound A",
+          "targets": [
+            "0,...,p_z"
+          ]
+        },
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "S-dagger or identity",
+          "operation": "if bound component=imag apply S-dagger[anc]; if real do nothing",
+          "targets": [
+            "anc"
+          ]
+        },
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "H[anc]; Estimator readout is Z[anc] with identity on every data qubit",
+          "operation": "apply",
+          "targets": [
+            "anc"
+          ]
+        }
+      ]
+    }
+  ],
+  "reconstruction": {
+    "output_components": [
+      "real",
+      "imag"
+    ],
+    "rule": "For every ID read its Estimator expectation v_ID. For each output component sum that component's coefficient below times v_ID. This is D=(2/a)*[<hadron|c_z^dagger(t)c_0|hadron>-<vacuum|c_z^dagger(t)c_0|vacuum>]; endpoint factors 1/2 each are included in the listed 1/(2*a) weights. Do not add a separate identity-phase or vacuum counterterm.",
+    "terms": [
+      {
+        "coefficient": {
+          "imag": "0",
+          "real": "1/(2*a)"
+        },
+        "recipe_id": "hadron_XX_real"
+      },
+      {
+        "coefficient": {
+          "imag": "1/(2*a)",
+          "real": "0"
+        },
+        "recipe_id": "hadron_XX_imag"
+      },
+      {
+        "coefficient": {
+          "imag": "1/(2*a)",
+          "real": "0"
+        },
+        "recipe_id": "hadron_XY_real"
+      },
+      {
+        "coefficient": {
+          "imag": "0",
+          "real": "-1/(2*a)"
+        },
+        "recipe_id": "hadron_XY_imag"
+      },
+      {
+        "coefficient": {
+          "imag": "-1/(2*a)",
+          "real": "0"
+        },
+        "recipe_id": "hadron_YX_real"
+      },
+      {
+        "coefficient": {
+          "imag": "0",
+          "real": "1/(2*a)"
+        },
+        "recipe_id": "hadron_YX_imag"
+      },
+      {
+        "coefficient": {
+          "imag": "0",
+          "real": "1/(2*a)"
+        },
+        "recipe_id": "hadron_YY_real"
+      },
+      {
+        "coefficient": {
+          "imag": "1/(2*a)",
+          "real": "0"
+        },
+        "recipe_id": "hadron_YY_imag"
+      },
+      {
+        "coefficient": {
+          "imag": "0",
+          "real": "-1/(2*a)"
+        },
+        "recipe_id": "vacuum_XX_real"
+      },
+      {
+        "coefficient": {
+          "imag": "-1/(2*a)",
+          "real": "0"
+        },
+        "recipe_id": "vacuum_XX_imag"
+      },
+      {
+        "coefficient": {
+          "imag": "-1/(2*a)",
+          "real": "0"
+        },
+        "recipe_id": "vacuum_XY_real"
+      },
+      {
+        "coefficient": {
+          "imag": "0",
+          "real": "1/(2*a)"
+        },
+        "recipe_id": "vacuum_XY_imag"
+      },
+      {
+        "coefficient": {
+          "imag": "1/(2*a)",
+          "real": "0"
+        },
+        "recipe_id": "vacuum_YX_real"
+      },
+      {
+        "coefficient": {
+          "imag": "0",
+          "real": "-1/(2*a)"
+        },
+        "recipe_id": "vacuum_YX_imag"
+      },
+      {
+        "coefficient": {
+          "imag": "0",
+          "real": "-1/(2*a)"
+        },
+        "recipe_id": "vacuum_YY_real"
+      },
+      {
+        "coefficient": {
+          "imag": "-1/(2*a)",
+          "real": "0"
+        },
+        "recipe_id": "vacuum_YY_imag"
+      }
+    ]
+  },
+  "schema_version": "1.1",
+  "state_labels": [
+    "hadron",
+    "vacuum"
+  ],
+  "state_preparation_interface": {
+    "declaration": "For each label independently, U_label|0^(2L)> is the resolved named eigenstate. No inverse, controlled, or multiplexed U_label is used.",
+    "required_operations": [
+      "prepare_hadron",
+      "prepare_vacuum"
+    ],
+    "treat_as_black_box": true
+  },
+  "time_evolution": {
+    "accuracy_comparison": "The selected symmetric formula has global O(|z_index*a|^3/N_T^2) product-formula error at fixed finite system, with a model-dependent commutator constant. A fourth-order composition can improve asymptotic order but requires additional signed second-order substeps; compare noiseless error versus total logical two-qubit gates at equal target accuracy rather than assuming a winner.",
+    "logical_two_qubit_comparison": {
+      "independent_pauli_ladders_same_fused_schedule": "6*L*(N_T+1)+32*(L-1)*N_T+16*(2*n_0+n_1)*N_T",
+      "structured": "4*L*(N_T+1)+16*(L-1)*N_T+8*(2*n_0+n_1)*N_T",
+      "supplied_L_5": "structured 132*N_T+20; independent-Pauli 254*N_T+30; exclude preparation and endpoint controls"
+    },
+    "method": "second-order symmetric product formula of exact commuting onsite factors and parity-dressed number-preserving quadratic two-mode blocks; z_index=0 is an exact identity special case",
+    "primitive_rule": "S_AB(p,q) has A at p, B at q, Z strictly between, I elsewhere. A G_R or G_I exponential is a two-mode number-preserving hopping block dressed by that exact shared Jordan-Wigner parity; compute the parity once, apply the exact two-mode block, and uncompute. The onsite ZZ factor is an exact commuting two-qubit phase. No interacting ZZ factor is labeled Gaussian.",
+    "recommended_test_steps": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "required": true,
+    "step_operations": [
+      {
+        "angle": "z_index*a/N_T",
+        "gate": "classical scalar definition",
+        "operation": "set signed tau=z_index*a/N_T; if z_index=0 skip all following operations",
+        "targets": []
+      },
+      {
+        "angle": "tau/2",
+        "gate": "onsite_O",
+        "operation": "compose onsite_O(tau/2) once",
+        "targets": [
+          "all retained sites"
+        ]
+      },
+      {
+        "angle": "tau/2",
+        "gate": "kinetic_K_e",
+        "operation": "repeat k=0,...,N_T-1 in increasing order: compose kinetic_K_e(tau/2) with e=0",
+        "targets": [
+          "even-indexed retained links"
+        ]
+      },
+      {
+        "angle": "tau/2",
+        "gate": "kinetic_K_e",
+        "operation": "within each repetition compose kinetic_K_e(tau/2) with e=1",
+        "targets": [
+          "odd-indexed retained links"
+        ]
+      },
+      {
+        "angle": "tau/2",
+        "gate": "wilson_W_e",
+        "operation": "within each repetition compose wilson_W_e(tau/2) with e=0",
+        "targets": [
+          "even-indexed retained links"
+        ]
+      },
+      {
+        "angle": "tau",
+        "gate": "wilson_W_e",
+        "operation": "within each repetition compose wilson_W_e(tau) with e=1; this is the fused symmetric midpoint",
+        "targets": [
+          "odd-indexed retained links"
+        ]
+      },
+      {
+        "angle": "tau/2",
+        "gate": "wilson_W_e",
+        "operation": "within each repetition compose wilson_W_e(tau/2) with e=0",
+        "targets": [
+          "even-indexed retained links"
+        ]
+      },
+      {
+        "angle": "tau/2",
+        "gate": "kinetic_K_e",
+        "operation": "within each repetition compose kinetic_K_e(tau/2) with e=1",
+        "targets": [
+          "odd-indexed retained links"
+        ]
+      },
+      {
+        "angle": "tau/2",
+        "gate": "kinetic_K_e",
+        "operation": "within each repetition compose kinetic_K_e(tau/2) with e=0",
+        "targets": [
+          "even-indexed retained links"
+        ]
+      },
+      {
+        "angle": "tau",
+        "gate": "onsite_O",
+        "operation": "within each repetition, only if k<N_T-1, compose onsite_O(tau); this is the explicitly fused inter-step boundary",
+        "targets": [
+          "all retained sites"
+        ]
+      },
+      {
+        "angle": "tau/2",
+        "gate": "onsite_O",
+        "operation": "after the repetitions compose onsite_O(tau/2) once",
+        "targets": [
+          "all retained sites"
+        ]
+      }
+    ],
+    "step_symbol": "N_T",
+    "symmetry_preservation_rule": "Each declared block commutes with Q_qc and preserves every occupied-number sector at every positive N_T; do not restrict Majorana intermediate branches to the external sector. Charge conjugation C is preserved blockwise. Link-parity layer ordering need not preserve P at finite N_T; compare P-conjugated finite-step results and require convergence to the exact P-symmetric evolution. Antiunitary T, exact PT, and external-state discrete eigenvalues provide no assumed correlator identity. Do not impose spatial translation or Lorentz boost.",
+    "target": "U(t)=exp(-i*t*H_qc), t=z_index*a, including the coalesced identity -L*g/(2*a); its common scalar phase cancels in the selected branch overlap"
+  }
+}

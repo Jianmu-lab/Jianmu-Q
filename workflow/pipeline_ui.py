@@ -20,6 +20,8 @@ from pipeline_runtime import (
     validate_config,
 )
 from pipeline_support import atomic_json_write
+from user_input_metrics import load_user_input_metrics
+from observable_expression import infer_observable_expression, ExpressionInputError
 from llm_support import (
     DEFAULT_UI_MODEL, MODEL_PRESETS_BY_PROVIDER,
     api_key_for_model, api_key_variable, provider_for_model,
@@ -358,6 +360,7 @@ def build_user_config(
     states: Mapping[str, Any] | None = None,
     matrix_elements: Sequence[Mapping[str, Any]] | None = None,
     clarifications: Sequence[Mapping[str, Any]] | None = None,
+    expression_driven: bool = False,
 ) -> Dict[str, Any]:
     """Build exactly the concise, five-category user configuration."""
     for label, value in (("model", model), ("expression", expression),
@@ -373,16 +376,30 @@ def build_user_config(
             raise UIInputError("states cannot be empty")
         if not matrix_elements:
             raise UIInputError("named states require matrix_elements")
+    grid = rows_to_grid(grid_rows)
+    if expression_driven:
+        try:
+            inferred = infer_observable_expression(expression)
+        except ExpressionInputError as error:
+            raise UIInputError(str(error)) from error
+        if set(grid) != set(inferred["variables"]):
+            raise UIInputError("Provide values for exactly these coordinates: {}".format(
+                ", ".join(inferred["variables"]) or "none (fixed positions)"))
+        operators = inferred["operators"]
+        transporters = inferred["transporters"]
+    else:
+        operators = rows_to_operators(operator_rows)
+        transporters = rows_to_transporters(transporter_rows)
     observable: Dict[str, Any] = {
         "expression": expression.strip(),
         "ordering": ordering.strip() or "as_written",
-        "operators": rows_to_operators(operator_rows),
-        "position_grid": rows_to_grid(grid_rows),
+        "operators": operators,
+        "position_grid": grid,
         "components": list(components),
         "maximum_points": int(maximum_points),
         "coordinate_convention": coordinate_mode,
     }
-    transporters = rows_to_transporters(transporter_rows)
+    observable["input_mode"] = "expression" if expression_driven else "manual"
     if transporters:
         observable["transporters"] = transporters
     constraint_items = [line.strip() for line in constraints.splitlines() if line.strip()]
@@ -570,6 +587,7 @@ def config_to_ui_defaults(config: Mapping[str, Any] | None) -> Dict[str, Any]:
             "expression", r"\bar{\psi}(z n) W(z n,0) \psi(0), n^mu=(1,1)"
         )),
         "operator_rows": operator_rows,
+        "manual_observable": observable.get("input_mode") == "manual",
         "grid_rows": grid_rows,
         "transporter_rows": transporter_rows,
         "include_transporters": bool(transporters),
@@ -886,55 +904,85 @@ def render_app() -> None:
         value=defaults["expression"],
         help=(
             'Describe the complete observable using text or LaTeX, for example '
-            r"\bar{\psi}(z)W(z,0)\psi(0)。"
+            r"\bar{\psi}(z)W(z,0)\psi(0)."
         ),
     )
-    operator_rows = st.data_editor(
-        defaults["operator_rows"],
-        num_rows="dynamic",
-        width="stretch",
-        key="observable_operators",
-        column_config={
-            "id": st.column_config.TextColumn(
-                'ID (optional)',
-                help='Unique operator label. Transporter endpoints refer to these labels.',
-            ),
-            "operator": st.column_config.TextColumn(
-                'Operator',
-                required=True,
-                help='Operator name or LaTeX expression, for example \\psi, \\bar{\\psi} or O_1.',
-            ),
-            "position": st.column_config.TextColumn(
-                'Position', required=True,
-                help=(
-                    'Use t_index=z_index, x_index=0 or a JSON object such as '
-                    '{"t_index":"z_index","x_index":0}。'
+    manual_observable = st.checkbox(
+        'Advanced operator and Wilson-line editing',
+        value=bool(defaults.get("manual_observable", False)),
+        help='Use explicit insertions for unusual notation, ambiguous endpoints, or custom Wilson paths.',
+    )
+    expression_driven = not manual_observable
+    operator_rows = []
+    if expression_driven:
+        try:
+            inferred = infer_observable_expression(expression)
+        except ExpressionInputError as error:
+            st.warning(str(error))
+            inferred = {"variables": [], "transporters": [], "operators": []}
+        saved_grid = {row["variable"]: row["values"] for row in defaults["grid_rows"]}
+        grid_rows = []
+        for variable in inferred["variables"]:
+            values = st.text_input(
+                'Values for {}'.format(variable),
+                value=saved_grid.get(variable, saved_grid.get(variable + "_index", "")),
+                key='coordinate_values_' + variable,
+                help='Lattice indices: -2,-1,0,1,2 or 0:L-1. For coordinate vectors use [[0,0],[1,1]].',
+            )
+            grid_rows.append({"variable": variable, "values": values})
+        st.caption('Operator positions and Wilson endpoints come from the expression. Fixed zeros require no input. Grid endpoints are inclusive.')
+        if inferred["transporters"]:
+            st.caption('Wilson lines use straight continuum segments and an explicitly ordered lattice staircase chosen during discretization. Enable advanced editing for a custom path.')
+        with st.expander('Detected observable structure'):
+            st.json(inferred)
+    else:
+        operator_rows = st.data_editor(
+            defaults["operator_rows"],
+            num_rows="dynamic",
+            width="stretch",
+            key="observable_operators",
+            column_config={
+                "id": st.column_config.TextColumn(
+                    'ID (optional)',
+                    help='Unique operator label. Transporter endpoints refer to these labels.',
                 ),
-            ),
-        },
-    )
-    grid_rows = st.data_editor(
-        defaults["grid_rows"] or [{"variable": "", "values": ""}],
-        num_rows="dynamic",
-        width="stretch",
-        key="position_grid",
-        column_config={
-            "variable": st.column_config.TextColumn(
-                'Grid variable',
-                help='Match a variable used in operator positions, for example z_index.',
-            ),
-            "values": st.column_config.TextColumn(
-                'Values',
-                help='Use a range such as 0:L-1 or discrete points such as 1,3,5. Range endpoints are inclusive.',
-            ),
-        },
-    )
-    st.caption(
-        'Grid endpoints are inclusive. `0:L-1` expands using the integer model parameter L. '
-        'Symbols must match parameter names or aliases following a colon. For '
-        'global observables such as the Hamiltonian, use `global` as the position and leave the grid empty. '
-        'Blank template rows are omitted; an empty grid gives one sample with no coordinates.'
-    )
+                "operator": st.column_config.TextColumn(
+                    'Operator',
+                    required=True,
+                    help='Operator name or LaTeX expression, for example \\psi, \\bar{\\psi} or O_1.',
+                ),
+                "position": st.column_config.TextColumn(
+                    'Position', required=True,
+                    help=(
+                        'Use t_index=z_index, x_index=0 or a JSON object such as '
+                        '{"t_index":"z_index","x_index":0}.'
+                    ),
+                ),
+            },
+        )
+        grid_rows = st.data_editor(
+            defaults["grid_rows"] or [{"variable": "", "values": ""}],
+            num_rows="dynamic",
+            width="stretch",
+            key="position_grid",
+            column_config={
+                "variable": st.column_config.TextColumn(
+                    'Grid variable',
+                    help='Match a variable used in operator positions, for example z_index.',
+                ),
+                "values": st.column_config.TextColumn(
+                    'Values',
+                    help='Use a range such as 0:L-1 or discrete points such as 1,3,5. Range endpoints are inclusive.',
+                ),
+            },
+        )
+        st.caption(
+            'Grid endpoints are inclusive. `0:L-1` expands using the integer model parameter L. '
+            'Symbols must match parameter names or aliases following a colon. For '
+            'global observables such as the Hamiltonian, use `global` as the position and leave the grid empty. '
+            'Blank template rows are omitted; an empty grid gives one sample with no coordinates.'
+        )
+
 
     with st.expander('Advanced observable options'):
         lightcone_choice = st.selectbox(
@@ -1009,43 +1057,45 @@ def render_app() -> None:
             value=defaults["constraints"],
             help='Optional physical or sampling constraints, such as t_index >= 0. Enter one per line.',
         )
-        include_transporters = st.checkbox(
-            'Include gauge transporters / Wilson lines',
-            value=defaults["include_transporters"],
-            help='Enable when the observable requires gauge-covariant transport between positions.',
-        )
-        if include_transporters:
-            transporter_rows = st.data_editor(
-                defaults["transporter_rows"] or [{
-                    "id": "", "from": "", "to": "", "path": "",
-                }],
-                num_rows="dynamic",
-                width="stretch",
-                key="observable_transporters",
-                column_config={
-                    "id": st.column_config.TextColumn(
-                        "ID", required=True, help='Unique transporter label.'
-                    ),
-                    "from": st.column_config.TextColumn(
-                        'Source operator ID',
-                        required=True,
-                        help='Use an ID from the operator table.',
-                    ),
-                    "to": st.column_config.TextColumn(
-                        'Target operator ID',
-                        required=True,
-                        help='Use an ID from the operator table.',
-                    ),
-                    "path": st.column_config.TextColumn(
-                        'Path',
-                        required=True,
-                        help='Describe the path, for example straight lattice path.',
-                    ),
-                },
+        transporter_rows = []
+        if manual_observable:
+            include_transporters = st.checkbox(
+                'Include gauge transporters / Wilson lines',
+                value=defaults["include_transporters"],
+                help='Enable when the observable requires gauge-covariant transport between positions.',
             )
-            st.caption('Blank template rows are omitted. Complete all four fields to include a transporter.')
-        else:
-            transporter_rows = []
+            if include_transporters:
+                transporter_rows = st.data_editor(
+                    defaults["transporter_rows"] or [{
+                        "id": "", "from": "", "to": "", "path": "",
+                    }],
+                    num_rows="dynamic",
+                    width="stretch",
+                    key="observable_transporters",
+                    column_config={
+                        "id": st.column_config.TextColumn(
+                            "ID", required=True, help='Unique transporter label.'
+                        ),
+                        "from": st.column_config.TextColumn(
+                            'Source operator ID',
+                            required=True,
+                            help='Use an ID from the operator table.',
+                        ),
+                        "to": st.column_config.TextColumn(
+                            'Target operator ID',
+                            required=True,
+                            help='Use an ID from the operator table.',
+                        ),
+                        "path": st.column_config.TextColumn(
+                            'Path',
+                            required=True,
+                            help='Describe the path, for example straight lattice path.',
+                        ),
+                    },
+                )
+                st.caption('Blank template rows are omitted. Complete all four fields to include a transporter.')
+            else:
+                transporter_rows = []
 
     st.subheader('3. External states and matrix elements')
     state_mode = st.segmented_control(
@@ -1294,6 +1344,7 @@ def render_app() -> None:
             states=named_states,
             matrix_elements=matrix_elements,
             clarifications=defaults["clarifications"],
+            expression_driven=expression_driven,
         )
         normalized_config = validate_config(config, PROJECT_ROOT)
         config_text = json.dumps(config, ensure_ascii=False, indent=2) + "\n"
@@ -1368,6 +1419,17 @@ def render_app() -> None:
         if manifest is not None:
             status = manifest.get("status", "unknown")
             st.write('Workflow status: **{}**'.format(status))
+            run_directory = manifest.get("run_directory")
+            if isinstance(run_directory, str):
+                input_metrics = load_user_input_metrics(run_directory)
+                input_tokens = input_metrics.get("original_user_input_tokens")
+                st.metric("Original user input tokens (estimate)",
+                          input_tokens if input_tokens is not None else "N/A",
+                          help="Submitted scientific fields counted once with o200k_base; excludes system prompts and repeated agent context.")
+                st.caption("Input length in standardized JSON, including field names and UI selections/defaults; not API usage or scientific complexity.")
+                if input_metrics.get("source_note"):
+                    st.caption(input_metrics["source_note"])
+
         st.code(_tail(launch["log_path"]) or 'No log output yet', language="text")
         clarification = find_clarification(launch)
         if clarification is not None:

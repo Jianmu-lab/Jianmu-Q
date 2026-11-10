@@ -1,0 +1,81 @@
+{
+  "convergence": {
+    "details": {
+      "charged_intermediate_sector_dimension": 210,
+      "lightcone_gamma_minus": "gamma^0 - gamma^1",
+      "lightcone_normalization": 1.0,
+      "maximum_integrated_potential_hermiticity_defect": 0.0,
+      "maximum_state_residual": 2.9206692877163356e-14,
+      "maximum_temporal_wilson_unitarity_defect": 1.7255969549279752e-12,
+      "neutral_sector_dimension": 252,
+      "temporal_line_integration": "analytic signed piecewise-linear spectral integration"
+    },
+    "passed": true
+  },
+  "energy_variance": 8.53030908820945e-28,
+  "ground_state_energy": -8.146728168238681,
+  "method": "scipy_exact",
+  "observable_samples": [
+    {
+      "observable_imag": 0.1924639051884332,
+      "observable_real": 0.0038457268904512946,
+      "sample_id": "sample_0000",
+      "sample_values": {
+        "z_index": -2
+      },
+      "uncertainty_imag": 5.029206692877164e-11,
+      "uncertainty_real": 5.029206692877164e-11
+    },
+    {
+      "observable_imag": 0.18604350338024717,
+      "observable_real": 0.17442417768835694,
+      "sample_id": "sample_0001",
+      "sample_values": {
+        "z_index": -1
+      },
+      "uncertainty_imag": 5.029206692877164e-11,
+      "uncertainty_real": 5.029206692877164e-11
+    },
+    {
+      "observable_imag": 9.090496820696818e-17,
+      "observable_real": 0.3013485639197619,
+      "sample_id": "sample_0002",
+      "sample_values": {
+        "z_index": 0
+      },
+      "uncertainty_imag": 5.029206692877164e-11,
+      "uncertainty_real": 5.029206692877164e-11
+    },
+    {
+      "observable_imag": -0.18604350338022999,
+      "observable_real": 0.1744241776883539,
+      "sample_id": "sample_0003",
+      "sample_values": {
+        "z_index": 1
+      },
+      "uncertainty_imag": 5.029206692877164e-11,
+      "uncertainty_real": 5.029206692877164e-11
+    },
+    {
+      "observable_imag": -0.19246390518843395,
+      "observable_real": 0.0038457268904594855,
+      "sample_id": "sample_0004",
+      "sample_values": {
+        "z_index": 2
+      },
+      "uncertainty_imag": 5.029206692877164e-11,
+      "uncertainty_real": 5.029206692877164e-11
+    }
+  ],
+  "reference_schema_version": "1.0",
+  "state_results": {
+    "phi": {
+      "energy": -8.146728168238681,
+      "energy_variance": 8.53030908820945e-28
+    },
+    "psi": {
+      "energy": -6.581876473282012,
+      "energy_variance": 2.983153169640211e-28
+    }
+  }
+}

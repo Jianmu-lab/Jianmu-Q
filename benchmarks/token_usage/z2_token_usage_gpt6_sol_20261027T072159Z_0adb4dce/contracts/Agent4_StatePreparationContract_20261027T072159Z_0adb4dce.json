@@ -1,0 +1,240 @@
+{
+  "adapter_interface": {
+    "builder": "build_state_preparation",
+    "returns": [
+      "QuantumCircuit",
+      "ordered_parameters"
+    ],
+    "supports_controlled": true,
+    "supports_inverse": true,
+    "unitary": true
+  },
+  "ansatz": {
+    "current_instance_resource_counts_per_independent_unitary_layer": {
+      "CX": 8,
+      "RY": 9,
+      "glueball_reference_count_using_shared_parameters": 2,
+      "independent_parameters": 9,
+      "maximum_control_arity": 1,
+      "vacuum_reference_count_using_independent_parameters": 1
+    },
+    "depth_extension_rule": "Append one entire ordered layer after the existing layers, with new independent parameters. The shorter circuit is an exact gate prefix, but setting the appended RY angles to zero does not remove its fixed CNOTs.",
+    "depth_symbol": "D_ans",
+    "family_id": "proposed_open_z2_plaquette_real_ry_cnot_spanning_tree",
+    "layer_operations": [
+      {
+        "angle": "theta_label[d,q], where label is glueball or vacuum; Qiskit RY(theta)=exp(-i theta Y/2)",
+        "controls": [],
+        "gate": "RY",
+        "index_ranges": {
+          "order": "first within layer d; increasing q",
+          "q": "0 <= q < (N_x-1)(N_y-1)"
+        },
+        "operation": "indexed_loop",
+        "targets": [
+          "q"
+        ]
+      },
+      {
+        "angle": null,
+        "controls": [
+          "q(i,j)"
+        ],
+        "gate": "CX",
+        "index_ranges": {
+          "i": "0 <= i < N_x-2",
+          "j": "0 <= j < N_y-1",
+          "order": "second within layer d; j outermost increasing, i innermost increasing"
+        },
+        "operation": "indexed_loop",
+        "targets": [
+          "q(i+1,j)"
+        ]
+      },
+      {
+        "angle": null,
+        "controls": [
+          "q(c,j)"
+        ],
+        "gate": "CX",
+        "index_ranges": {
+          "c": "floor((N_x-2)/2)",
+          "j": "0 <= j < N_y-2",
+          "order": "third within layer d; increasing j"
+        },
+        "operation": "indexed_loop",
+        "targets": [
+          "q(c,j+1)"
+        ]
+      }
+    ],
+    "nested_by_depth": true,
+    "parameter_order_rule": "Maintain independent arrays theta_glueball[d,q] and theta_vacuum[d,q], with d=0,...,D_ans-1 outermost and q=0,...,(N_x-1)(N_y-1)-1 innermost. Both glueball SSVQE references use exactly the same theta_glueball array, gate order, and unitary. The vacuum uses only theta_vacuum. RY(theta)=exp(-i theta Y/2) in Qiskit's angle convention.",
+    "physical_sector": {
+      "preserved_exactly": true,
+      "required": true,
+      "rule": "The exact reduced plaquette register is the complete 2^n-dimensional G_v=+1 physical space, with every mapped vertex generator G_v=I. Every stated reference and every ordered gate layer therefore commutes with every G_v and remains physical for all parameter values."
+    },
+    "recommended_test_depths": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "reference_state_rule": "Qubit q(i,j)=i+(N_x-1)j stores plaquette p_(i,j). Basis-state strings here list bits in increasing q order, unlike highest-index-left Pauli labels. The independently optimized vacuum starts at all zeros. The glueball level-1 reference starts at X on q(0,0) applied to all zeros; its internal SSVQE level-0 auxiliary starts at all zeros. These references are orthogonal, each is followed by the same glueball unitary, and the auxiliary is not an additional external state. For the authoritative N_x=N_y=4 instance, there are nine qubits.",
+    "reference_states": {
+      "glueball": {
+        "basis_state": "100000000 in increasing q order, equivalently X on q(0,0) applied to 000000000",
+        "internal_ssvqe_auxiliary_references": [
+          {
+            "basis_state": "000000000 in increasing q order",
+            "level_index": 0,
+            "operations": [],
+            "shared_layer_parameter_array": "theta_glueball"
+          }
+        ],
+        "level_index": 1,
+        "operations": [
+          {
+            "angle": null,
+            "controls": [],
+            "gate": "X",
+            "operation": "gate",
+            "targets": [
+              "q(0,0)=0"
+            ]
+          }
+        ],
+        "shared_layer_parameter_array": "theta_glueball"
+      },
+      "vacuum": {
+        "basis_state": "000000000 in increasing q order",
+        "operations": [],
+        "shared_layer_parameter_array": "theta_vacuum"
+      }
+    },
+    "symmetry_preservation": [
+      {
+        "conserved_quantity_id": "local_gauge_invariance",
+        "gate_level_reason": "For every mapped vertex G_v=I on all plaquette qubits, so every reference and each gate of the complete ordered layer commutes with G_v. The entire 512-dimensional current-instance sector remains accessible in principle; Gauss preservation removes no plaquette-bit configurations.",
+        "preserved_exactly": true,
+        "state_labels": [
+          "glueball",
+          "vacuum"
+        ],
+        "strategy": "exact_circuit",
+        "target_eigenvalues": {
+          "glueball": "+1 at every vertex",
+          "vacuum": "+1 at every vertex"
+        }
+      },
+      {
+        "conserved_quantity_id": "electric_Z2_one_form",
+        "gate_level_reason": "No nontrivial one-form eigenvalue is requested; RY rotations need not commute with a nonidentity Z string. Identity-valued contractible curves impose no additional circuit constraint.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "glueball",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "glueball": "unspecified",
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "continuous_time_translations",
+        "gate_level_reason": "This is the Hamiltonian-generated continuous-time family, not spatial translation; trial states at finite parameters are not asserted to be Hamiltonian eigenstates.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "glueball",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "glueball": "unspecified",
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "time_reversal",
+        "gate_level_reason": "RY and CX are real and give real amplitudes from the stated references, but no antiunitary target eigenvalue is imposed as a requested sector constraint.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "glueball",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "glueball": "unspecified",
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "spatial_reflection",
+        "gate_level_reason": "The chosen ordered spanning-tree layer is not asserted to commute with square reflections, and no reflection eigenvalue is specified.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "glueball",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "glueball": "unspecified",
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "combined_PT",
+        "gate_level_reason": "Real gates alone do not make the nonsymmetric ordered tree commute with the reflection permutation; no combined-PT eigenvalue is specified.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "glueball",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "glueball": "unspecified",
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "quarter_turn_rotations",
+        "gate_level_reason": "The ordered tree does not generally commute with quarter-turn permutations, and no rotation eigenvalue is requested.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "glueball",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "glueball": "unspecified",
+          "vacuum": "unspecified"
+        }
+      }
+    ]
+  },
+  "contract_type": "state_preparation",
+  "literature_sources": [
+    {
+      "applicability": "incompatible: fermionic particle and spin occupancy restrictions are not symmetries of the pure Z2 plaquette-bit Hamiltonian",
+      "locator": "Spin Symmetries subsection, A-gate construction",
+      "source_path": "arXiv-1904.10910v3.tar/main2.tex"
+    },
+    {
+      "applicability": "incompatible: periodic-momentum, gauge-dressed fermion-antifermion ansatz requires matter and periodic boundaries",
+      "locator": "Ansatz for interacting wave-packet creation operator, Eqs. (ansatz1) and (B-def)",
+      "source_path": "arXiv-2402.00840v3/arxiv_v3_published.tex"
+    },
+    {
+      "applicability": "incompatible as a direct pool: fermionic Schwinger-chain operators and discretization do not specify generators for the exact two-dimensional pure-Z2 plaquette mapping",
+      "locator": "Optimizing Trotterized Circuits for State Preparation, discussion of SC-ADAPT operator implementations",
+      "source_path": "arXiv-2308.04481v3/Schwinger-v5.tex"
+    }
+  ],
+  "schema_version": "1.1",
+  "state_labels": [
+    "glueball",
+    "vacuum"
+  ]
+}

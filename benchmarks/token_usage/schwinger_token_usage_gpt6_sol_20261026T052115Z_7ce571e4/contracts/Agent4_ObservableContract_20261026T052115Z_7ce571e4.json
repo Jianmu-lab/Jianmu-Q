@@ -1,0 +1,418 @@
+{
+  "adapter_interface": {
+    "builder": "build_observable_measurements",
+    "builder_signature": "build_observable_measurements(state_circuits, trotter_steps, sample_values)",
+    "reconstructor": "reconstruct_observable(expectations_by_exact_recipe_id, sample_values)",
+    "resource_rule": "Per returned circuit: one ancilla, one controlled U_phi and one controlled U_psi, controlled endpoint strings with baseline 2*L+2 and 2*n_z+2 logical CNOTs, plus controlled local evolution and Wilson factors. Report the two black-box controlled-preparation costs separately as C_ctrl_phi,C_ctrl_psi and their depths as D_ctrl_phi,D_ctrl_psi; they are not assumed free. At L=5, independent-Pauli uncontrolled S2 has 428 CNOTs before repetition fusion and 358*q+66 for q repeated steps; its controlled-Pauli counterpart has baseline 588*q+132. Choose lower-cost exact paired-block/parity realizations where proved. With telescoped Wilson frames, controlled evolution-slice count and serial logical depth scale O(N_T^2), plus state-interface depth; without telescoping the independently rebuilt-frame bound is O(N_T^3). Include controlled diagonal rotations and endpoints in final logical estimates; native routing is outside this contract.",
+    "sample_rule": "One call handles exactly one immutable authoritative z_index assignment and returns all eight circuit_recipe_ids in the listed order; the runtime loops over assignments. Reject missing, extra, noninteger, out-of-geometry or nonrequested indices. Substitute the same z_index into both insertion coordinates, t=a*z_index, signed path x=s and every evolution time."
+  },
+  "contract_type": "observable_measurement",
+  "literature_sources": [
+    {
+      "applicability": "modified: supports finite real-time circuit steps and convergence checks; does not give the selected transition interferometer",
+      "locator": "Section 'Real-time Simulations using IBM's Digital Quantum Computers', paragraphs describing Trotter steps and forward--backward mitigation circuits",
+      "source_path": "arXiv-2401.08044v2/main_v6.tex"
+    },
+    {
+      "applicability": "modified: illustrates structured Gauss-eliminated Pauli evolution; its encoding and measurement circuit are not substituted for the authoritative ones",
+      "locator": "Section 'Variational quantum simulation of the Schwinger model with trapped-ions', Eq. (schwinger_spin) and the immediately following displayed Gauss-law equation",
+      "source_path": "arXiv-1810.03421v2.tar/Article_VQS_arXiv_v2a.tex"
+    }
+  ],
+  "measurement": {
+    "ancilla_qubits": 1,
+    "circuit_recipe_ids": [
+      "XX_real",
+      "XX_imag",
+      "XY_real",
+      "XY_imag",
+      "YX_real",
+      "YX_imag",
+      "YY_real",
+      "YY_imag"
+    ],
+    "circuit_recipes": [
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "prepare_branches",
+            "reference": "ancilla H; controlled-on-zero U_phi and controlled-on-one U_psi, producing (|0>phi+|1>psi)/sqrt(2)"
+          },
+          {
+            "operation": "compose",
+            "reference": "controlled_trajectory_V with b=X,d=X"
+          },
+          {
+            "operation": "ancilla_H_then_Z_estimator",
+            "reference": "readout_pauli=Z_ancilla; expectation Re<phi|V_XX|psi>"
+          }
+        ],
+        "recipe_id": "XX_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "operation": "prepare_branches",
+            "reference": "ancilla H; controlled-on-zero U_phi and controlled-on-one U_psi"
+          },
+          {
+            "operation": "compose",
+            "reference": "controlled_trajectory_V with b=X,d=X"
+          },
+          {
+            "operation": "ancilla_S_dagger_then_H_then_Z_estimator",
+            "reference": "readout_pauli=Z_ancilla; expectation +Im<phi|V_XX|psi>"
+          }
+        ],
+        "recipe_id": "XX_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "prepare_branches",
+            "reference": "ancilla H; controlled-on-zero U_phi and controlled-on-one U_psi"
+          },
+          {
+            "operation": "compose",
+            "reference": "controlled_trajectory_V with b=X,d=Y"
+          },
+          {
+            "operation": "ancilla_H_then_Z_estimator",
+            "reference": "readout_pauli=Z_ancilla; expectation Re<phi|V_XY|psi>"
+          }
+        ],
+        "recipe_id": "XY_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "operation": "prepare_branches",
+            "reference": "ancilla H; controlled-on-zero U_phi and controlled-on-one U_psi"
+          },
+          {
+            "operation": "compose",
+            "reference": "controlled_trajectory_V with b=X,d=Y"
+          },
+          {
+            "operation": "ancilla_S_dagger_then_H_then_Z_estimator",
+            "reference": "readout_pauli=Z_ancilla; expectation +Im<phi|V_XY|psi>"
+          }
+        ],
+        "recipe_id": "XY_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "prepare_branches",
+            "reference": "ancilla H; controlled-on-zero U_phi and controlled-on-one U_psi"
+          },
+          {
+            "operation": "compose",
+            "reference": "controlled_trajectory_V with b=Y,d=X"
+          },
+          {
+            "operation": "ancilla_H_then_Z_estimator",
+            "reference": "readout_pauli=Z_ancilla; expectation Re<phi|V_YX|psi>"
+          }
+        ],
+        "recipe_id": "YX_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "operation": "prepare_branches",
+            "reference": "ancilla H; controlled-on-zero U_phi and controlled-on-one U_psi"
+          },
+          {
+            "operation": "compose",
+            "reference": "controlled_trajectory_V with b=Y,d=X"
+          },
+          {
+            "operation": "ancilla_S_dagger_then_H_then_Z_estimator",
+            "reference": "readout_pauli=Z_ancilla; expectation +Im<phi|V_YX|psi>"
+          }
+        ],
+        "recipe_id": "YX_imag"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "prepare_branches",
+            "reference": "ancilla H; controlled-on-zero U_phi and controlled-on-one U_psi"
+          },
+          {
+            "operation": "compose",
+            "reference": "controlled_trajectory_V with b=Y,d=Y"
+          },
+          {
+            "operation": "ancilla_H_then_Z_estimator",
+            "reference": "readout_pauli=Z_ancilla; expectation Re<phi|V_YY|psi>"
+          }
+        ],
+        "recipe_id": "YY_real"
+      },
+      {
+        "component": "imag",
+        "operations": [
+          {
+            "operation": "prepare_branches",
+            "reference": "ancilla H; controlled-on-zero U_phi and controlled-on-one U_psi"
+          },
+          {
+            "operation": "compose",
+            "reference": "controlled_trajectory_V with b=Y,d=Y"
+          },
+          {
+            "operation": "ancilla_S_dagger_then_H_then_Z_estimator",
+            "reference": "readout_pauli=Z_ancilla; expectation +Im<phi|V_YY|psi>"
+          }
+        ],
+        "recipe_id": "YY_imag"
+      }
+    ],
+    "components": [
+      "real",
+      "imag"
+    ],
+    "protocol_id": "independent_state_four_jw_trajectory_transition_interferometer"
+  },
+  "operator_recipes": [
+    {
+      "id": "sample_and_index_rules",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "require sample_values has exactly key z_index, an integer within the centered site's indices and within the authoritative requested grid; set t=a*z_index, n_z=2*(z_index+(L-1)/2)+1, n_origin=L; for this run a=1,L=5,z_index in {-2,-1,0,1,2}",
+          "operation": "validate_exactly_one_assignment",
+          "targets": []
+        },
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "require positive integer N_T whenever any nonzero-time evolution or nonidentity Wilson approximation is executed; at z_index=0 the same builder may retain positive N_T without using evolution",
+          "operation": "validate_steps",
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "charge_fields_and_interpolated_A0",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "for n=0..2*L-1 and l=0..L-2 define sign[l,n]=-1 if floor(n/2)<=l, otherwise +1; E_l=(g/4)*sum_n sign[l,n]*Z_n; Q=-sum_n Z_n/2; boundary fields -g*Q/2 and +g*Q/2",
+          "operation": "indexed_diagonal_definition",
+          "targets": [
+            "q[0..2*L-1]"
+          ]
+        },
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "for s between 0 and t set y=s/a+(L-1)/2, h=min(L-2,max(0,floor(y))), lambda=y-h; D(s)=A0(x=s)=sum_n d_n(s)*Z_n, d_n(s)=(a*g/4)*sum_{l=0}^{L-2} sign[l,n]*((L-1-l)/L-(1-lambda)*indicator(l<h)-lambda*indicator(l<h+1)); s remains on the signed straight path x=s",
+          "operation": "indexed_linear_interpolation",
+          "targets": [
+            "q[0..2*L-1]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jw_endpoint",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [
+            "ancilla=1"
+          ],
+          "gate": "P_n^b=(product_{j=0}^{n-1}Z_j)*b_n for b=X or Y; on the ancilla-1 branch implement its controlled Pauli exactly, including the JW parity string; endpoint arguments are (n_origin,d) then (n_z,b)",
+          "operation": "indexed_controlled_pauli",
+          "targets": [
+            "q[0..n]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wilson_ordinary_exponential",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "if z_index=0 set W_tilde=I and skip the remaining operations in this recipe",
+          "operation": "identity_if_zero",
+          "targets": [
+            "q[0..2*L-1]"
+          ]
+        },
+        {
+          "angle": null,
+          "controls": [
+            "ancilla=1"
+          ],
+          "gate": "N=N_T, delta=t/N, s_k=(k+1/2)*delta for k=0..N-1; define F_k(h)=U_approx(-s_k)*exp(-i*g*h*D(s_k))*U_approx(s_k); matrix products are applied rightmost first",
+          "operation": "indexed_midpoint_grid",
+          "targets": [
+            "q[0..2*L-1]"
+          ]
+        },
+        {
+          "angle": "each Z_n factor has Pauli-exponential angle g*h*d_n(s_k), or RZ angle 2*g*h*d_n(s_k)",
+          "controls": [
+            "ancilla=1"
+          ],
+          "gate": "for F_k(h), apply rightmost U_approx(s_k), then commuting controlled exp(-i*g*h*d_n(s_k)*Z_n) for n=0..2*L-1, then U_approx(-s_k), all conditional on ancilla=1; implement U_approx by time_evolution.step_operations and its inverse",
+          "operation": "controlled_diagonal_conjugated_factor",
+          "targets": [
+            "q[0..2*L-1]"
+          ]
+        },
+        {
+          "angle": "delta=t/N_T, retaining its sign",
+          "controls": [
+            "ancilla=1"
+          ],
+          "gate": "let G=F_0(delta/2)*...*F_{N-2}(delta/2)*F_{N-1}(delta)*F_{N-2}(delta/2)*...*F_0(delta/2), with G=F_0(delta) if N=1; set W_tilde=G^N; apply each displayed product rightmost first; fuse adjoining identical F_0 half factors into F_0(delta), and telescope adjacent U_approx conjugation frames whenever the same S2 step schedule proves their equality",
+          "operation": "symmetric_ordinary_exponential_formula",
+          "targets": [
+            "q[0..2*L-1]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controlled_trajectory_V",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [
+            "ancilla=1"
+          ],
+          "gate": "for the recipe's fixed b,d: controlled-on-one P_n_origin^d; controlled-on-one W_tilde; controlled-on-one U_approx(t); controlled-on-one P_n_z^b; controlled-on-one U_approx(-t). Thus the branch operator is U_approx(-t)*P_n_z^b*U_approx(t)*W_tilde*P_n_origin^d. At t=0 omit both evolution factors",
+          "operation": "indexed_chronological_composition",
+          "targets": [
+            "q[0..2*L-1]"
+          ]
+        }
+      ]
+    }
+  ],
+  "reconstruction": {
+    "output_components": [
+      "real",
+      "imag"
+    ],
+    "rule": "For each fixed sample_values, let each ID map to its Z_ancilla expectation. For b,d in {X,Y}, the branch overlap is c_bd=<phi|V_bd|psi>, and XX,XY,YX,YY have complex coefficients (1,i,-i,1)/(2*a), respectively. The supplied observable.matrix_elements contains the one independent coefficient +1 multiplying <phi|O(z)|psi>. Return real=(XX_real-XY_imag+YX_imag+YY_real)/(2*a), imag=(XX_imag+XY_real-YX_real+YY_imag)/(2*a). Signed midpoint weights delta=t/N_T, their half factors and the coupling -g are already included in W_tilde; no extra trajectory normalization is applied.",
+    "terms": [
+      {
+        "coefficient": "real:+1/(2*a)",
+        "recipe_id": "XX_real"
+      },
+      {
+        "coefficient": "imag:+1/(2*a)",
+        "recipe_id": "XX_imag"
+      },
+      {
+        "coefficient": "imag:+1/(2*a)",
+        "recipe_id": "XY_real"
+      },
+      {
+        "coefficient": "real:-1/(2*a)",
+        "recipe_id": "XY_imag"
+      },
+      {
+        "coefficient": "imag:-1/(2*a)",
+        "recipe_id": "YX_real"
+      },
+      {
+        "coefficient": "real:+1/(2*a)",
+        "recipe_id": "YX_imag"
+      },
+      {
+        "coefficient": "real:+1/(2*a)",
+        "recipe_id": "YY_real"
+      },
+      {
+        "coefficient": "imag:+1/(2*a)",
+        "recipe_id": "YY_imag"
+      }
+    ]
+  },
+  "schema_version": "1.1",
+  "state_labels": [
+    "phi",
+    "psi"
+  ],
+  "state_preparation_interface": {
+    "required_operations": [
+      "controlled_on_zero_prepare_phi",
+      "controlled_on_one_prepare_psi"
+    ],
+    "treat_as_black_box": true
+  },
+  "time_evolution": {
+    "method": "explicit symmetric second-order product formula for indexed commuting ZZ and exactly paired Jordan--Wigner quadratic blocks; symmetric second-order formula also approximates the ordinary exponential of the signed midpoint Wilson integral",
+    "recommended_test_steps": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "required": true,
+    "step_operations": [
+      {
+        "angle": "for exp(-i*u*D_E), each commuting ZZ Pauli-exponential angle u*J_pq",
+        "gate": "D_E=sum_{p<q} J_pq*Z_p*Z_q, omitting zero J_pq, where J_pq=(a*g^2/16)*sum_{l=0}^{L-2} sign[l,p]*sign[l,q]; the Hamiltonian identity coefficient a*g^2*L*(L-1)/16 cancels in every conjugation and is not gated",
+        "operation": "define_commuting_electric_group",
+        "targets": [
+          "q[0..2*L-1]"
+        ]
+      },
+      {
+        "angle": "each paired Pauli exponential uses u times its displayed coefficient",
+        "gate": "in increasing site order include B_site(t)=(m+r/a)/2*[XX(2t,2t+1)+YY(2t,2t+1)] for t=0..L-2; for each link t=0..L-2 in increasing order include B_1(t)=[XY(2t,2t+2)-YX(2t,2t+2)]/(4*a), B_2(t)=[-XY(2t+1,2t+3)+YX(2t+1,2t+3)]/(4*a), B_3(t)=-r*[XX(2t,2t+3)+YY(2t,2t+3)]/(4*a), B_4(t)=-r*[XX(2t+1,2t+2)+YY(2t+1,2t+2)]/(4*a); finish with B_site(L-1). XX,YY,XY,YX have the authoritative intervening JW Z string; for L=5 this is ordered B_1..B_21",
+        "operation": "define_ordered_quadratic_blocks",
+        "targets": [
+          "indexed endpoint pair and all intervening JW qubits"
+        ]
+      },
+      {
+        "angle": "exp(-i*u*B_h), without changing its coefficient or u",
+        "gate": "the two strings in each displayed block commute and jointly generate one number-preserving two-mode fermionic rotation; choose an exact parity-supported Givens or equivalent block only when its logical two-qubit synthesis costs less than the two independent Pauli ladders; otherwise apply both commuting Pauli exponentials. Reuse proved common parity support. Never absorb D_E into a Gaussian block",
+        "operation": "exact_synthesis_choice_per_quadratic_block",
+        "targets": [
+          "indexed endpoint pair and shared JW parity"
+        ]
+      },
+      {
+        "angle": "u=v/N_T for U_approx(v); a Wilson midpoint frame s_k uses k whole steps with u=t/N_T and one step of duration t/(2*N_T)",
+        "gate": "for duration u: apply, in matrix-product order, D_E(u/2), B_1(u/2),...,B_20(u/2),B_21(u),B_20(u/2),...,B_1(u/2),D_E(u/2); chronological gate application reverses matrix-product order; when repeating, merge adjoining D_E half factors into D_E(u)",
+        "operation": "one_symmetric_step",
+        "targets": [
+          "q[0..2*L-1]"
+        ]
+      },
+      {
+        "angle": "the same indexed angles, conditional on ancilla=1",
+        "gate": "when a trajectory controls evolution, control each commuting ZZ rotation or exact paired block locally, not an opaque whole U_approx; the inverse reverses factor order and angle signs; telescope adjacent identical frame steps only when algebraically equal",
+        "operation": "controlled_localization",
+        "targets": [
+          "ancilla",
+          "indexed support of each factor"
+        ]
+      }
+    ],
+    "step_symbol": "N_T",
+    "symmetry_preservation_rule": "Every finite block conserves Q and satisfies all exactly eliminated Gauss relations; apply it on Q=0 and Q=-1 without an intervening projector. Individual blocks need not preserve charge conjugation, reflection, time reversal, PT or CP: test any finite-step symmetry violation against increasing N_T. Do not impose broken translations or axial charge."
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "assumptions": [
+    "The authoritative clarification selects dynamical Z2 gauge fields without matter.",
+    "The standard continuous-time pure Z2 link-gauge Hamiltonian is used; no unique continuous-spacetime Lagrangian is specified.",
+    "H is unshifted and gauge invariant; the requested subtraction applies only to matrix elements.",
+    "The input 'Gauss's law': 0 denotes zero Gauss-law violation, G_v=+1.",
+    "User-Specified Independent Physical Parameters: {\"bare coupling: g\":1,\"lattice spacing: a\":1,\"spatial_lattice_shape\":[4,4]}. These specify a bare lattice coupling and lattice geometry, not a continuum-limit prescription. Direct consequences: g/a=1 and 1/(g*a)=1.",
+    "User-Specified Simulation and Discretization Controls: {}. The downstream realization must preserve the supplied spatial shape and spacing and implement the physical gauge sector.",
+    "Neither named state is assigned an unspecified one-form, reflection, or time-reversal eigenvalue."
+  ],
+  "clarifications_required": [],
+  "contract_type": "continuum_theory",
+  "definitions": [
+    {
+      "canonical_expression": "H=-(g/a)*sum_{l in links} X_l-(1/(g*a))*sum_{p in plaquettes} product_{l in boundary(p)} Z_l",
+      "dependencies": [
+        "bare coupling: g",
+        "lattice spacing: a",
+        "spatial_lattice_shape"
+      ],
+      "display_latex": "H=-\\frac{g}{a}\\sum_{\\ell}X_\\ell-\\frac{1}{ga}\\sum_p\\prod_{\\ell\\in\\partial p}Z_\\ell",
+      "id": "continuum_hamiltonian",
+      "kind": "hamiltonian"
+    },
+    {
+      "canonical_expression": "H",
+      "dependencies": [
+        "continuum_hamiltonian"
+      ],
+      "display_latex": "H",
+      "id": "requested_observable",
+      "kind": "observable",
+      "observable_specification": {
+        "coordinate_convention": {
+          "mode": "lattice_indices",
+          "spacing_parameter": "lattice_spacing_a",
+          "temporal_spacing": "same_as_spatial",
+          "units": "natural_units_c_1"
+        },
+        "expression": "Hamiltonian",
+        "insertions": [
+          {
+            "id": "Hamiltonian",
+            "operator": "H",
+            "position": "global"
+          }
+        ],
+        "matrix_elements": [
+          {
+            "bra": "glueball",
+            "coefficient": 1.0,
+            "id": "hadron_term",
+            "ket": "glueball"
+          },
+          {
+            "bra": "vacuum",
+            "coefficient": -1.0,
+            "id": "vacuum_subtraction",
+            "ket": "vacuum"
+          }
+        ],
+        "name": "user_observable",
+        "observable_schema_version": "1.0",
+        "ordering": "as_written",
+        "requested_components": [
+          "real",
+          "imag"
+        ],
+        "sampling": {
+          "mode": "explicit_points",
+          "points": [
+            {
+              "sample_id": "default",
+              "values": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "canonical_expression": "1.0*<glueball|H|glueball>+(-1.0)*<vacuum|H|vacuum>",
+      "dependencies": [
+        "requested_observable",
+        "glueball",
+        "vacuum"
+      ],
+      "display_latex": "1.0\\langle\\mathrm{glueball}|H|\\mathrm{glueball}\\rangle-1.0\\langle\\mathrm{vacuum}|H|\\mathrm{vacuum}\\rangle",
+      "id": "requested_matrix_element_combination",
+      "kind": "matrix_element_combination"
+    }
+  ],
+  "external_states": {
+    "definitions": {
+      "glueball": "Quantum-number-sector eigenstate; level_index=1; quantum_numbers={\"Gauss's law\": 0}",
+      "vacuum": "Ground state / vacuum"
+    },
+    "equivalent_groups": [],
+    "labels": [
+      "glueball",
+      "vacuum"
+    ]
+  },
+  "model": {
+    "gauge_structure": "local Z2, generated at each vertex v by G_v = product of X_l over links incident on v",
+    "name": "Z2 gauge theory",
+    "spacetime_dimension": "2+1; continuous time and two spatial lattice dimensions"
+  },
+  "resolved_conventions": {
+    "coupling_normalization": "electric coefficient -g/a; plaquette coefficient -1/(g*a)",
+    "gamma_algebra": {
+      "clifford_relation": "{gamma^mu,gamma^nu}=2*eta^(mu nu)",
+      "representation": "representation independent"
+    },
+    "gamma_and_light_cone": "not applicable",
+    "gauss_law": "G_v=product_{l incident on v} X_l; physical eigenvalue +1",
+    "lightcone": {
+      "coordinate_definition": "x^plus/minus=x^0 plus/minus x^1",
+      "gamma_definition": "gamma^plus/minus=gamma^0 plus/minus gamma^1",
+      "normalization": 1.0
+    },
+    "link_operators": "X_l and Z_l are Pauli operators on link l",
+    "metric": "mostly minus in 2+1 dimensions: diag(1,-1,-1)",
+    "plaquette_operator": "B_p=product_{l in boundary(p)} Z_l",
+    "sampling": "the sole explicit sample is default with no coordinate values; the insertion is global",
+    "time_and_space": "continuous time; two-dimensional spatial lattice indexed by sites, links, and plaquettes",
+    "units": "natural units, c=1",
+    "vacuum_energy": "no vacuum-energy-zero convention or additive shift"
+  },
+  "schema_version": "1.0",
+  "symmetries": [
+    {
+      "condition": "continuous-time Hamiltonian evolution",
+      "name": "time translations",
+      "operator": "H"
+    },
+    {
+      "condition": "physical states satisfy G_v=+1; [G_v,H]=0",
+      "name": "local Z2 gauge symmetry",
+      "operator": "G_v=product_{l incident on v} X_l"
+    },
+    {
+      "condition": "C* is an admissible closed dual-lattice curve; [W_e(C*),H]=0",
+      "name": "electric Z2 one-form symmetry",
+      "operator": "W_e(C*)=product_{l crossed by closed dual-lattice curve C*} X_l"
+    },
+    {
+      "condition": "T H T^{-1}=H; no time-coordinate pair occurs in the observable sampling",
+      "name": "time reversal T",
+      "operator": "K in the Z-eigenbasis"
+    },
+    {
+      "condition": "the chosen lattice geometry supports the reflection; no spatial-coordinate pair occurs in the observable sampling",
+      "name": "spatial reflection P",
+      "operator": "unitary permutation of links under the reflection"
+    },
+    {
+      "condition": "the chosen lattice geometry supports P; no coordinate-reversal pair occurs in the observable sampling",
+      "name": "combined PT",
+      "operator": "P K"
+    },
+    {
+      "condition": "only where supported by the chosen lattice geometry",
+      "name": "lattice translations and rotations",
+      "operator": "link-permutation operators induced by geometry-preserving lattice transformations"
+    }
+  ],
+  "user_input_refs": {
+    "continuum_conventions": "/user_input/continuum_conventions",
+    "external_states": "/user_input/external_states",
+    "model": "/user_input/model",
+    "observable": "/user_input/observable",
+    "parameters": "/user_input/parameters"
+  }
+}

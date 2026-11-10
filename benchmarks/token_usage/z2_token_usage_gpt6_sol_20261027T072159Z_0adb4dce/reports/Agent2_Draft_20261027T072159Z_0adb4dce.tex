@@ -1,0 +1,70 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\subsection*{Strategy Alignment}
+The authoritative theory is a pure, continuous-time $\mathbb Z_2$ link-gauge theory: its Pauli-link Hamiltonian and its two independently specified external states are retained. The cited staggered-fermion, Jordan--Wigner, and Coulomb-elimination constructions concern theories with matter and do not apply. There is no compatible historical candidate. The global Hamiltonian insertion preserves the physical Gauss sector; it creates no intermediate charge sector.
+
+\subsection*{Simulation Parameter Contract}
+The supplied parameters are $g=1$, $a=1$, and spatial shape $[4,4]$; hence $g/a=1$ and $1/(ga)=1$. I choose open spatial boundaries and exact physical-space reduction. Time remains continuous. There is no fermion discretization, gauge-link cutoff, unknown reference expectation value, or numerical time-step prescription. Both external states must be physical. The glueball is the zero-based level-$1$ eigenstate \emph{within} the $G_v=+1$ sector, not a replacement for the independently specified vacuum. No unspecified reflection, time-reversal, or one-form eigenvalue is assigned.
+
+\subsection*{Locality vs. Physics Trade-off}
+The input fixes the spatial shape but not a boundary condition or a winding-flux sector. Open boundaries therefore retain the stated physical Gauss sector, both states, and the global observable without imposing an unrequested topological sector. Periodic boundaries would add winding sectors and substantially increase the physical state space; their translational invariance is not required by this insertion or its coordinate-free sample. Open boundaries preserve square-lattice reflections and time reversal and yield a physical Hamiltonian with at most two-plaquette interactions. They are the lower-cost physically admissible choice. Open-boundary finite-volume energies need not equal periodic-volume energies.
+
+\subsection*{Gauge Representation Trade-off}
+Let $V,E,F$ denote the vertices, links, and plaquettes of the selected open square. The complete link representation has dimension $2^{|E|}$ and uses $|E|$ qubits. The product of all Gauss generators is the identity, leaving $|V|-1$ independent constraints and physical dimension
+$2^{|E|-|V|+1}=2^{|F|}$. At the selected geometry, a hypothetical dense complete-link complex128 Hamiltonian requires about $4$ PiB, and an explicitly embedded physical-basis matrix about $128$ GiB. Neither is an appropriate noiseless-test representation. Exact plaquette reduction uses $|F|$ qubits and an approximately $4$ MiB dense Hamiltonian, if one is wanted at all. A partial reduction retaining redundant links uses more qubits and still needs constraints or reconstruction; it offers no locality benefit over the present plaquette Hamiltonian, whose electric terms have support at most two. The exact reduction thus passes both the physics and executability gates. It is a change of physical coordinates, not an approximation or a removal of a required flux sector.
+
+\subsection*{Finite Hamiltonian and gauge treatment}
+Index vertices by $(i,j)\in\{0,1,2,3\}^2$. Let $h_{ij}$ join $(i,j)$ to $(i+1,j)$ and $v_{ij}$ join $(i,j)$ to $(i,j+1)$ wherever these endpoints exist. Plaquettes are $p_{ij}$, $0\leq i,j\leq2$, with
+\[
+ B_{ij}=Z_{h_{ij}}Z_{v_{i+1,j}}Z_{h_{i,j+1}}Z_{v_{ij}},
+ \qquad
+ G_{ij}=\prod_{\ell\ni(i,j)}X_\ell .
+\]
+No independent link Hilbert space is retained after reduction. Put
+$|+\rangle_X=\bigotimes_{\ell\in E}|+\rangle_{X_\ell}$ and
+$|s\rangle=\prod_{p\in F}B_p^{s_p}|+\rangle_X$ for
+$s_p\in\{0,1\}$. These states are an orthonormal basis of the entire open-boundary physical space. Define Pauli operators on this basis by
+$\widetilde Z_p|s\rangle=(-1)^{s_p}|s\rangle$ and
+$\widetilde X_p|s\rangle=|s\mathbin{\oplus}e_p\rangle$.
+Writing $A(\ell)=\{p\in F:\ell\in\partial p\}$ gives the exact maps
+\[
+ X_\ell\longmapsto\prod_{p\in A(\ell)}\widetilde Z_p,
+ \qquad B_p\longmapsto\widetilde X_p,
+ \qquad G_v\longmapsto I .
+\]
+Consequently the \emph{unshifted} finite-dimensional Hamiltonian is
+\[
+ H_{\rm lat}=
+ -\frac ga\sum_{\ell\in E}\prod_{p\in A(\ell)}\widetilde Z_p
+ -\frac1{ga}\sum_{p\in F}\widetilde X_p
+ =
+ -\sum_{\ell\in E}\prod_{p\in A(\ell)}\widetilde Z_p
+ -\sum_{p\in F}\widetilde X_p .
+\]
+There is no Wilson-line insertion in the requested observable. The local $\mathbb Z_2$ link representation is exact and finite; no gauge digitization cutoff or fermion sector is introduced.
+
+\subsection*{Symmetries, commutators, and sector path}
+Before reduction, $G_v$ commutes with every electric $X_\ell$. A plaquette boundary meets the links incident on any vertex in either zero or two links, so
+$G_vB_p=(-1)^{0\ {\rm or}\ 2}B_pG_v=B_pG_v$.
+Thus $[H,G_v]=0$ exactly, and in the reduced space
+$[H_{\rm lat},G_v^{\rm red}]=[H_{\rm lat},I]=0$.
+For an admissible closed dual curve $C^*$, the contractible electric operator
+$W_e(C^*)=\prod_{\ell\ {\rm crossed\ by}\ C^*}X_\ell$
+likewise commutes with every plaquette: a closed curve crosses a plaquette boundary an even number of times. Its reduced expression is
+$\prod_p\widetilde Z_p^{\,n_p(C^*)}$, where $n_p$ is that crossing number modulo two; contractible closed operators generated by vertex Gauss transformations act as $I$ on physical states. Open boundaries supply no noncontractible torus winding charge.
+
+Complex conjugation $K$ in the displayed real basis obeys
+$KH_{\rm lat}K^{-1}=H_{\rm lat}$. Geometry-induced square reflections and quarter-turns permute plaquette labels and obey
+$U_RH_{\rm lat}U_R^{-1}=H_{\rm lat}$; their combination with $K$ does also. Continuous time translations are generated by $H_{\rm lat}$. Ordinary one-site translations are not symmetries of this open square. No reflection, rotation, time-reversal, or one-form eigenvalue is inferred for either named state.
+
+Each ordered matrix element has a single insertion, $H_{\rm lat}$. Its initial and post-insertion sectors are the same physical sector, $G_v=+1$ at every vertex; there is no sector between distinct insertions. Let $|\mathrm{vacuum}\rangle$ be the physical ground state and $|\mathrm{glueball}\rangle$ the zero-based level-$1$ physical-sector eigenstate. The lattice observable is $O_{\rm lat}=H_{\rm lat}$, and the complete requested result is
+\[
+ 1.0\,\langle\mathrm{glueball}|H_{\rm lat}|
+                 \mathrm{glueball}\rangle
+ -1.0\,\langle\mathrm{vacuum}|H_{\rm lat}|
+                 \mathrm{vacuum}\rangle .
+\]
+It is an energy difference obtained from two separate matrix elements, not a shift of $H_{\rm lat}$.
+\end{document}

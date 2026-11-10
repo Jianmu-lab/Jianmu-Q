@@ -1,0 +1,63 @@
+{
+  "clarifications": [
+    {
+      "answer": "A theory with dynamical Z2 gauge fields alone, no fermion",
+      "question": "For this two-spatial-dimensional system, do you intend a theory with dynamical Z2 gauge fields alone, or one also coupled to dynamical matter? These have different Hamiltonians and spectra, and the first gauge-invariant excited state need not be a glueball when matter is present."
+    }
+  ],
+  "hardware_mode": "full_d1_nt1",
+  "hardware_validation": true,
+  "llm": "gpt-6-sol",
+  "model": "Z2 gauge theory",
+  "observable": {
+    "components": [
+      "real",
+      "imag"
+    ],
+    "coordinate_convention": "lattice_indices",
+    "expression": "Hamiltonian",
+    "matrix_elements": [
+      {
+        "bra": "glueball",
+        "coefficient": 1.0,
+        "id": "hadron_term",
+        "ket": "glueball"
+      },
+      {
+        "bra": "vacuum",
+        "coefficient": -1.0,
+        "id": "vacuum_subtraction",
+        "ket": "vacuum"
+      }
+    ],
+    "maximum_points": 10000,
+    "operators": [
+      {
+        "id": "Hamiltonian",
+        "operator": "H",
+        "position": "global"
+      }
+    ],
+    "ordering": "as_written",
+    "position_grid": {}
+  },
+  "parameters": {
+    "bare coupling: g": 1,
+    "lattice spacing: a": 1,
+    "spatial_lattice_shape": [
+      4,
+      4
+    ]
+  },
+  "states": {
+    "glueball": {
+      "kind": "sector_eigenstate",
+      "level_index": 1,
+      "quantum_numbers": {
+        "Gauss's law": 0
+      }
+    },
+    "vacuum": "Ground state / vacuum"
+  },
+  "through": "final_report"
+}

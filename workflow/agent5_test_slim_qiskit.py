@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Agent 5: faithfully translate either Agent-4 design into a thin Qiskit adapter.
 
-This file normally calls the language model once per explicit invocation.  A
-state adapter that fails the existing physical smoke test receives at most one
-targeted translation repair; no ansatz redesign is permitted.  This file does
+Each mode generates one adapter and may make at most two targeted translation
+repairs after syntax, static-interface or physical-smoke-test failures. Saved
+responses are reused across resumptions; no ansatz redesign is permitted.  This file does
 not optimize states, simulate observables, export QPY, or submit hardware.
 Those deterministic responsibilities belong to the runtime modules.
 """
@@ -22,8 +22,9 @@ import sys
 import time
 
 import numpy as np
-from openai import OpenAI
+from resource_metrics import OpenAI
 from llm_support import api_key_for_model, llm_connection_options
+from review_protocol import BATCH_REVIEW_RULES
 from vqe_experience_store import DEFAULT_DATABASE_PATH
 
 from circuit_design_support import (
@@ -48,6 +49,7 @@ from machine_contracts import (
     validate_mapping_contract,
 )
 from pipeline_support import (
+    atomic_json_write,
     categorized_output_directory,
     resolve_output_tag,
     write_stage_output_manifest,
@@ -254,16 +256,17 @@ def validate_generated_adapter(
 ):
     """Reject missing interfaces and runtime responsibilities before publishing."""
     tree = ast.parse(source)
+    errors = []
     function_names = {
         node.name for node in tree.body if isinstance(node, ast.FunctionDef)
     }
     missing = sorted(REQUIRED_FUNCTIONS[mode] - function_names)
     if missing:
-        raise ValueError(
+        errors.append(
             "Generated {} adapter is missing: {}.".format(mode, ", ".join(missing))
         )
     if "main" in function_names:
-        raise ValueError("Generated adapters must not define main().")
+        errors.append("Generated adapters must not define main().")
 
     forbidden_for_both = (
         "OpenAI(",
@@ -279,7 +282,7 @@ def validate_generated_adapter(
     )
     present = [token for token in forbidden_for_both if token in source]
     if present:
-        raise ValueError(
+        errors.append(
             "Generated adapter took runtime responsibilities: {}.".format(
                 ", ".join(present)
             )
@@ -287,30 +290,30 @@ def validate_generated_adapter(
 
     if mode == MODE_STATE_PREPARATION:
         if not ({"physical_basis_indices", "physical_basis_vectors"} & function_names):
-            raise ValueError(
+            errors.append(
                 "State-preparation adapter must define physical_basis_indices() "
                 "or physical_basis_vectors()."
             )
         if "ParameterVector" not in source:
-            raise ValueError("State-preparation adapter must use ParameterVector.")
+            errors.append("State-preparation adapter must use ParameterVector.")
         for forbidden in ("build_observable_measurements", "reconstruct_observable"):
             if forbidden in function_names:
-                raise ValueError("State-preparation adapter contains observable logic.")
+                errors.append("State-preparation adapter contains observable logic.")
         functions = {
             node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
         }
-        if len(functions["configure_runtime"].args.args) != 1:
-            raise ValueError(
+        if "configure_runtime" in functions and len(functions["configure_runtime"].args.args) != 1:
+            errors.append(
                 "configure_runtime must accept exactly one positional argument."
             )
     else:
         if "OBSERVABLE_SPECIFICATION" not in source:
-            raise ValueError(
+            errors.append(
                 "Observable adapter must embed OBSERVABLE_SPECIFICATION."
             )
         for forbidden in ("build_state_preparation", "build_ansatz"):
             if forbidden in function_names:
-                raise ValueError("Observable adapter contains state-preparation logic.")
+                errors.append("Observable adapter contains state-preparation logic.")
         functions = {
             node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
         }
@@ -321,10 +324,12 @@ def validate_generated_adapter(
         if "configure_runtime" in functions:
             expected_arguments["configure_runtime"] = 2
         for name, count in expected_arguments.items():
-            if len(functions[name].args.args) != count:
-                raise ValueError(
+            if name in functions and len(functions[name].args.args) != count:
+                errors.append(
                     "{} must accept exactly {} positional arguments.".format(name, count)
                 )
+    if errors:
+        raise ValueError("Adapter validation found {} issue(s):\n- ".format(len(errors)) + "\n- ".join(errors))
     return source
 
 
@@ -337,7 +342,10 @@ def smoke_test_adapter(
     if spec is None or spec.loader is None:
         raise ValueError("Cannot import generated adapter.")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    # Repairs can have identical size and filesystem timestamp. Compile the
+    # current source directly so importlib cannot reuse a stale .pyc candidate.
+    with open(path, "r", encoding="utf-8") as handle:
+        exec(compile(handle.read(), path, "exec"), module.__dict__)
 
     from qiskit import QuantumCircuit
     from qiskit.quantum_info import Statevector
@@ -671,9 +679,14 @@ class QiskitAdapterAgent:
     def __init__(self, api_key, base_url="https://api.openai.com/v1", model_name="gpt-5.6-sol"):
         self.client = OpenAI(**llm_connection_options(model_name, api_key=api_key, base_url=base_url))
         self.model_name = model_name
+        self.raw_response_path = None
         self.logger = setup_logger("Agent5_QiskitTranslator")
 
     def _call_model_once(self, system, prompt):
+        path = getattr(self, "raw_response_path", None)
+        if path and os.path.isfile(path):
+            with open(path, "r", encoding="utf-8") as handle:
+                return handle.read()
         response = self.client.chat.completions.create(
             model=self.model_name,
             messages=[
@@ -686,6 +699,9 @@ class QiskitAdapterAgent:
         for chunk in response:
             if chunk.choices and chunk.choices[0].delta.content:
                 content += chunk.choices[0].delta.content
+        if path:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(content)
         return content
 
     def translate_state_preparation(
@@ -848,6 +864,7 @@ module constants used directly by the builder functions.
                 "PARAMETER_CONTRACT": parameter_contract,
                 "STATE_PREPARATION_CONTRACT": state_contract,
             },
+            insert_missing=True,
         )
         return validate_generated_adapter(source, MODE_STATE_PREPARATION)
 
@@ -857,8 +874,8 @@ module constants used directly by the builder functions.
     ):
         qiskit_environment = qiskit_environment_summary()
         prompt = f"""
-The Qiskit state-preparation adapter below passed structural validation but
-failed the existing physical smoke test.
+The Qiskit state-preparation adapter below failed syntax, structural validation,
+or the existing physical smoke test. Correct every reported issue together.
 
 [LOCAL QISKIT ENVIRONMENT]
 {qiskit_environment}
@@ -915,7 +932,7 @@ level remains internal and must not be added as an external state label.
             "the approved physics design and every unrelated implementation detail."
         )
         repaired = extract_single_python_block(
-            self._call_model_once(system, prompt)
+            self._call_model_once(system, prompt + "\n\n" + BATCH_REVIEW_RULES)
         )
         repaired = inject_authoritative_constants(
             repaired,
@@ -1084,9 +1101,101 @@ constants used directly by the builder functions.
                 "OBSERVABLE_CONTRACT": observable_contract,
                 "OBSERVABLE_SPECIFICATION": observable_specification,
             },
+            insert_missing=True,
         )
         source = ensure_runtime_configuration(source)
         return validate_generated_adapter(source, MODE_OBSERVABLE)
+
+    def repair_observable(
+        self, source, errors, mapping_contract, parameter_contract,
+        observable_contract, observable_specification,
+    ):
+        prompt = f"""
+Repair this Qiskit observable adapter's translation errors in one response.
+Return one fenced Python block containing the complete repaired adapter.
+Preserve the observable protocol, signs, ordered insertions, sampling rules,
+state-preparation black-box interface and all unaffected code. Do not change
+physical definitions, embedded authoritative inputs or numerical tolerances.
+Use only locally supported APIs. Do not delete a failing check or replace a
+requested observable with a simpler one. Keep these interfaces exactly:
+configure_runtime(parameter_contract, observable_specification),
+build_observable_measurements(state_circuits, trotter_steps, sample_values),
+reconstruct_observable(expectations, sample_values).
+
+All known validation/build errors:
+{errors}
+
+Current source or failed raw response:
+{json.dumps(source, ensure_ascii=False)}
+
+Local Qiskit environment:
+{qiskit_environment_summary()}
+
+Authoritative mapping:
+{format_machine_contract(mapping_contract, validate_mapping_contract, expected_parameter_contract=parameter_contract)}
+Authoritative parameters:
+{format_parameter_contract(parameter_contract)}
+Authoritative measurement design:
+{format_observable_contract(observable_contract, parameter_contract, observable_specification)}
+Authoritative observable specification:
+{json.dumps(observable_specification, ensure_ascii=False, indent=2)}
+"""
+        repaired = extract_single_python_block(self._call_model_once(
+            "Repair the literal Qiskit translation; preserve all approved physics.",
+            prompt + "\n\n" + BATCH_REVIEW_RULES,
+        ))
+        repaired = inject_authoritative_constants(repaired, {
+            "PARAMETER_CONTRACT": parameter_contract,
+            "OBSERVABLE_CONTRACT": observable_contract,
+            "OBSERVABLE_SPECIFICATION": observable_specification,
+        }, insert_missing=True)
+        repaired = ensure_runtime_configuration(repaired)
+        return validate_generated_adapter(repaired, MODE_OBSERVABLE)
+
+
+def generate_validated_adapter(generate, repair, validate, agent, raw_path, max_repairs=2):
+    """One shared bounded entry for generation, static checks and smoke tests.
+
+    Each model response is cached before parsing/validation. A resume can replay
+    failed responses locally but cannot spend more than the original budget.
+    Transport/configuration failures with no complete response are not repaired.
+    """
+    previous = None
+    feedback = None
+    try:
+        for attempt in range(max_repairs + 1):
+            response_path = raw_path if attempt == 0 else raw_path + f".repair{attempt}.txt"
+            if agent is not None:
+                agent.raw_response_path = response_path
+            candidate = None
+            try:
+                candidate = generate() if attempt == 0 else repair(previous, feedback)
+                validate(candidate)
+            except Exception as error:
+                # A model call that never returned a complete response has no
+                # candidate to fix. Reused adapters never trigger paid repair.
+                if candidate is None:
+                    if agent is None or not os.path.isfile(response_path):
+                        raise
+                    with open(response_path, "r", encoding="utf-8") as handle:
+                        candidate = handle.read()
+                feedback = "{}: {}".format(type(error).__name__, error)
+                atomic_json_write(raw_path + ".repair_status.json", {
+                    "status": "validation_failed", "repairs_used": attempt,
+                    "error": feedback, "raw_response_path": response_path,
+                })
+                if repair is None or attempt == max_repairs:
+                    raise
+                previous = candidate
+            else:
+                atomic_json_write(raw_path + ".repair_status.json", {
+                    "status": "validated", "repairs_used": attempt,
+                    "raw_response_path": response_path,
+                })
+                return candidate
+    finally:
+        if agent is not None:
+            agent.raw_response_path = None
 
 
 def parse_arguments():
@@ -1156,9 +1265,7 @@ def main():
             source = ensure_state_runtime_configuration(source)
             source = validate_generated_adapter(source, MODE_STATE_PREPARATION)
         else:
-            source = agent.translate_state_preparation(
-                mapping_contract, parameter_contract, state_contract
-            )
+            source = None
         adapter_path = os.path.join(
             adapter_directory, "StatePreparationAdapter_{}.py".format(timestamp)
         )
@@ -1196,56 +1303,46 @@ def main():
             source = ensure_runtime_configuration(source)
             source = validate_generated_adapter(source, MODE_OBSERVABLE)
         else:
-            source = agent.translate_observable(
-                mapping_contract, parameter_contract, observable_contract,
-                observable_specification,
-            )
+            source = None
         adapter_path = os.path.join(
             adapter_directory, "ObservableAdapter_{}.py".format(timestamp)
         )
 
-    with open(adapter_path, "w", encoding="utf-8") as handle:
-        handle.write(source)
-        handle.write("\n")
-    try:
+    def generate():
+        if args.reuse_adapter:
+            return source
+        if args.mode == MODE_STATE_PREPARATION:
+            return agent.translate_state_preparation(mapping_contract, parameter_contract, state_contract)
+        return agent.translate_observable(
+            mapping_contract, parameter_contract, observable_contract, observable_specification
+        )
+
+    def repair(candidate, errors):
+        if args.mode == MODE_STATE_PREPARATION:
+            return agent.repair_state_preparation(
+                candidate, errors, mapping_contract, parameter_contract, state_contract
+            )
+        return agent.repair_observable(
+            candidate, errors, mapping_contract, parameter_contract,
+            observable_contract, observable_specification,
+        )
+
+    def validate(candidate):
+        validate_generated_adapter(candidate, args.mode)
+        with open(adapter_path, "w", encoding="utf-8") as handle:
+            handle.write(candidate.rstrip() + "\n")
         smoke_test_adapter(
             adapter_path, args.mode, mapping_contract, parameter_contract,
-            observable_contract=(
-                observable_contract if args.mode == MODE_OBSERVABLE else None
-            ),
-            observable_specification=(
-                observable_specification if args.mode == MODE_OBSERVABLE else None
-            ),
-            vqe_config=(
-                run_config if args.mode == MODE_STATE_PREPARATION else None
-            ),
+            observable_contract=observable_contract if args.mode == MODE_OBSERVABLE else None,
+            observable_specification=observable_specification if args.mode == MODE_OBSERVABLE else None,
+            vqe_config=run_config if args.mode == MODE_STATE_PREPARATION else None,
         )
-    except Exception as error:
-        if args.mode != MODE_STATE_PREPARATION:
-            raise
-        logger.warning(
-            "State adapter failed its physical smoke test; requesting one "
-            "targeted Agent5 translation repair: %s", error,
-        )
-        source = agent.repair_state_preparation(
-            source,
-            str(error),
-            mapping_contract,
-            parameter_contract,
-            state_contract,
-        )
-        with open(adapter_path, "w", encoding="utf-8") as handle:
-            handle.write(source)
-            handle.write("\n")
-        # A second failure is final for this invocation.  Never loop model
-        # calls or weaken a physical requirement to force acceptance.
-        smoke_test_adapter(
-            adapter_path,
-            args.mode,
-            mapping_contract,
-            parameter_contract,
-            vqe_config=run_config,
-        )
+
+    audit_directory = categorized_output_directory(args.output_root, "audit")
+    raw_path = os.path.join(audit_directory, f"Agent5_{kind}_GeneratorRaw_{timestamp}.txt")
+    generate_validated_adapter(
+        generate, None if args.reuse_adapter else repair, validate, agent, raw_path
+    )
     logger.info("%s adapter saved to %s", args.mode, adapter_path)
     outputs = {"adapter": adapter_path}
     if args.mode == MODE_STATE_PREPARATION:

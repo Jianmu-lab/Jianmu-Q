@@ -1,0 +1,468 @@
+{
+  "circuit_definitions": [
+    {
+      "boundary_prescription": "The onsite Wilson contribution parameters['Wilson parameter: r']/parameters['lattice spacing: a'] applies unchanged at both endpoints; hopping exists only on retained links.",
+      "id": "indexed_jordan_wigner_wilson_mapping",
+      "identity_coalescing": "Sum the one-site identity contributions into -L*parameters['bare coupling: g']/(2*parameters['lattice spacing: a']); the L=5 expanded list contains this identity exactly once.",
+      "indexed_terms": [
+        {
+          "range": "each retained site j",
+          "terms": [
+            {
+              "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+              "support": "S_XX(p,p+1), p=2*(j+(L-1)/2)"
+            },
+            {
+              "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+              "support": "S_YY(p,p+1), p=2*(j+(L-1)/2)"
+            },
+            {
+              "coefficient": "parameters['bare coupling: g']/(2*parameters['lattice spacing: a'])",
+              "support": "Z[p]*Z[p+1], p=2*(j+(L-1)/2)"
+            },
+            {
+              "coefficient": "-parameters['bare coupling: g']/(2*parameters['lattice spacing: a'])",
+              "support": "identity"
+            }
+          ]
+        },
+        {
+          "indices": "p=2*(j+(L-1)/2)+s; q=p+2",
+          "range": "each retained nearest-neighbor link (j,j+1), each s in {0,1}",
+          "terms": [
+            {
+              "coefficient": "(1-2*s)/(4*parameters['lattice spacing: a'])",
+              "support": "S_XY(p,q)"
+            },
+            {
+              "coefficient": "-(1-2*s)/(4*parameters['lattice spacing: a'])",
+              "support": "S_YX(p,q)"
+            }
+          ]
+        },
+        {
+          "index_pairs": [
+            "(p,q)=(2*(j+(L-1)/2),2*(j+(L-1)/2)+3)",
+            "(p,q)=(2*(j+(L-1)/2)+1,2*(j+(L-1)/2)+2)"
+          ],
+          "range": "each retained nearest-neighbor link (j,j+1)",
+          "terms_per_pair": [
+            {
+              "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+              "support": "S_XX(p,q)"
+            },
+            {
+              "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+              "support": "S_YY(p,q)"
+            }
+          ]
+        }
+      ],
+      "link_range": "Each j from -(L-1)/2 through (L-3)/2, connecting j to j+1; no wrap-around link.",
+      "mode_to_qubit": "p=2*(j+(L-1)/2)+s, s in {0,1}; qubit count=2*L. Pauli labels list qubits from 2*L-1 down to 0.",
+      "pauli_support_rule": "For p<q, define S_AB(p,q) to place A on p, B on q, Z on every mode strictly between p and q, and I elsewhere. The two-site hopping supports are S_XX, S_YY, S_XY, and S_YX; S_XY has X on p and Y on q.",
+      "site_range": "All retained sites, including both endpoints.",
+      "supported_geometry": "Centered odd-length open chain with L>=1 and sites j=-(L-1)/2,...,(L-1)/2; the supplied instance has L=5. Two fermionic modes per site, no gauge modes and no gauge ancillas.",
+      "time_target": "The mapped observable uses exact continuous exp(±i*H_qc*z*parameters['lattice spacing: a']); runtime approximations must have this operator as their limiting target."
+    }
+  ],
+  "conserved_quantities": [
+    {
+      "id": "global_U1",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "operator": "Q_qc=-(Z[0]+Z[1]+Z[2]+Z[3]+Z[4]+Z[5]+Z[6]+Z[7]+Z[8]+Z[9])/2",
+        "verified_relation": "[H_qc,Q_qc]=0"
+      },
+      "representation": "pauli_sum",
+      "target_eigenvalues": {
+        "hadron": "0",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "time_translation",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "generator": "H_qc, exactly the expanded Pauli sum in hamiltonian.terms",
+        "unitary": "U(t)=exp(-i*t*H_qc)",
+        "verified_relation": "[H_qc,H_qc]=0"
+      },
+      "representation": "unitary_one_parameter_group",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "spatial_reflection_P",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "mode_permutation": "p -> 9-p; equivalently (j,s) -> (-j,1-s)",
+        "observable_action": "Reflects the insertion and exchanges the gamma-minus component with gamma-plus; it does not identify the requested matrix elements.",
+        "qubit_implementation": "Implement the specified mode permutation with fermionic SWAPs. Each fermionic SWAP on modes u,v exchanges their occupations and applies a minus sign to |11>.",
+        "verified_relation": "P*H_qc*P†=H_qc"
+      },
+      "representation": "fermionic_mode_permutation_unitary",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "antiunitary_T",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "mode_action": "(j,s) -> (j,1-s), with antiunitary conjugation of scalar coefficients",
+        "operator": "T=U_swap*K, where K is complex conjugation in the occupation basis and U_swap is the product of fermionic SWAPs on (0,1),(2,3),(4,5),(6,7),(8,9)",
+        "verified_relation": "T*H_qc*T^(-1)=H_qc"
+      },
+      "representation": "antiunitary_fermionic_permutation_and_complex_conjugation",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "combined_PT",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "observable_action": "Maps insertion coordinates (t,x) to (-t,-x); no external-state correlator identity is imposed.",
+        "operator": "PT=P*U_swap*K, with P and U_swap defined in the spatial_reflection_P and antiunitary_T entries",
+        "verified_relation": "PT*H_qc*(PT)^(-1)=H_qc"
+      },
+      "representation": "antiunitary_composition",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "charge_conjugation_C",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "full_length_pauli": "YYYYYYYYYY",
+        "mode_action": "C*c[j,0]*C†=-dagger(c[j,0]); C*c[j,1]*C†=dagger(c[j,1])",
+        "operator": "C=Y[0]*Y[1]*Y[2]*Y[3]*Y[4]*Y[5]*Y[6]*Y[7]*Y[8]*Y[9]",
+        "verified_relations": [
+          "C*H_qc*C†=H_qc",
+          "C*Q_qc*C†=-Q_qc"
+        ]
+      },
+      "representation": "unitary_pauli_product",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "spatial_translation",
+      "lattice_symmetry_status": "broken_by_boundary_or_discretization",
+      "operators_or_generators": {
+        "statement": "A one-site shift cannot permute all five open-chain sites while preserving the four retained links and endpoints; no commuting spatial-shift unitary or conserved open-chain momentum is specified."
+      },
+      "representation": "no_exact_open_chain_spatial_shift_symmetry",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "lorentz_boost",
+      "lattice_symmetry_status": "continuum_only",
+      "operators_or_generators": {
+        "statement": "The continuum boost has no exact generator preserving H_qc on this finite spatial chain."
+      },
+      "representation": "no_exact_finite_chain_boost_generator",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    }
+  ],
+  "contract_type": "qubit_mapping",
+  "hamiltonian": {
+    "representation": "pauli_sum",
+    "terms": [
+      {
+        "coefficient": "-5*parameters['bare coupling: g']/(2*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIIIII"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "IIIIIIIIXX"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "IIIIIIIIYY"
+      },
+      {
+        "coefficient": "parameters['bare coupling: g']/(2*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIIIZZ"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "IIIIIIXXII"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "IIIIIIYYII"
+      },
+      {
+        "coefficient": "parameters['bare coupling: g']/(2*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIZZII"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "IIIIXXIIII"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "IIIIYYIIII"
+      },
+      {
+        "coefficient": "parameters['bare coupling: g']/(2*parameters['lattice spacing: a'])",
+        "pauli": "IIIIZZIIII"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "IIXXIIIIII"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "IIYYIIIIII"
+      },
+      {
+        "coefficient": "parameters['bare coupling: g']/(2*parameters['lattice spacing: a'])",
+        "pauli": "IIZZIIIIII"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "XXIIIIIIII"
+      },
+      {
+        "coefficient": "(parameters['bare quark mass: m']+parameters['Wilson parameter: r']/parameters['lattice spacing: a'])/2",
+        "pauli": "YYIIIIIIII"
+      },
+      {
+        "coefficient": "parameters['bare coupling: g']/(2*parameters['lattice spacing: a'])",
+        "pauli": "ZZIIIIIIII"
+      },
+      {
+        "coefficient": "1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIIYZX"
+      },
+      {
+        "coefficient": "-1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIIXZY"
+      },
+      {
+        "coefficient": "-1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIYZXI"
+      },
+      {
+        "coefficient": "1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIXZYI"
+      },
+      {
+        "coefficient": "1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIYZXII"
+      },
+      {
+        "coefficient": "-1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIXZYII"
+      },
+      {
+        "coefficient": "-1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIYZXIII"
+      },
+      {
+        "coefficient": "1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIXZYIII"
+      },
+      {
+        "coefficient": "1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIYZXIIII"
+      },
+      {
+        "coefficient": "-1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIXZYIIII"
+      },
+      {
+        "coefficient": "-1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIYZXIIIII"
+      },
+      {
+        "coefficient": "1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIXZYIIIII"
+      },
+      {
+        "coefficient": "1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IYZXIIIIII"
+      },
+      {
+        "coefficient": "-1/(4*parameters['lattice spacing: a'])",
+        "pauli": "IXZYIIIIII"
+      },
+      {
+        "coefficient": "-1/(4*parameters['lattice spacing: a'])",
+        "pauli": "YZXIIIIIII"
+      },
+      {
+        "coefficient": "1/(4*parameters['lattice spacing: a'])",
+        "pauli": "XZYIIIIIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIXZZX"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIYZZY"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIIXXI"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIIIYYI"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIXZZXII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIYZZYII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIXXIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIIIYYIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIXZZXIIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIYZZYIIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIXXIIIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IIIYYIIIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "XZZXIIIIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "YZZYIIIIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IXXIIIIIII"
+      },
+      {
+        "coefficient": "-parameters['Wilson parameter: r']/(4*parameters['lattice spacing: a'])",
+        "pauli": "IYYIIIIIII"
+      }
+    ]
+  },
+  "observable": {
+    "allowed_z": [
+      -2,
+      -1,
+      0,
+      1,
+      2
+    ],
+    "evaluation_components": [
+      "real",
+      "imaginary"
+    ],
+    "matrix_elements": [
+      {
+        "bra": "hadron",
+        "coefficient": "1",
+        "ket": "hadron"
+      },
+      {
+        "bra": "vacuum",
+        "coefficient": "-1",
+        "ket": "vacuum"
+      }
+    ],
+    "representation": "explicit_operator_sum",
+    "terms": [
+      {
+        "coefficient": "2/parameters['lattice spacing: a']",
+        "operations": [
+          {
+            "operator": "exp(+i*H_qc*z*parameters['lattice spacing: a'])"
+          },
+          {
+            "mode_index": "p=2*(z+2)+1",
+            "operator": "dagger(c[z,1])",
+            "qubit_expression": "(X[p]-i*Y[p])*product_{q=0}^{p-1}Z[q]/2"
+          },
+          {
+            "operator": "exp(-i*H_qc*z*parameters['lattice spacing: a'])"
+          },
+          {
+            "operator": "c[0,1]",
+            "qubit_expression": "product_{q=0}^{4}Z[q]*(X[5]+i*Y[5])/2"
+          }
+        ]
+      }
+    ]
+  },
+  "physical_sector": {
+    "basis_rule": "Enumerate occupation-basis integers b from 0 through 1023, with bit p the occupation of mode p. For charge q use exactly the states with popcount(b)=q+5. The hadron subspace is q=0, hence popcount(b)=5 and dimension 252; diagonalize H_qc restricted to that subspace and select its zero-based level-1 eigenstate, not an unrestricted level. Obtain the vacuum by diagonalizing H_qc across all occupation sectors and selecting the unrestricted ground state without presupposing its charge. For an external eigenstate of charge q, the annihilation insertion enters precisely the popcount=q+4 sector, and the creation insertion returns to popcount=q+5. Do not project intermediate evolution into the external sector.",
+    "required": true,
+    "validation_tests": [
+      {
+        "id": "hadron_sector_exists",
+        "rule": "The popcount-5 basis has exactly binomial(10,5)=252 states and the restriction of Hermitian H_qc to it has at least two eigenstates counted by zero-based level index."
+      },
+      {
+        "id": "external_state_resolution",
+        "rule": "The selected hadron is the level-1 H_qc eigenstate within popcount 5; the vacuum minimizes the spectrum over all popcounts 0 through 10. Verify the corresponding eigenvalue equations. If a degeneracy makes either named vector nonunique for the requested matrix element, report unresolved identity rather than assign an unprovided discrete-symmetry eigenvalue."
+      },
+      {
+        "id": "insertion_sector_support",
+        "rule": "For each resolved external charge q, verify that c[0,1] maps its popcount-(q+5) sector into the defined popcount-(q+4) sector, H_qc preserves that intermediate sector, and dagger(c[z,1]) maps it back, for every allowed z."
+      },
+      {
+        "id": "finite_charge_conservation",
+        "rule": "Verify the exact matrix or Pauli-algebra identity [H_qc,Q_qc]=0."
+      }
+    ]
+  },
+  "qubits": {
+    "count": 10,
+    "ordering": [
+      "q0=(j=-2,s=0)",
+      "q1=(j=-2,s=1)",
+      "q2=(j=-1,s=0)",
+      "q3=(j=-1,s=1)",
+      "q4=(j=0,s=0)",
+      "q5=(j=0,s=1)",
+      "q6=(j=1,s=0)",
+      "q7=(j=1,s=1)",
+      "q8=(j=2,s=0)",
+      "q9=(j=2,s=1)"
+    ],
+    "pauli_label_order": "qiskit_little_endian"
+  },
+  "schema_version": "1.0"
+}

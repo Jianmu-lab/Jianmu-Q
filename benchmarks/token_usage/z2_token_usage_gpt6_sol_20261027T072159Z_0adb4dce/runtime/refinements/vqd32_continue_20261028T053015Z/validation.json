@@ -1,0 +1,20 @@
+{
+  "vacuum": {
+    "norm": 1.000000000000001,
+    "energy": -25.12283669490729,
+    "variance": 4.745601836475544e-05,
+    "relative_energy_error": 8.853286635182748e-08,
+    "passed": true
+  },
+  "glueball": {
+    "norm": 1.0000000000000018,
+    "energy": -17.56670933330351,
+    "variance": 0.009987969152291498,
+    "relative_energy_error": 3.695446502974708e-05,
+    "passed": true
+  },
+  "overlap_with_vacuum": 5.444540694554077e-12,
+  "all_thresholds_passed": true,
+  "termination_reason": "physical_thresholds_reached",
+  "checks_use": "saved parameters reloaded and statevectors reconstructed"
+}

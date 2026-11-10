@@ -25,6 +25,35 @@ class ReviewProtocolError(ParameterContractError):
 
 AUTOMATIC_REVISION_POLICY_VERSION = "2.0"
 
+# Shared across scientific reviewers and correction calls. Evidence-only reviewers
+# (Agents 8/9) keep their existing read-only responsibilities.
+BATCH_REVIEW_RULES = """
+Review the complete supplied artifact before responding. Check every entry in
+all relevant sections and all terms in each operator family, even when an earlier
+entry is invalid. Return every independently identifiable issue together in this
+response, with its exact field path or zero-based entry index, cause and concrete
+suggested correction. Treat deterministic findings as a minimum checklist, not
+as the complete list. Include affected dependent entries. Do not stop at the first
+failure or defer a known issue to a later turn. Preserve immutable scientific
+inputs and every unaffected entry. When your role authorizes corrections, fix ALL
+listed issues together in one response and check the complete resulting artifact
+for remaining or newly introduced errors. Keep your required response format and
+existing read-only restrictions; do not change measured evidence or thresholds.
+""".strip()
+
+
+
+def merge_partial_fields(base, changes):
+    """Merge dictionary fields recursively; explicit lists/scalars replace values."""
+    import copy
+    merged = copy.deepcopy(base) if isinstance(base, dict) else {}
+    for key, value in changes.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = merge_partial_fields(merged[key], value)
+        else:
+            merged[key] = copy.deepcopy(value)
+    return merged
+
 
 def next_review_paths(directory: str, stage: str, output_tag: str) -> tuple[str, str]:
     """Return non-overwriting paths for one reviewer call."""
@@ -84,7 +113,7 @@ def _finding_text(value: Any) -> str:
     if isinstance(value, str):
         return value.strip()
     if isinstance(value, Mapping):
-        for key in ("message", "finding", "description", "problem", "issue", "reason"):
+        for key in ("message", "finding", "description", "problem", "issue", "reason", "cause"):
             candidate = value.get(key)
             if isinstance(candidate, str) and candidate.strip():
                 return candidate.strip()
@@ -100,6 +129,8 @@ def _normalize_finding(value: Any) -> Dict[str, str]:
     if severity not in ("info", "warning", "fatal"):
         severity = "warning"
     finding = {"severity": severity, "message": _finding_text(value)}
+    if isinstance(source.get("object"), str):
+        finding["object"] = source["object"]
     suggestion = next(
         (
             source.get(key)

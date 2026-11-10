@@ -1,0 +1,77 @@
+{
+  "continuum_conventions": {
+    "lightcone": {
+      "coordinate_definition": "x^plus/minus=x^0 plus/minus x^1",
+      "gamma_definition": "gamma^plus/minus=gamma^0 plus/minus gamma^1",
+      "normalization": 1.0
+    }
+  },
+  "hardware_mode": "full_d1_nt1",
+  "hardware_validation": true,
+  "llm": "gpt-6-sol",
+  "model": "one flavor NJL model in 1+1-dimensional spacetime, $\\mathcal{L} = \\bar{\\psi} (i\\gamma^\\mu \\partial_mu - m) \\psi + g(\\bar{\\psi} \\psi)^2$",
+  "observable": {
+    "components": [
+      "real",
+      "imag"
+    ],
+    "coordinate_convention": "lattice_indices",
+    "expression": "\\bar{\\psi}(z n) \\gamma^- \\psi(0), n^mu=(1,1), gamma^- = gamma^0 - gamma^1",
+    "matrix_elements": [
+      {
+        "bra": "hadron",
+        "coefficient": 1.0,
+        "id": "hadron_term",
+        "ket": "hadron"
+      },
+      {
+        "bra": "vacuum",
+        "coefficient": -1.0,
+        "id": "vacuum_subtraction",
+        "ket": "vacuum"
+      }
+    ],
+    "maximum_points": 10000,
+    "operators": [
+      {
+        "id": "bar_psi_zn",
+        "operator": "\\bar{\\psi}",
+        "position": {
+          "t_index": "z_index",
+          "x_index": "z_index"
+        }
+      },
+      {
+        "id": "psi_0",
+        "operator": "\\psi",
+        "position": {
+          "t_index": 0,
+          "x_index": 0
+        }
+      }
+    ],
+    "ordering": "as_written",
+    "position_grid": {
+      "z_index": [
+        "-2:2"
+      ]
+    }
+  },
+  "parameters": {
+    "bare coupling: g": 0.5,
+    "bare quark mass: m": 0.5,
+    "lattice spacing: a": 1,
+    "number of lattice site: L": 5
+  },
+  "states": {
+    "hadron": {
+      "kind": "sector_eigenstate",
+      "level_index": 1,
+      "quantum_numbers": {
+        "charge": 0
+      }
+    },
+    "vacuum": "Ground state / vacuum"
+  },
+  "through": "final_report"
+}

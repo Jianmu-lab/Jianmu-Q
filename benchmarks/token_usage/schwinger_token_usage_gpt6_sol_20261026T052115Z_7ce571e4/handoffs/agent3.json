@@ -1,0 +1,28 @@
+{
+  "outputs": {
+    "audit_status": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/audit/Agent3_AuditStatus_20261026T052115Z_7ce571e4.json"
+    },
+    "draft_mapping_contract": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/contracts/Agent3_Draft_MappingContract_20261026T052115Z_7ce571e4.json"
+    },
+    "draft_report": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/reports/Agent3_Draft_20261026T052115Z_7ce571e4.tex"
+    },
+    "mapping_contract": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/contracts/Agent3_MappingContract_20261026T052115Z_7ce571e4.json"
+    },
+    "report": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/reports/Agent3_Verified_20261026T052115Z_7ce571e4.tex"
+    },
+    "review_raw_response": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/audit/Agent3_ReviewerRaw_20261026T052115Z_7ce571e4.txt"
+    },
+    "review_status": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/audit/Agent3_ReviewStatus_20261026T052115Z_7ce571e4.json"
+    }
+  },
+  "stage": "agent3",
+  "stage_output_schema_version": "1.0",
+  "status": "completed"
+}

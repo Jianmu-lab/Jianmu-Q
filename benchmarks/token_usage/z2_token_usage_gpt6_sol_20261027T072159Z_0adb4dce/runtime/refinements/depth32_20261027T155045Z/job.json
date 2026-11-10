@@ -1,0 +1,29 @@
+{
+  "workflow_root": "workflow",
+  "source_result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T152136Z/result.json",
+  "source_result_sha256": "f16471228b27277768833936c88aa9d3aac0b97639327680c111af5cd64f3f1b",
+  "adapter": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/adapters/StatePreparationAdapter_20261027T072159Z_0adb4dce.py",
+  "config": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T155045Z/config.json",
+  "status_file": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T155045Z/status.json",
+  "log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/vqe_refine32_20261027T155045Z.log",
+  "result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T155045Z/result.json",
+  "preserved_converged_states": [
+    "vacuum"
+  ],
+  "baseline": {
+    "glueball": {
+      "energy": -17.547450435724592,
+      "energy_error": 0.019908089915219307,
+      "relative_energy_error": 0.0011332432184476206,
+      "variance": 0.09043060628295052,
+      "status": "best_effort_state"
+    },
+    "vacuum": {
+      "energy": -25.12283669490729,
+      "energy_error": 2.2241969404035444e-06,
+      "relative_energy_error": 8.853286635182748e-08,
+      "variance": 4.745601836475544e-05,
+      "status": "converged_state"
+    }
+  }
+}

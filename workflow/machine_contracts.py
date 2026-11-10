@@ -20,6 +20,9 @@ from model_output_ingestion import (
 )
 
 
+from batch_validation import raise_contract_findings
+
+
 MACHINE_CONTRACT_SCHEMA_VERSION = "1.0"
 
 
@@ -104,6 +107,7 @@ def validate_theory_contract(
     expected_final_state: str | None = None,
     expected_external_states: Mapping[str, str] | None = None,
 ) -> Dict[str, Any]:
+    raise_contract_findings(contract, "continuum_theory")
     contract = _header(contract, "continuum_theory")
     model = contract.get("model")
     _require(isinstance(model, dict) and _text(model.get("name")), "model.name is required.")
@@ -148,6 +152,7 @@ def validate_discretization_contract(
     expected_theory_contract: Mapping[str, Any] | None = None,
     expected_parameter_contract: Mapping[str, Any] | None = None,
 ) -> Dict[str, Any]:
+    raise_contract_findings(contract, "lattice_discretization")
     contract = _header(contract, "lattice_discretization")
     if expected_parameter_contract is not None:
         validate_parameter_contract(expected_parameter_contract)
@@ -197,6 +202,7 @@ def validate_mapping_contract(
     expected_discretization_contract: Mapping[str, Any] | None = None,
     expected_parameter_contract: Mapping[str, Any] | None = None,
 ) -> Dict[str, Any]:
+    raise_contract_findings(contract, "qubit_mapping", expected_parameter_contract=expected_parameter_contract)
     contract = _header(contract, "qubit_mapping")
     del expected_discretization_contract
     if expected_parameter_contract is not None:

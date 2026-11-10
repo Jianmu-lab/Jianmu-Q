@@ -11,7 +11,7 @@ import time
 from circuit_design_support import (
     LATEX_SAFETY_RULES,
     call_model_once,
-    extract_design_response,
+    repair_design_response,
     extract_relevant_sections_from_library,
     generator_raw_response_path,
     load_agent3_inputs,
@@ -530,12 +530,10 @@ from an unselected fallback.
             return normalize_observable_design_contract(
                 candidate, labels, equivalent_groups
             )
-        return extract_design_response(
-            response,
-            validate_observable_contract,
-            parameter_contract,
-            observable_specification,
-            normalizer=normalize_contract,
+        return repair_design_response(
+            response, validate_observable_contract, (parameter_contract, observable_specification), normalize_contract,
+            self.api_key, self.base_url, self.model_name, system, prompt,
+            raw_response_path,
         )
 
 

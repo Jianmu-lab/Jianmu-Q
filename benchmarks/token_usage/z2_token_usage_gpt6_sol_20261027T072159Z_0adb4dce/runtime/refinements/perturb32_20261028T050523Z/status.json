@@ -1,0 +1,16 @@
+{
+  "any_thresholds_passed": false,
+  "completed_trials": 3,
+  "current_iteration": 600,
+  "current_trial": 3,
+  "depth": 32,
+  "elapsed_seconds": 487.7023953751195,
+  "log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/vqe_perturb32_20261028T050523Z.log",
+  "lower_objective_observed": false,
+  "pid": 96604,
+  "scale": 0.1,
+  "started_at": "2026-10-28T05:05:24.048765+00:00",
+  "status": "completed",
+  "summary": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/perturb32_20261028T050523Z/summary.json",
+  "total_trials": 3
+}

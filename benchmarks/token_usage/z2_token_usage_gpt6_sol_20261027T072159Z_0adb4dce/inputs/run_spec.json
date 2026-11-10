@@ -1,0 +1,110 @@
+{
+  "execution_request": {
+    "hardware_mode": "full_d1_nt1",
+    "hardware_validation": true,
+    "llm": "gpt-6-sol",
+    "max_ansatz_retries": 2,
+    "through": "final_report",
+    "vqe_runtime": {
+      "target_kind_by_state": {
+        "glueball": "sector_eigenstate",
+        "vacuum": "ground"
+      },
+      "target_spec_by_state": {
+        "glueball": {
+          "kind": "sector_eigenstate",
+          "level_index": 1,
+          "quantum_numbers": {
+            "Gauss's law": 0
+          }
+        },
+        "vacuum": {
+          "kind": "ground",
+          "level_index": 0,
+          "quantum_numbers": {}
+        }
+      }
+    }
+  },
+  "run_id": "20261027T072159Z_0adb4dce",
+  "schema_version": "1.0",
+  "user_input": {
+    "clarifications": [
+      {
+        "answer": "A theory with dynamical Z2 gauge fields alone, no fermion",
+        "question": "For this two-spatial-dimensional system, do you intend a theory with dynamical Z2 gauge fields alone, or one also coupled to dynamical matter? These have different Hamiltonians and spectra, and the first gauge-invariant excited state need not be a glueball when matter is present."
+      }
+    ],
+    "continuum_conventions": {},
+    "external_states": {
+      "glueball": "Quantum-number-sector eigenstate; level_index=1; quantum_numbers={\"Gauss's law\": 0}",
+      "vacuum": "Ground state / vacuum"
+    },
+    "model": "Z2 gauge theory",
+    "observable": {
+      "coordinate_convention": {
+        "mode": "lattice_indices",
+        "spacing_parameter": "lattice_spacing_a",
+        "temporal_spacing": "same_as_spatial",
+        "units": "natural_units_c_1"
+      },
+      "expression": "Hamiltonian",
+      "insertions": [
+        {
+          "id": "Hamiltonian",
+          "operator": "H",
+          "position": "global"
+        }
+      ],
+      "matrix_elements": [
+        {
+          "bra": "glueball",
+          "coefficient": 1.0,
+          "id": "hadron_term",
+          "ket": "glueball"
+        },
+        {
+          "bra": "vacuum",
+          "coefficient": -1.0,
+          "id": "vacuum_subtraction",
+          "ket": "vacuum"
+        }
+      ],
+      "name": "user_observable",
+      "observable_schema_version": "1.0",
+      "ordering": "as_written",
+      "requested_components": [
+        "real",
+        "imag"
+      ],
+      "sampling": {
+        "mode": "explicit_points",
+        "points": [
+          {
+            "sample_id": "default",
+            "values": {}
+          }
+        ]
+      }
+    },
+    "parameter_groups": {
+      "physical": {
+        "bare coupling: g": 1,
+        "lattice spacing: a": 1,
+        "spatial_lattice_shape": [
+          4,
+          4
+        ]
+      },
+      "simulation": {}
+    },
+    "parameters": {
+      "bare coupling: g": 1,
+      "lattice spacing: a": 1,
+      "spatial_lattice_shape": [
+        4,
+        4
+      ]
+    }
+  }
+}

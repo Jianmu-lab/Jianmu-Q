@@ -1,0 +1,170 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Finite-dimensional Schwinger-model lattice}
+
+\subsection*{Strategy Alignment}
+There is no historical candidate established for this target. The toolbox motivates
+two-component Wilson fermions, which preserve the relevant reflections without
+staggered-field reconstruction. Its periodic axial-gauge Coulomb formula is not
+adopted: periodic axial gauge retains a global holonomy. Instead, open boundaries
+permit exact link elimination while retaining both the neutral external states
+and the charged sector visited between insertions. All coefficients below depend
+only on \(g,m,a,L\) and the selected Wilson coefficient, never on an interacting
+state expectation value.
+
+\subsection*{Simulation Parameter Contract}
+The supplied values are \(g=m=0.5\), \(a=1\), and \(L=5\); time and space
+sample indices both multiply \(a\). Choose Wilson coefficient \(r=1\).
+The sites are \(j=-2,\ldots,2\), with origin at \(j=0\), and the spatial
+boundary is open. There is no independent gauge-link cutoff after exact
+elimination. The signed samples remain \(z=-2,-1,0,1,2\).
+The prescription below defines an exact finite-dimensional operator;
+a controlled numerical approximation to its real-time evolution or path
+integral is a downstream implementation choice.
+
+\subsection*{Locality vs. Physics Trade-off}
+Both endpoints of the requested bilocal lie on this centered open lattice.
+Fixing the two boundary fluxes symmetrically, rather than fixing only the
+left flux, preserves spatial reflection in \emph{every} charge sector needed
+by the ordered observable. Open boundaries avoid a periodic holonomy and
+wrap-around hopping. Their cost is a nonlocal Coulomb interaction and
+finite-volume boundary effects; neither changes the specified finite-volume
+states into unrestricted ground states. The executable open-boundary
+reduction therefore wins over a periodic-link representation for this
+request.
+
+\subsection*{Gauge Representation Trade-off}
+Write \(c_j=(c_{j1},c_{j2})^T=\sqrt a\,\psi(0,aj)\),
+\(n_j=c_j^\dagger c_j\), \(q_j=n_j-1\), and
+\(Q=\sum_{j=-2}^{2}q_j\). The fixed-reference subtraction in \(q_j\)
+is the canonical two-component fermion charge, not a subtraction of an
+unknown vacuum expectation. Let \(E_{-5/2}=-gQ/2\) and
+\(E_{5/2}=gQ/2\). Gauss's law uniquely gives, on every internal link,
+\[
+ E_{j+1/2}=g\left(\sum_{k=-2}^{j}q_k-\frac Q2\right),
+ \qquad j=-2,-1,0,1.                                      \tag{1}
+\]
+Thus all charge sectors, including \(Q=-1\), have well-defined boundary
+fluxes. Axial gauge sets the internal spatial transporters to one.
+The four independent Gauss relations eliminate the four internal links.
+
+For comparison, a symmetric finite complete-link encoding with eleven
+electric values \(-5g/2,-2g,\ldots,5g/2\) per link has kinematic dimension
+\(2^{10}11^4=14{,}992{,}384\), although its physical dimension is \(2^{10}\).
+A dense complex128 Hamiltonian would take
+\(16(2^{10}11^4)^2\) bytes, and an explicit full-to-physical embedding
+\(16(2^{10}11^4)2^{10}\) bytes. Retaining one link in a hybrid encoding
+instead has kinematic dimension \(2^{10}11\), still requires constraints,
+and offers no needed holonomy. Exact elimination has kinematic and physical
+dimension \(2^{10}=1024\), ten effective qubits, and a
+\(16(1024)^2\)-byte dense-matrix bound. Its nonlocal electric term is a
+manageable sum of four squared charge prefixes. Complete links and a
+hybrid encoding are therefore both physically possible but less executable
+here. A quantum-link or finite-group replacement would instead change the
+chosen \(U(1)\) theory.
+
+\subsection*{Hamiltonian, symmetries, and commutators}
+Keep the contract's matrices:
+\[
+ \beta=\gamma^0=\sigma_1,\quad \gamma^1=-i\sigma_2,\quad
+ \alpha=\gamma^0\gamma^1=\sigma_3,\quad
+ \beta\gamma^-=\mathbf1-\alpha .
+\]
+The gauge-covariant Wilson second derivative gives the \emph{full}
+onsite coefficient \(r/a\), including at both endpoints. In axial gauge
+the unshifted finite-dimensional Hamiltonian is
+\[
+ \boxed{\displaystyle
+ H_{\rm lat}=
+ \sum_{j=-2}^{2}c_j^\dagger\left(m+\frac r a\right)\beta c_j+
+ \sum_{j=-2}^{1}\left[
+ c_j^\dagger\frac{-i\alpha-r\beta}{2a}c_{j+1}
+ +c_{j+1}^\dagger\frac{i\alpha-r\beta}{2a}c_j\right]
+ +\frac a2\sum_{j=-2}^{1}E_{j+1/2}^{\,2}.}                 \tag{2}
+\]
+Before fixing axial gauge, the forward hop carries the transporter
+\(W(j,j+1)\), from \(j+1\) to \(j\). Equation (2) has no fitted offset
+or vacuum-energy subtraction.
+
+The exact vector-charge generator is \(Q_{\rm lat}=Q\). For
+\(N=\sum_j n_j\), the canonical identity
+\([N,c_j]=-c_j\), \([N,c_j^\dagger]=c_j^\dagger\) yields
+\[
+ [Q,c_j^\dagger M c_k]
+ =c_j^\dagger M c_k-c_j^\dagger M c_k=0,\qquad
+ [Q,q_j]=[Q,E_{j+1/2}]=0.
+\]
+Applying these identities to each term of (2) proves
+\(\boxed{[H_{\rm lat},Q_{\rm lat}]=0}\), including the reconstructed
+electric energy. Every retained vertex satisfies Gauss's law using
+(1) and its stated boundary fluxes; those relations are exact operator
+identities on the reduced space.
+
+For completeness, \(Q_{5,\rm lat}=\sum_jc_j^\dagger\alpha c_j\)
+is \emph{not} conserved. With \(B=(-i\alpha-r\beta)/(2a)\),
+the same bilinear identity gives
+\[
+ [H_{\rm lat},Q_{5,\rm lat}]
+ =2\left(m+\frac r a\right)\sum_jc_j^\dagger\beta\alpha c_j
+ -\frac r a\sum_{j=-2}^{1}
+   \left(c_j^\dagger\beta\alpha c_{j+1}
+        +c_{j+1}^\dagger\beta\alpha c_j\right)\ne0.       \tag{3}
+\]
+The electric term commutes with this bare lattice generator; (3) does
+not assert conservation of continuum axial charge.
+
+Time translations generated by \(H_{\rm lat}\), \(Q\), charge conjugation,
+reflection about \(j=0\), antiunitary time reversal, and their \(PT\)
+product survive. Reflection sends \(q_j\mapsto q_{-j}\) and
+\(E_{j+1/2}\mapsto-E_{-j-1/2}\), as follows directly from (1);
+charge conjugation sends \(q_j,E_{j+1/2},Q\) to their negatives.
+Spatial translations do not survive open boundaries. No \(C\), \(P\),
+\(T\), \(PT\), or momentum eigenvalue is stipulated for either external
+state; reflection of the sample grid alone supplies no relation between
+its matrix elements.
+
+\subsection*{Straight Wilson line and ordered sector path}
+Define the unique zero-spatial-mean lattice \(A_{0,j}\) by
+\[
+ A_{0,j+1}-A_{0,j}=-aE_{j+1/2},\qquad
+ \sum_{j=-2}^{2}A_{0,j}=0.                                \tag{4}
+\]
+Let \(A_0(x)\) linearly interpolate these site operators between adjacent
+sites, and put \(A_0(s,x)=e^{iH_{\rm lat}s}A_0(x)e^{-iH_{\rm lat}s}\).
+Axial gauge removes the spatial component of the straight line, but
+\emph{not} its temporal component. Preserving the requested exponential
+and its orientation, including negative \(z\), defines
+\[
+ W_z=\exp\left[-ig\int_{0}^{az}ds\,A_0(s,x=s)\right],
+ \qquad c_j(t)=e^{iH_{\rm lat}t}c_je^{-iH_{\rm lat}t}.       \tag{5}
+\]
+The integral has signed limits. Its exponential is the specified
+straight-line exponential, not an independently chosen staircase path.
+All its operators are finite matrices; \(W_0=\mathbf1\).
+With the insertion order unchanged, the lattice observable is
+\[
+ \boxed{\displaystyle
+ O_{\rm lat}(z)=\frac1a\,c_z^\dagger(az)
+       (\mathbf1-\alpha)\,W_z\,c_0(0),\qquad
+ z\in\{-2,-1,0,1,2\}.}                                    \tag{6}
+\]
+The scalar \(W_z\) acts trivially on spinor indices. In particular,
+\(O_{\rm lat}(0)=a^{-1}c_0^\dagger(\mathbf1-\alpha)c_0\)
+is a direct, well-defined coincident-point composite, without an
+interacting-vacuum subtraction.
+
+Acting from the right, \(c_0\) takes the specified \(Q=0\) ket into
+\(Q=-1\); \(W_z\), built from charge-neutral \(A_0\) and \(H_{\rm lat}\),
+keeps it there; \(c_z^\dagger(az)\) restores \(Q=0\). Equation (1),
+the boundary conditions, and the full-space evolution apply in both
+visited sectors. Let \(\lvert\phi\rangle\) be level zero and
+\(\lvert\psi\rangle\) level one of (2) \emph{within \(Q=0\)}, retaining
+them as independent states. The complete requested result is
+\[
+ \boxed{\displaystyle
+ {\cal M}(z)=\langle\phi|O_{\rm lat}(z)|\psi\rangle,\qquad
+ \bigl(\operatorname{Re}{\cal M}(z),\operatorname{Im}{\cal M}(z)\bigr),
+ \quad z=-2,-1,0,1,2.}                                    \tag{7}
+\]
+\end{document}

@@ -1,0 +1,146 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{(0) Exact target and state interfaces}
+For each supplied signed lattice index \(z\), put \(t=az\) and
+\(n_z=2(z+(L-1)/2)+1\). The target is
+\[
+ M(z)=\langle\phi|\,\frac2a
+ c_{n_z}^{\dagger}(t)W_zc_{L}\,|\psi\rangle,\qquad
+ c_n=Z_0\cdots Z_{n-1}(X_n+iY_n)/2.
+\]
+Here \(L=5\), so \(c_L=c_5\); the indexed rule also applies to the
+supported odd centered chains. \(U_\phi\) and \(U_\psi\) are independent
+opaque preparation interfaces for the respective neutral-sector energy
+levels 0 and 1. No preparation ansatz is specified. All operations
+between annihilation and creation act in the \(Q=-1\) sector.
+
+\section*{(1) Protocol choice}
+This is an off-diagonal, non-Hermitian, unequal-time matrix element;
+direct Pauli-expectation readout and the same-state common-evolution
+identity do not apply. A new, independently derived transition
+interferometer prepares
+\((|0\rangle|\phi\rangle+|1\rangle|\psi\rangle)/\sqrt2\).
+It requires controlled-on-zero \(U_\phi\) and controlled-on-one
+\(U_\psi\), but neither inverse preparation nor a controlled opaque
+whole-evolution gate. Four controlled Pauli-endpoint trajectories
+suffice. An independent-state overlap protocol with inverse
+preparation is an alternative only if its state interfaces are
+available; it is not selected. The supplied real-time simulation
+discussion in \texttt{arXiv-2401.08044v2/main\_v6.tex}, Section
+``Real-time Simulations using IBM's Digital Quantum Computers'', discusses
+Trotter-step circuits and forward--backward checks, not this transition
+interferometer. The Gauss-eliminated Pauli-evolution example in
+\texttt{arXiv-1810.03421v2.tar/Article\_VQS\_arXiv\_v2a.tex},
+Section ``Variational quantum simulation of the Schwinger model with
+trapped-ions'', Eqs.~(\ref{eq:schwinger_spin}) and the immediately
+following displayed Gauss-law equation, likewise does not supply its
+measurement circuit.
+
+\section*{(2) Finite operator and Wilson recipes}
+Write \(P_n^X=Z_0\cdots Z_{n-1}X_n\) and
+\(P_n^Y=Z_0\cdots Z_{n-1}Y_n\). For
+\(b,d\in\{X,Y\}\), define
+\[
+ V_{bd}(z)=U_H(-t)P_{n_z}^{b}U_H(t)\,
+                 \widetilde W_z P_L^d,\qquad
+ (\eta_{XX},\eta_{XY},\eta_{YX},\eta_{YY})
+       =(1,i,-i,1).
+\]
+Consequently \(M(z)\) is approximated by
+\(\sum_{bd}\eta_{bd}\langle\phi|V_{bd}(z)|\psi\rangle/(2a)\).
+The approximation \(\widetilde W_z\) targets the \emph{ordinary
+exponential of the signed integral}, not a time-ordered Wilson
+product.
+
+Let \(D(s)=A_0(x=s)\), with the specified linear spatial interpolation,
+and \(s_k=(k+\tfrac12)t/N_T\). Its diagonal \(Z_n\) coefficients are
+given explicitly in the JSON. Form
+\(T_k=U_H(-s_k)D(s_k)U_H(s_k)\) and
+\(F_k(h)=U_H(-s_k)e^{-ighD(s_k)}U_H(s_k)\).
+With \(\delta=t/N_T\), a symmetric product over
+\(F_0(\delta/2),\ldots,F_{N_T-2}(\delta/2),
+F_{N_T-1}(\delta),F_{N_T-2}(\delta/2),\ldots,
+F_0(\delta/2)\), repeated \(N_T\) times, approximates
+\(\exp[-ig\delta\sum_kT_k]\). This separates the ordinary-exponential
+simulation error from midpoint quadrature error. Signed \(\delta\)
+handles \(z<0\); \(z=0\) gives identity. All displayed products are
+matrix products, applied rightmost first.
+
+\section*{(3) Structured evolution}
+Discard only the scalar identity coefficient when implementing
+conjugations. Group the electric \(ZZ\) terms into one commuting
+diagonal block \(D_E\), and use 21 indexed quadratic blocks \(B_h\):
+one \(XX+YY\) block per site and, per link, two signed
+\(XY-YX\) blocks and two \(XX+YY\) cross-spin blocks, with their
+Jordan--Wigner strings and authoritative coefficients. Each paired
+block is an exact number-preserving two-mode rotation; the
+\emph{full} Hamiltonian including \(D_E\) is not Gaussian. With
+\(B_{21}\) the final onsite block, use
+\[
+ S_2(u)=e^{-iuD_E/2}
+ \left(\prod_{h=1}^{20}e^{-iuB_h/2}\right)
+ e^{-iuB_{21}}
+ \left(\prod_{h=20}^{1}e^{-iuB_h/2}\right)
+ e^{-iuD_E/2}.
+\]
+Products retain the stated order and are applied rightmost first.
+\(U_H(v)\) uses \(N_T\) repetitions of \(S_2(v/N_T)\);
+for Wilson-grid times \((k+\tfrac12)t/N_T\), use \(k\) whole
+\(S_2(t/N_T)\) steps and one half-duration step. Adjacent identical
+diagonal half blocks are fused explicitly, as are adjoining identical
+Wilson factors. No dense-matrix synthesis or second implicit
+Trotterization is assumed.
+
+Every finite step conserves \(Q\) and the eliminated Gauss relations,
+including in the intermediate \(Q=-1\) sector. The individual blocks
+need not preserve every other declared exact symmetry; reflection and
+charge-conjugation deviations must therefore be checked as \(N_T\)
+increases. The selected second-order construction has convergent
+\(O(N_T^{-2})\) coherent discretization error at fixed parameters.
+Use noiseless tests at \(N_T=1,2,4,8,16\). A higher-order formula
+could win at stringent accuracy, but no supplied evidence determines
+the equal-error two-qubit-cost crossover; compare extrapolated errors
+and compiled logical counts at these increasing steps rather than
+asserting one.
+
+\section*{(4) Complete readout}
+For each of \(XX,XY,YX,YY\), prepare the two ancilla branches and
+apply controlled-on-one \(V_{bd}\), factor by factor. If
+\(c_{bd}=\langle\phi|V_{bd}|\psi\rangle\), ancilla \(H\) then \(Z\)
+reads \(\Re c_{bd}\). Ancilla \(S^\dagger\), then \(H\), then \(Z\)
+reads \(+\Im c_{bd}\). Thus there are eight distinct scalar-readout
+recipes per \(z\), with one ancilla and no neutral-sector projection
+between insertions.
+
+\section*{(5) Reconstruction and resources}
+For readouts \(R_{bd}\) and \(I_{bd}\),
+\[
+ \Re M=\frac{R_{XX}-I_{XY}+I_{YX}+R_{YY}}{2a},
+ \qquad
+ \Im M=\frac{I_{XX}+R_{XY}-R_{YX}+I_{YY}}{2a}.
+\]
+Each recipe includes one controlled \(U_\phi\), one controlled
+\(U_\psi\), two controlled endpoint strings, controlled endpoint
+evolution and controlled Wilson factors. The two endpoint strings
+admit respectively \(2L+2\) and \(2n_z+2\) logical CNOTs by a
+controlled parity-rotation construction; controlled state-interface
+costs remain explicit, unspecified variables. At \(L=5\), independent
+two-string Pauli ladders give 428 CNOTs for an unfused uncontrolled
+\(S_2\), versus \(358q+66\) across \(q\) repeated steps after
+diagonal-boundary fusion. The analogous controlled-Pauli baseline is
+\(588q+132\); exact paired two-mode blocks and shared parity are
+selected only when their derived synthesis is cheaper. Sliding
+conjugation frames make the Wilson recipe \(O(N_T^2)\) evolution
+slices and diagonal rotations rather than independently rebuilding
+each frame. Logical depth has the same serial \(O(N_T^2)\)
+evolution-slice scaling, plus the declared state-interface depths;
+these counts exclude routing and hardware translation.
+
+\section*{(6) Adapter handoff}
+One builder call accepts both opaque state interfaces, a positive
+\(N_T\), and exactly one valid \texttt{z\_index} assignment. It returns
+all eight named circuits and their ancilla-\(Z\) readouts.
+Reconstruction uses those exact IDs. The runtime owns iteration over
+assignments.
+\end{document}

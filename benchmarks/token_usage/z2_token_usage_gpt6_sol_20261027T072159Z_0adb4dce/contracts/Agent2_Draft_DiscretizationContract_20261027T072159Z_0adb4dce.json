@@ -1,0 +1,217 @@
+{
+  "contract_type": "lattice_discretization",
+  "definitions": [
+    {
+      "canonical_expression": "V={(i,j):0<=i,j<=3}; E={h_(i,j):0<=i<=2,0<=j<=3} union {v_(i,j):0<=i<=3,0<=j<=2}; F={p_(i,j):0<=i,j<=2}; boundary(p_(i,j))={h_(i,j),v_(i+1,j),h_(i,j+1),v_(i,j)}; A(l)={p in F:l in boundary(p)}",
+      "dependencies": [],
+      "display_latex": "A(\\ell)=\\{p\\in F:\\ell\\in\\partial p\\}",
+      "id": "index_sets",
+      "kind": "operator_definition"
+    },
+    {
+      "canonical_expression": "|s>=(product_(p in F) B_p^(s_p))|+>_X; Ztilde_p|s>=(-1)^(s_p)|s>; Xtilde_p|s>=|s xor e_p>; X_l -> product_(p in A(l)) Ztilde_p; B_p -> Xtilde_p; G_v -> I",
+      "dependencies": [
+        "index_sets"
+      ],
+      "display_latex": "|s\\rangle=\\prod_{p\\in F}B_p^{s_p}|+\\rangle_X,\\quad X_\\ell\\mapsto\\prod_{p\\in A(\\ell)}\\widetilde Z_p,\\quad B_p\\mapsto\\widetilde X_p,\\quad G_v\\mapsto I",
+      "id": "physical_basis_and_maps",
+      "kind": "operator_definition"
+    },
+    {
+      "canonical_expression": "H_lat=-(g/a)*sum_(l in E) product_(p in A(l)) Ztilde_p-(1/(g*a))*sum_(p in F) Xtilde_p; g=1; a=1; no additive shift",
+      "dependencies": [
+        "index_sets",
+        "physical_basis_and_maps",
+        "bare coupling: g",
+        "lattice spacing: a"
+      ],
+      "display_latex": "H_{\\rm lat}=-\\frac ga\\sum_{\\ell\\in E}\\prod_{p\\in A(\\ell)}\\widetilde Z_p-\\frac1{ga}\\sum_{p\\in F}\\widetilde X_p",
+      "id": "lattice_hamiltonian",
+      "kind": "lattice_hamiltonian"
+    },
+    {
+      "canonical_expression": "O_lat=H_lat",
+      "dependencies": [
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "O_{\\rm lat}=H_{\\rm lat}",
+      "id": "lattice_observable",
+      "kind": "lattice_observable"
+    },
+    {
+      "canonical_expression": "1.0*<glueball|H_lat|glueball>+(-1.0)*<vacuum|H_lat|vacuum>",
+      "dependencies": [
+        "lattice_observable"
+      ],
+      "display_latex": "1.0\\langle\\mathrm{glueball}|H_{\\rm lat}|\\mathrm{glueball}\\rangle-1.0\\langle\\mathrm{vacuum}|H_{\\rm lat}|\\mathrm{vacuum}\\rangle",
+      "id": "requested_matrix_element_combination_lat",
+      "kind": "matrix_element_combination"
+    },
+    {
+      "canonical_expression": "G_v=product_(l incident on v) X_l; G_v_reduced=I",
+      "dependencies": [
+        "physical_basis_and_maps"
+      ],
+      "display_latex": "G_v=\\prod_{\\ell\\ni v}X_\\ell\\longmapsto I",
+      "id": "gauss_generator",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "W_e(C*)=product_(l crossed by admissible closed dual curve C*) X_l -> product_(p in F) Ztilde_p^(n_p(C*) mod 2), with n_p(C*)=number of crossed boundary(p) links; contractible Gauss-generated closed curves act as I on physical states",
+      "dependencies": [
+        "index_sets",
+        "physical_basis_and_maps"
+      ],
+      "display_latex": "W_e(C^*)=\\prod_{\\ell\\,\\mathrm{crossed\\ by}\\,C^*}X_\\ell\\longmapsto\\prod_{p\\in F}\\widetilde Z_p^{n_p(C^*)}",
+      "id": "electric_one_form",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "U(t)=exp(-i*t*H_lat)",
+      "dependencies": [
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "U(t)=e^{-itH_{\\rm lat}}",
+      "id": "time_translation",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "T=K, complex conjugation in the real |s> basis",
+      "dependencies": [
+        "physical_basis_and_maps"
+      ],
+      "display_latex": "T=K",
+      "id": "time_reversal",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "U_R|s>=|s circ R^(-1)> for every reflection or quarter-turn R preserving the open square",
+      "dependencies": [
+        "index_sets",
+        "physical_basis_and_maps"
+      ],
+      "display_latex": "U_R|s\\rangle=|s\\circ R^{-1}\\rangle",
+      "id": "square_isometries",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "PT=U_P*K for any supported square reflection P",
+      "dependencies": [
+        "square_isometries",
+        "time_reversal"
+      ],
+      "display_latex": "PT=U_PK",
+      "id": "combined_PT",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "One-site index shift p_(i,j)->p_(i+1,j) or p_(i,j+1) does not map the complete open plaquette set bijectively to itself; no corresponding geometry-preserving translation operator exists.",
+      "dependencies": [
+        "index_sets"
+      ],
+      "display_latex": "p_{ij}\\mapsto p_{i+1,j}\\ \\text{or}\\ p_{i,j+1}\\quad\\text{is not an open-square symmetry}",
+      "id": "spatial_translation",
+      "kind": "symmetry_operator"
+    }
+  ],
+  "experience_selection": {
+    "decision": "none",
+    "reason": "No historical candidate is supplied. Matter-model staggered-fermion and Coulomb-elimination advice does not apply to the authoritative pure Z2 theory; exact open-boundary plaquette reduction preserves its complete physical sector.",
+    "source_record_id": null
+  },
+  "field_encodings": [
+    {
+      "degrees_of_freedom": "One binary s_p and Pauli pair (Xtilde_p,Ztilde_p) per plaquette of the authoritative spacetime geometry; dimension and effective qubit count are specified in the gauge discretization settings. No independent link variables remain.",
+      "scheme": "exact physical Z2 plaquette basis",
+      "sector": "gauge",
+      "truncation": "none; exact finite-group representation and exact Gauss-law reduction"
+    }
+  ],
+  "lattice": {
+    "geometry": "Open square indexed exactly by the spacetime discretization settings in the parameter contract.",
+    "spatial_boundary_condition": "open in both directions"
+  },
+  "lattice_symmetries": [
+    {
+      "commutator_result": "[H,G_v]=0 by even plaquette-vertex incidence; [H_lat,I]=0 after exact reduction.",
+      "id": "local_gauge_invariance",
+      "operator_definition_id": "gauss_generator",
+      "status": "exact",
+      "target_eigenvalues": {
+        "glueball": "+1",
+        "vacuum": "+1 (physical vacuum)"
+      }
+    },
+    {
+      "commutator_result": "[H,W_e(C*)]=0 for each admissible closed dual curve; contractible Gauss-generated operators are identity in the open-boundary physical space.",
+      "id": "electric_Z2_one_form",
+      "operator_definition_id": "electric_one_form",
+      "status": "exact",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "[H_lat,U(t)]=0.",
+      "id": "continuous_time_translations",
+      "operator_definition_id": "time_translation",
+      "status": "exact",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "K H_lat K^(-1)=H_lat; antiunitary transformation, not an ordinary linear commutator claim.",
+      "id": "time_reversal",
+      "operator_definition_id": "time_reversal",
+      "status": "exact",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "U_P H_lat U_P^(-1)=H_lat for each square reflection P.",
+      "id": "spatial_reflection",
+      "operator_definition_id": "square_isometries",
+      "status": "exact",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "(U_P K) H_lat (U_P K)^(-1)=H_lat.",
+      "id": "combined_PT",
+      "operator_definition_id": "combined_PT",
+      "status": "exact",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "U_R H_lat U_R^(-1)=H_lat for square-preserving quarter-turns.",
+      "id": "quarter_turn_rotations",
+      "operator_definition_id": "square_isometries",
+      "status": "exact",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "A one-site shift is not a unitary automorphism of this open-square Hamiltonian; no vanishing translation commutator is asserted.",
+      "id": "spatial_translations",
+      "operator_definition_id": "spatial_translation",
+      "status": "broken_by_boundary_or_discretization",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    }
+  ],
+  "schema_version": "1.0"
+}

@@ -1,0 +1,10 @@
+{
+  "outputs": {
+    "adapter": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/adapters/ObservableAdapter_20261026T052115Z_7ce571e4.py"
+    }
+  },
+  "stage": "agent5_observable",
+  "stage_output_schema_version": "1.0",
+  "status": "completed"
+}

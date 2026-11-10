@@ -234,6 +234,8 @@ def normalize_parameter_contract(contract):
 def validate_parameter_contract(contract):
     """Validate the minimum scientific/executable core after normalization."""
     contract = normalize_parameter_contract(contract)
+    from batch_validation import raise_contract_findings
+    raise_contract_findings(contract, "parameter_contract")
     if not isinstance(contract, dict):
         raise ParameterContractError("Parameter contract must be a JSON object.")
 

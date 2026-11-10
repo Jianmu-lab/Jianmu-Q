@@ -1,0 +1,197 @@
+[
+  {
+    "auxiliary": {
+      "energy": -25.110300821867845,
+      "variance": 0.2451117646946841
+    },
+    "elapsed_seconds": 0.7647365001030266,
+    "glueball": {
+      "energy": -17.54722889769311,
+      "variance": 0.2508610403911007
+    },
+    "iteration": 1,
+    "objective": -22.589276847142933,
+    "orthogonality_overlap": 7.703719777548943e-34,
+    "relative_energy_error": 0.0011458539949146087
+  },
+  {
+    "auxiliary": {
+      "energy": -25.120943141781797,
+      "variance": 0.040345535896676665
+    },
+    "elapsed_seconds": 16.361922833137214,
+    "glueball": {
+      "energy": -17.55948375721587,
+      "variance": 0.08917068396993955
+    },
+    "iteration": 50,
+    "objective": -22.60045668025982,
+    "orthogonality_overlap": 1.560003254953661e-32,
+    "relative_energy_error": 0.00044826138274852627
+  },
+  {
+    "auxiliary": {
+      "energy": -25.120962417411004,
+      "variance": 0.04001472413449392
+    },
+    "elapsed_seconds": 29.38968920800835,
+    "glueball": {
+      "energy": -17.55945631183122,
+      "variance": 0.08960502832951533
+    },
+    "iteration": 100,
+    "objective": -22.60046038221774,
+    "orthogonality_overlap": 1.925929944387236e-34,
+    "relative_energy_error": 0.0004498236770803306
+  },
+  {
+    "auxiliary": {
+      "energy": -25.120968637362918,
+      "variance": 0.03987186729307268
+    },
+    "elapsed_seconds": 42.44354291702621,
+    "glueball": {
+      "energy": -17.55944489459295,
+      "variance": 0.08977619272866377
+    },
+    "iteration": 150,
+    "objective": -22.60046072310626,
+    "orthogonality_overlap": 1.7333369499485123e-31,
+    "relative_energy_error": 0.00045047358914609796
+  },
+  {
+    "auxiliary": {
+      "energy": -25.120968306210482,
+      "variance": 0.03987447636723118
+    },
+    "elapsed_seconds": 55.453829125035554,
+    "glueball": {
+      "energy": -17.559445779718022,
+      "variance": 0.08980450527963058
+    },
+    "iteration": 200,
+    "objective": -22.60046079737966,
+    "orthogonality_overlap": 3.5100073236457373e-32,
+    "relative_energy_error": 0.000450423204504001
+  },
+  {
+    "auxiliary": {
+      "energy": -25.120967419885197,
+      "variance": 0.03988900009539975
+    },
+    "elapsed_seconds": 68.63858175021596,
+    "glueball": {
+      "energy": -17.55944757798478,
+      "variance": 0.08978988356500395
+    },
+    "iteration": 250,
+    "objective": -22.60046080591839,
+    "orthogonality_overlap": 3.009265538105056e-32,
+    "relative_energy_error": 0.0004503208404089102
+  },
+  {
+    "auxiliary": {
+      "energy": -25.12096703285123,
+      "variance": 0.03989535384619103
+    },
+    "elapsed_seconds": 81.89064754219726,
+    "glueball": {
+      "energy": -17.559448357836896,
+      "variance": 0.08977313308594148
+    },
+    "iteration": 300,
+    "objective": -22.600460807846453,
+    "orthogonality_overlap": 8.696777405123612e-32,
+    "relative_energy_error": 0.00045027644829872523
+  },
+  {
+    "auxiliary": {
+      "energy": -25.120966855854537,
+      "variance": 0.03989823083077226
+    },
+    "elapsed_seconds": 95.07440379215404,
+    "glueball": {
+      "energy": -17.559448713525228,
+      "variance": 0.08977109410301409
+    },
+    "iteration": 350,
+    "objective": -22.600460808411434,
+    "orthogonality_overlap": 2.7733391199176196e-32,
+    "relative_energy_error": 0.00045025620118350855
+  },
+  {
+    "auxiliary": {
+      "energy": -25.12096680315873,
+      "variance": 0.03989693609855749
+    },
+    "elapsed_seconds": 108.27088033314794,
+    "glueball": {
+      "energy": -17.559448819773532,
+      "variance": 0.08976875299941867
+    },
+    "iteration": 400,
+    "objective": -22.600460808696997,
+    "orthogonality_overlap": 1.9259299443872359e-32,
+    "relative_energy_error": 0.00045025015313113794
+  },
+  {
+    "auxiliary": {
+      "energy": -25.12096676643275,
+      "variance": 0.039897963186490415
+    },
+    "elapsed_seconds": 121.52567412517965,
+    "glueball": {
+      "energy": -17.55944889358885,
+      "variance": 0.0897682915000928
+    },
+    "iteration": 450,
+    "objective": -22.600460808818113,
+    "orthogonality_overlap": 4.8148248609680896e-33,
+    "relative_energy_error": 0.00045024595128609704
+  },
+  {
+    "auxiliary": {
+      "energy": -25.120966743432646,
+      "variance": 0.039898428878245795
+    },
+    "elapsed_seconds": 134.6756925000809,
+    "glueball": {
+      "energy": -17.559448939729556,
+      "variance": 0.08976827604834625
+    },
+    "iteration": 500,
+    "objective": -22.60046080886495,
+    "orthogonality_overlap": 8.775018309114343e-33,
+    "relative_energy_error": 0.00045024332478391625
+  },
+  {
+    "auxiliary": {
+      "energy": -25.12096670800456,
+      "variance": 0.039899326056684004
+    },
+    "elapsed_seconds": 148.08359395805746,
+    "glueball": {
+      "energy": -17.559449010697595,
+      "variance": 0.08976674359371373
+    },
+    "iteration": 550,
+    "objective": -22.600460808902234,
+    "orthogonality_overlap": 8.49335105474771e-32,
+    "relative_energy_error": 0.00045023928501672795
+  },
+  {
+    "auxiliary": {
+      "energy": -25.120966728753068,
+      "variance": 0.03989858272802849
+    },
+    "elapsed_seconds": 161.45645533315837,
+    "glueball": {
+      "energy": -17.5594489694024,
+      "variance": 0.08976713296488015
+    },
+    "iteration": 600,
+    "objective": -22.60046080896951,
+    "orthogonality_overlap": 3.2548216060144286e-32,
+    "relative_energy_error": 0.00045024163569425064
+  }
+]

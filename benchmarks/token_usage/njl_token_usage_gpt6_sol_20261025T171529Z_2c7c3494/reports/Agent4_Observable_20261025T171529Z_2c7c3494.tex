@@ -1,0 +1,163 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{(0) Exact matrix element and state interfaces}
+Let \(L\) be odd, \(a>0\), \(j=-(L-1)/2,\ldots,(L-1)/2\), and
+\(p(j,s)=2(j+(L-1)/2)+s\). For an allowed assignment \(z\), put
+\(p_z=p(z,1)\), \(p_0=p(0,1)=L\), \(t=za\), and
+\(U(t)=e^{-itH_{\rm qc}}\). With the authoritative Jordan--Wigner operators,
+\[
+ F_\chi(z)=\frac{2}{a}
+ \langle\chi|U(t)^\dagger c_{p_z}^\dagger U(t)c_{p_0}|\chi\rangle,
+ \qquad D(z)=F_{\rm hadron}(z)-F_{\rm vacuum}(z).
+\]
+Each state is supplied independently as \(U_\chi|0^{2L}\rangle=|\chi\rangle\).
+The hadron is the charge-zero sector's zero-based level-1 eigenstate;
+the vacuum is the unrestricted ground state. Their preparation unitaries
+are black boxes, and neither their inverses nor controlled forms are
+required. No state-identifying discrete-symmetry eigenvalue is assumed.
+
+\section*{(1) Protocol choice}
+The unequal insertion times require evolution except at \(z=0\).
+The ancilla matrix-element approach discussed in
+\texttt{arXiv-2506.16829v2/QCPDF.tex}, ``Quantum Computations,''
+paragraph (1), is relevant, but its staggered-gauge operator, Wilson
+line, and equation (OO2) are not this observable. The following
+common-evolution construction is an independently derived specialization.
+For \(A,B\) equal to the endpoint Jordan--Wigner Pauli strings, preparing
+\(\chi\) once, applying controlled \(B\), applying \emph{uncontrolled}
+\(U(t)\), and applying controlled \(A\) gives branch overlap
+\[
+ c_{AB,\chi}
+ =\langle U(t)\chi|A\,U(t)B|\chi\rangle
+ =\langle\chi|U(t)^\dagger A U(t)B|\chi\rangle .
+\]
+Thus controlled evolution and controlled or inverse state preparation
+would be unnecessary. If distinct bra and ket states were requested,
+this same-state identity would not suffice; an independent-state
+transition-amplitude interferometer requiring compatible controlled
+preparation or an equivalent multiplexed state interface would have to
+be checked separately. None is selected here.
+
+\section*{(2) Finite endpoint recipes}
+Set
+\[
+ M_{u,X}=\Bigl(\prod_{q<u}Z_q\Bigr)X_u,\qquad
+ M_{u,Y}=\Bigl(\prod_{q<u}Z_q\Bigr)Y_u .
+\]
+Then \(c_{p_0}=(M_{p_0,X}+iM_{p_0,Y})/2\) and
+\(c^\dagger_{p_z}=(M_{p_z,X}-iM_{p_z,Y})/2\).
+A controlled \(M_{u,A}\) consists of individually controlled \(Z_q\),
+\(q=0,\ldots,u-1\), followed by controlled \(A_u\); it is not a
+controlled opaque composite. There is no Wilson transporter or gauge
+register in this model. Although an individual Majorana trajectory
+can occupy either adjacent charge sector, their weighted sum is exactly
+the ordered annihilation--creation insertion and has the required
+charge-\(q-1\) intermediate contribution. No intermediate-sector
+projection is made.
+
+\section*{(3) Structured finite evolution}
+For \(p<q\), retain the supplied string \(S_{AB}(p,q)\), including all
+intermediate \(Z\)'s, and define
+\[
+ G^R_{pq}=\tfrac12(S_{XX}+S_{YY}),\qquad
+ G^I_{pq}=\tfrac12(S_{XY}-S_{YX}).
+\]
+These are respectively the two quadratures of number-preserving
+two-mode hopping. Their exponentials are parity-dressed two-mode
+Givens/matchgate blocks, not general dense-matrix syntheses.
+The commuting on-site \(G^R_{p,p+1}\) and \(Z_pZ_{p+1}\) give
+\[
+ O_j(\tau)=
+ e^{-i\tau(m+r/a)G^R_{p,p+1}}\,
+ e^{-i\tau gZ_pZ_{p+1}/(2a)},\quad p=p(j,0).
+\]
+For link index \(k=j+(L-1)/2\), the disjoint-link layers \(K_e(\tau)\)
+apply \(e^{-i\tau(1-2s)G^I_{p,p+2}/(2a)}\) for both \(s=0,1\)
+and \(k\bmod2=e\). The layers \(W_e(\tau)\) apply
+\(e^{+i\tau rG^R_{p,p+3}/(2a)}\) and
+\(e^{+i\tau rG^R_{p+1,p+2}/(2a)}\) on those links.
+All factors within each declared layer commute because their fermionic
+mode pairs are disjoint; the on-site factors commute as stated.
+No commutation between different layers is presumed.
+
+For \(z\ne0\), choose the symmetric second-order product formula with
+\(\tau=za/N_T\) and positive integer \(N_T\):
+\[
+ O(\tau/2)
+ \left[
+ K_0(\tau/2)K_1(\tau/2)W_0(\tau/2)W_1(\tau)
+ W_0(\tau/2)K_1(\tau/2)K_0(\tau/2)
+ \right]^{N_T}_{\!O(\tau)\ {\rm between\ brackets}}
+ O(\tau/2).
+\]
+Products act in the displayed circuit order. The interior \(O(\tau)\)
+is the explicit fusion of neighboring half layers; the central
+\(W_1(\tau)\) is also fused. Signed \(\tau\) handles negative \(z\).
+The limit is the exact \(U(za)\), up to its scalar-identity phase, which
+cancels between the two interferometer branches. At \(z=0\), evolution
+is omitted. An increasing noiseless check is \(N_T=1,2,4,8,16\).
+Second-order and fourth-order compositions must be compared at equal
+target error rather than assigned an unsupported performance winner;
+the cited paper's ``Quantum Computations,'' paragraph (3), reports
+second-order real-time use for a different mapped model.
+
+Every finite layer preserves global charge, including both charge
+sectors reached by a Majorana trajectory; the scalar phase does not
+affect this statement. Charge conjugation is preserved by these
+blocks. The link-color ordering need not preserve reflection at finite
+\(N_T\); its discrepancy must be tested as \(N_T\) increases and
+vanishes with the formula error. No open-chain momentum or boost is
+imposed.
+
+\section*{(4) Complete component circuits}
+For each \(\chi\in\{\mathrm{hadron},\mathrm{vacuum}\}\) and
+\((A,B)\in\{X,Y\}^2\), use the preceding two-controlled-endpoint circuit.
+Start its ancilla in \(|+\rangle\). Before ancilla \(Z\) readout, apply
+\(H\) for the real recipe, or \(S^\dagger\) followed by \(H\) for the
+imaginary recipe. Consequently its two expectations are
+\(\operatorname{Re}c_{AB,\chi}\) and
+\(\operatorname{Im}c_{AB,\chi}\), respectively: with branches
+\((|0\rangle U\chi+|1\rangle AUB\chi)/\sqrt2\),
+\(S^\dagger,H,Z\) measures \(+\operatorname{Im}c\).
+All four endpoint choices and both requested components are retained
+for each independently prepared state: sixteen recipes per \(z\).
+
+\section*{(5) Reconstruction and resources}
+Writing \(c_{AB}=c_{AB,\rm hadron}-c_{AB,\rm vacuum}\),
+\[
+ \operatorname{Re}D=\frac{\operatorname{Re}c_{XX}
+ -\operatorname{Im}c_{XY}+\operatorname{Im}c_{YX}
+ +\operatorname{Re}c_{YY}}{2a},\quad
+ \operatorname{Im}D=\frac{\operatorname{Im}c_{XX}
+ +\operatorname{Re}c_{XY}-\operatorname{Re}c_{YX}
+ +\operatorname{Im}c_{YY}}{2a}.
+\]
+This retains the minus sign of the vacuum subtraction. The endpoint
+controls cost \(p_z+L+2\) logical two-qubit gates per circuit.
+A parity-dressed pair at mode distance \(d\) has a structured upper
+count \(2(d-1)+2\): shared parity computation/uncomputation plus a
+two-qubit hopping block. Taking four two-qubit gates per commuting
+on-site block and eight per Wilson link, let \(n_e\) count links of
+parity \(e\). Explicitly fused evolution has the logical upper count
+\[
+ C_U=4L(N_T+1)+16(L-1)N_T+8(2n_0+n_1)N_T.
+\]
+Independent Pauli ladders under the same layer schedule instead give
+\(6L(N_T+1)+32(L-1)N_T+16(2n_0+n_1)N_T\).
+For the supplied \(L=5\), these are \(132N_T+20\) and
+\(254N_T+30\), respectively, before state preparation and endpoint
+controls. Each of the sixteen circuits additionally costs one
+\(U_\chi\) preparation, one ancilla, and its indicated single-qubit
+ancilla gates. Logical evolution depth is \(O(N_T)\) with parallel
+disjoint-link layers; endpoint-control depth is \(O(L)\), plus the
+unspecified preparation depth. Counts are synthesis upper bounds,
+not native-hardware predictions. At \(z=0\), \(C_U=0\).
+
+\section*{(6) Adapter handoff}
+For one immutable assignment \(\{\texttt{z\_index}:z\}\), the builder
+returns all sixteen stable scalar-readout recipes. It rejects missing,
+extra, noninteger, or out-of-chain assignments. The runtime owns the
+sampling loop; reconstruction consumes exactly those recipe-ID
+expectations. Preparation is the sole required state-unitary interface.
+\end{document}

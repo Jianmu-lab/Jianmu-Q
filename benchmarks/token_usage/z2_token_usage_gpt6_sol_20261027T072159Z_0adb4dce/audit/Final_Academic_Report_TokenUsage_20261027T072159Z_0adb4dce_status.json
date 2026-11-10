@@ -1,0 +1,11 @@
+{
+  "engine": "/Library/TeX/texbin/xelatex",
+  "evidence_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/Final_Academic_Report_TokenUsage_20261027T072159Z_0adb4dce_evidence.json",
+  "hardware_included": false,
+  "latex_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Final_Academic_Report_TokenUsage_20261027T072159Z_0adb4dce.tex",
+  "log_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Final_Academic_Report_TokenUsage_20261027T072159Z_0adb4dce_compile.log",
+  "markdown_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Final_Academic_Report_TokenUsage_20261027T072159Z_0adb4dce.md",
+  "pdf_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Final_Academic_Report_TokenUsage_20261027T072159Z_0adb4dce.pdf",
+  "report_status_schema_version": "1.0",
+  "status": "compiled"
+}

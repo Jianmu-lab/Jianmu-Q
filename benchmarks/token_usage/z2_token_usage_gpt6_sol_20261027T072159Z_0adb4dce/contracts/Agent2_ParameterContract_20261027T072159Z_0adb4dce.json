@@ -1,0 +1,175 @@
+{
+  "constraints": [
+    {
+      "applies_when": "always",
+      "id": "preserve_coefficients",
+      "parameters": [
+        "bare coupling: g",
+        "lattice spacing: a"
+      ],
+      "reason": "Authoritative Hamiltonian normalization; vacuum subtraction applies only to the requested matrix-element combination.",
+      "requirement": "Construct the unshifted Hamiltonian with electric coefficient -g/a and plaquette coefficient -1/(g*a); at selected values both are -1.",
+      "severity": "fatal"
+    },
+    {
+      "applies_when": "always",
+      "id": "preserve_geometry",
+      "parameters": [],
+      "reason": "Retains the supplied spatial shape and makes the exact physical reduction applicable.",
+      "requirement": "Use exactly the open spatial geometry and indexed link and plaquette sets in the spacetime discretization settings.",
+      "severity": "fatal"
+    },
+    {
+      "applies_when": "always",
+      "id": "physical_state_sectors",
+      "parameters": [],
+      "reason": "Preserves the specified external states and Gauss-law quantum number.",
+      "requirement": "Both named states belong to G_v=+1 at every lattice vertex. The glueball has zero-based level_index=1 within that sector; the vacuum is the physical ground state. Keep their identities independent.",
+      "severity": "fatal"
+    }
+  ],
+  "discretizations": [
+    {
+      "parameter_references": [
+        "bare coupling: g",
+        "lattice spacing: a"
+      ],
+      "scheme": "continuous time, open square spatial lattice",
+      "sector": "spacetime",
+      "settings": {
+        "coordinate_convention": "lattice indices times a in natural units c=1; no time discretization",
+        "horizontal_links": "h_(i,j): 0<=i<=2, 0<=j<=3",
+        "independent_gauss_constraint_count": 15,
+        "link_count": 24,
+        "plaquette_count": 9,
+        "plaquettes": "p_(i,j): 0<=i,j<=2",
+        "shape_vertices": [
+          4,
+          4
+        ],
+        "spatial_boundary_condition": "open in both directions",
+        "vertex_count": 16,
+        "vertex_indices": "0<=i,j<=3",
+        "vertical_links": "v_(i,j): 0<=i<=3, 0<=j<=2"
+      },
+      "truncation": {
+        "reason": "",
+        "scheme": "none",
+        "settings": {}
+      }
+    },
+    {
+      "parameter_references": [
+        "bare coupling: g",
+        "lattice spacing: a"
+      ],
+      "scheme": "exact Gauss-law reduction to open-boundary Z2 plaquette variables",
+      "sector": "gauge",
+      "settings": {
+        "effective_qubit_count": 9,
+        "electric_link_map": "X_l=product_(p: l in boundary(p)) Ztilde_p",
+        "gauss_map": "G_v=I on the complete reduced physical space",
+        "geometry_reference": "spacetime discretization settings",
+        "independent_constraints_reference": "spacetime.independent_gauss_constraint_count",
+        "locality_trade_off": "No physical-sector enforcement is needed after exact reduction; each electric term has support at most two plaquette qubits, and each magnetic term has support one.",
+        "original_kinematic_dimension": 16777216,
+        "original_link_dimension": 2,
+        "physical_basis": "|s>=(product_p B_p^s_p)|+>_X for every binary plaquette assignment s",
+        "physical_dimension": 512,
+        "plaquette_map": "B_p=Xtilde_p"
+      },
+      "truncation": {
+        "reason": "",
+        "scheme": "none",
+        "settings": {
+          "elimination": "exact",
+          "gauge_link_cutoff": "none; Z2 links have exact dimension two"
+        }
+      }
+    }
+  ],
+  "external_states": {
+    "definitions": {
+      "glueball": "Quantum-number-sector eigenstate; level_index=1; quantum_numbers={\"Gauss's law\": 0}",
+      "vacuum": "Ground state / vacuum"
+    },
+    "equivalent_groups": [],
+    "labels": [
+      "glueball",
+      "vacuum"
+    ]
+  },
+  "model": {
+    "gauge_structure": "local Z2",
+    "name": "pure Z2 link-gauge theory",
+    "spacetime_dimension": "2+1, continuous time"
+  },
+  "parameters": [
+    {
+      "domain": {
+        "condition": "g>0"
+      },
+      "immutable": true,
+      "name": "bare coupling: g",
+      "required_for_run": true,
+      "role": "Sets the electric coefficient -g/a and magnetic coefficient -1/(ga).",
+      "selected_value": 1,
+      "source_ref": "/user_input/parameters/bare coupling: g",
+      "symbol": "g",
+      "type": "real",
+      "unit": "dimensionless"
+    },
+    {
+      "domain": {
+        "condition": "a>0"
+      },
+      "immutable": true,
+      "name": "lattice spacing: a",
+      "required_for_run": true,
+      "role": "Spatial spacing and coefficient normalization.",
+      "selected_value": 1,
+      "source_ref": "/user_input/parameters/lattice spacing: a",
+      "symbol": "a",
+      "type": "real",
+      "unit": "spatial lattice unit"
+    },
+    {
+      "domain": {
+        "source": "immutable RunSpec value"
+      },
+      "immutable": true,
+      "name": "spatial_lattice_shape",
+      "required_for_run": true,
+      "role": "Immutable user input; downstream stages must reference this path.",
+      "selected_value": [
+        4,
+        4
+      ],
+      "source_ref": "/user_input/parameters/spatial_lattice_shape",
+      "symbol": "spatial_lattice_shape",
+      "type": "list",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.1",
+  "validation_obligations": [
+    {
+      "description": "The reduced space is nonempty and represents precisely states satisfying G_v=+1 at every lattice vertex.",
+      "id": "nonempty_physical_sector",
+      "severity": "fatal",
+      "stage": "post_construction"
+    },
+    {
+      "description": "The physical-sector ground state and zero-based level-1 eigenstate exist and are assigned respectively to vacuum and glueball, without imposing unspecified symmetry eigenvalues.",
+      "id": "state_levels",
+      "severity": "fatal",
+      "stage": "post_construction"
+    },
+    {
+      "description": "The constructed operators implement the stated X_l and B_p maps, preserve the physical sector, and contain no state-dependent Hamiltonian coefficients.",
+      "id": "exact_operator_maps",
+      "severity": "fatal",
+      "stage": "post_construction"
+    }
+  ]
+}

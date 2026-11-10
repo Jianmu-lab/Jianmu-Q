@@ -23,6 +23,8 @@ import uuid
 from typing import Any, Dict, List, Mapping, Sequence
 
 from run_spec import build_run_spec
+from resource_metrics import stage_execution, summarize
+from user_input_metrics import snapshot_user_input, count_user_input, SNAPSHOT_FILE, METRICS_FILE
 
 from pipeline_support import (
     atomic_json_write,
@@ -428,6 +430,16 @@ def _new_manifest(
     }
     inputs = os.path.join(run_directory, "inputs")
     os.makedirs(inputs, exist_ok=False)
+    original_config = _load_json(config_path) if os.path.isfile(config_path) else config
+    input_snapshot = snapshot_user_input(
+        original_config, source="submitted_config" if os.path.isfile(config_path) else "normalized_config_fallback"
+    )
+    snapshot_path = os.path.join(run_directory, SNAPSHOT_FILE)
+    input_metrics_path = os.path.join(run_directory, METRICS_FILE)
+    atomic_json_write(snapshot_path, input_snapshot)
+    atomic_json_write(input_metrics_path, count_user_input(input_snapshot))
+    _record_artifact(manifest, "original_user_input", snapshot_path)
+    _record_artifact(manifest, "original_user_input_metrics", input_metrics_path)
     run_spec_path = os.path.join(inputs, "run_spec.json")
     atomic_json_write(run_spec_path, build_run_spec(run_id, config))
     _record_artifact(manifest, "run_spec", run_spec_path)
@@ -1304,32 +1316,20 @@ def _known_output_command(
             "--run-spec", _artifact_path(manifest, "run_spec"),
             "--output-script", script, "--model", model,
         ] + (["--julia-executable", config["julia_executable"]] if stage == "agent7" else []), {kind + "_script": script}
-    if stage == "scipy_reference":
-        output = os.path.join(reference_directory, "scipy_reference.json")
-        script = _artifact_path(manifest, "scipy_script")
-        command = [config["python_executable"], script]
-        if _reference_accepts_runtime_inputs(script):
-            command += [
-                "--parameter-contract", _artifact_path(
-                    manifest, "agent2_parameter_contract"
-                ),
-                "--observable-spec", _artifact_path(manifest, "agent1_observable"),
-            ]
-        command += ["--output", output]
-        return command, {"scipy_reference": output}
-    if stage == "itensor_reference":
-        output = os.path.join(reference_directory, "itensor_reference.json")
-        script = _artifact_path(manifest, "itensor_script")
-        command = [config["julia_executable"], script]
-        if _reference_accepts_runtime_inputs(script):
-            command += [
-                "--parameter-contract", _artifact_path(
-                    manifest, "agent2_parameter_contract"
-                ),
-                "--observable-spec", _artifact_path(manifest, "agent1_observable"),
-            ]
-        command += ["--output", output]
-        return command, {"itensor_reference": output}
+    if stage in ("scipy_reference", "itensor_reference"):
+        kind = "scipy" if stage == "scipy_reference" else "itensor"
+        output = os.path.join(reference_directory, kind + "_reference.json")
+        executable = config["python_executable"] if kind == "scipy" else config["julia_executable"]
+        return _python(config, root, "reference_runtime.py") + [
+            "--kind", kind, "--script", _artifact_path(manifest, kind + "_script"),
+            "--executable", executable, "--output", output,
+            "--discretization-contract", _artifact_path(manifest, "agent2_discretization_contract"),
+            "--parameter-contract", _artifact_path(manifest, "agent2_parameter_contract"),
+            "--observable-spec", _artifact_path(manifest, "agent1_observable"),
+            "--run-spec", _artifact_path(manifest, "run_spec"),
+            "--audit-directory", os.path.join(manifest["run_directory"], "audit"),
+            "--model", model,
+        ], {stage: output}
     if stage == "crosscheck":
         output = os.path.join(analysis_directory, "crosscheck_result.json")
         return _python(config, root, "crosscheck_runtime.py") + [
@@ -1374,7 +1374,11 @@ def _known_output_command(
     raise PipelineError("unknown stage: {}".format(stage))
 
 
-def _save(manifest_path: str, manifest: Mapping[str, Any]) -> None:
+def _save(manifest_path: str, manifest: Dict[str, Any]) -> None:
+    usage = summarize(manifest["run_directory"], manifest.get("stages"))
+    usage_path = os.path.join(manifest["run_directory"], "audit", "resource_usage.json")
+    atomic_json_write(usage_path, usage)
+    manifest["resource_usage_path"] = usage_path
     atomic_json_write(manifest_path, manifest)
 
 
@@ -1392,10 +1396,13 @@ def _next_stage_log_path(manifest: Mapping[str, Any], stage: str) -> str:
 
 def _run_logged_command(command: Sequence[str], cwd: str, log_path: str) -> None:
     """Stream a stage to the terminal while retaining complete append-only evidence."""
-    with open(log_path, "w", encoding="utf-8") as log:
+    with stage_execution(log_path) as metrics_env, open(
+        log_path, "w", encoding="utf-8"
+    ) as log:
         process = subprocess.Popen(
             command,
             cwd=cwd,
+            env=metrics_env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -1408,8 +1415,8 @@ def _run_logged_command(command: Sequence[str], cwd: str, log_path: str) -> None
             log.write(line)
             log.flush()
         return_code = process.wait()
-    if return_code != 0:
-        raise subprocess.CalledProcessError(return_code, command)
+        if return_code != 0:
+            raise subprocess.CalledProcessError(return_code, command)
 
 
 def _prune_superseded_qpy(
@@ -1932,6 +1939,14 @@ def execute_pipeline(
     _materialize_approved_program_reuse(manifest, manifest_path)
     target_index = STAGES.index(through)
     for stage in STAGES[:target_index + 1]:
+        if stage == "measurement":
+            # Preserve public --through semantics: do not introduce reference
+            # calls into intentionally short runs. Full runs validate the
+            # requested classical programs before the expensive measurement scan.
+            for generator, reference in (("agent6", "scipy_reference"), ("agent7", "itensor_reference")):
+                if STAGES.index(reference) <= target_index:
+                    _run_stage(generator, manifest, manifest_path)
+                    _run_stage(reference, manifest, manifest_path)
         _run_stage(
             stage, manifest, manifest_path,
             regenerate=stage in regenerate_stages,
@@ -1994,7 +2009,8 @@ def plan_hardware(
     record.update({"status": "running"})
     _save(manifest_path, manifest)
     try:
-        subprocess.run(command, cwd=manifest["project_root"], check=True)
+        _run_logged_command(command, manifest["project_root"],
+                            _next_stage_log_path(manifest, "hardware_plan"))
         _record_artifact(manifest, "hardware_plan", output)
         record.update({"status": "completed", "artifacts": ["hardware_plan"]})
         _save(manifest_path, manifest)

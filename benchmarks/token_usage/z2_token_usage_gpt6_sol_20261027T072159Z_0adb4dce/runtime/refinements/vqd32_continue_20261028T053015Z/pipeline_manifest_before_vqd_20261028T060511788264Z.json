@@ -1,0 +1,195 @@
+{
+  "ansatz_search": {
+    "attempts": [
+      {
+        "artifacts": {
+          "agent4_state_design_contract": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/contracts/Agent4_StatePreparationContract_20261027T072159Z_0adb4dce.json",
+          "agent4_state_report": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Agent4_StatePreparation_20261027T072159Z_0adb4dce.tex",
+          "state_adapter": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/adapters/StatePreparationAdapter_20261027T072159Z_0adb4dce.py",
+          "vqe_config": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/VQE_RunConfig_20261027T072159Z_0adb4dce.json",
+          "vqe_parameter_bundle": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/VQE_ParameterBundle_20261027T072159Z_0adb4dce.json",
+          "vqe_result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/VQE_Runtime_Result_20261027T072159Z_0adb4dce.json"
+        },
+        "attempt": 1,
+        "stage_logs": {
+          "agent4_state": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/agent4_state.log",
+          "agent5_state": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/agent5_state.log",
+          "vqe": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/vqe_attempt3.log"
+        },
+        "status": "promising_state",
+        "vqe_result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/VQE_Runtime_Result_20261027T072159Z_0adb4dce.json"
+      }
+    ],
+    "current_attempt": 1,
+    "maximum_attempts": 3
+  },
+  "artifacts": {
+    "agent1_observable": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/inputs/agent1_observable.json"
+    },
+    "agent1_report": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Agent1_Verified_Report_20261027T072159Z_0adb4dce.tex"
+    },
+    "agent1_theory_contract": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/contracts/Agent1_TheoryContract_20261027T072159Z_0adb4dce.json"
+    },
+    "agent2_discretization_contract": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/contracts/Agent2_DiscretizationContract_20261027T072159Z_0adb4dce.json"
+    },
+    "agent2_parameter_contract": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/contracts/Agent2_ParameterContract_20261027T072159Z_0adb4dce.json"
+    },
+    "agent2_report": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Agent2_Verified_20261027T072159Z_0adb4dce.tex"
+    },
+    "agent3_mapping_contract": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/contracts/Agent3_MappingContract_20261027T072159Z_0adb4dce.json"
+    },
+    "agent3_report": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Agent3_Verified_20261027T072159Z_0adb4dce.tex"
+    },
+    "agent4_observable_design_contract": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/contracts/Agent4_ObservableContract_20261027T072159Z_0adb4dce.json"
+    },
+    "agent4_observable_report": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Agent4_Observable_20261027T072159Z_0adb4dce.tex"
+    },
+    "agent4_state_design_contract": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/contracts/Agent4_StatePreparationContract_20261027T072159Z_0adb4dce.json"
+    },
+    "agent4_state_report": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Agent4_StatePreparation_20261027T072159Z_0adb4dce.tex"
+    },
+    "controller_settings": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/inputs/controller_settings.json"
+    },
+    "observable_adapter": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/adapters/ObservableAdapter_20261027T072159Z_0adb4dce.py"
+    },
+    "original_user_input": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/inputs/original_user_input.json"
+    },
+    "original_user_input_metrics": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/original_user_input_metrics.json"
+    },
+    "run_spec": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/inputs/run_spec.json"
+    },
+    "runtime_settings": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/inputs/resolved_runtime_settings.json"
+    },
+    "state_adapter": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/adapters/StatePreparationAdapter_20261027T072159Z_0adb4dce.py"
+    },
+    "vqe_config": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/VQE_RunConfig_20261027T072159Z_0adb4dce.json"
+    },
+    "vqe_parameter_bundle": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/VQE_ParameterBundle_20261027T072159Z_0adb4dce.json"
+    },
+    "vqe_result": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/VQE_Runtime_Result_20261027T072159Z_0adb4dce.json"
+    }
+  },
+  "config_path": "workflow/user_configs/z2_gauge_theory_20261027T072159Z.json",
+  "pipeline_schema_version": "2.0",
+  "program_reuse": {
+    "status": "no_approved_match"
+  },
+  "project_root": "workflow",
+  "resource_usage_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/resource_usage.json",
+  "run_directory": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce",
+  "run_id": "20261027T072159Z_0adb4dce",
+  "stages": {
+    "agent1": {
+      "artifacts": [
+        "agent1_report",
+        "agent1_theory_contract"
+      ],
+      "stage_log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/agent1.log",
+      "status": "completed"
+    },
+    "agent2": {
+      "artifacts": [
+        "agent2_report",
+        "agent2_parameter_contract",
+        "agent2_discretization_contract",
+        "runtime_settings"
+      ],
+      "stage_log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/agent2.log",
+      "status": "completed"
+    },
+    "agent3": {
+      "artifacts": [
+        "agent3_report",
+        "agent3_mapping_contract"
+      ],
+      "stage_log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/agent3.log",
+      "status": "completed"
+    },
+    "agent4_observable": {
+      "artifacts": [
+        "agent4_observable_report",
+        "agent4_observable_design_contract"
+      ],
+      "stage_log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/agent4_observable.log",
+      "status": "completed"
+    },
+    "agent4_state": {
+      "artifacts": [
+        "agent4_state_report",
+        "agent4_state_design_contract"
+      ],
+      "stage_log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/agent4_state.log",
+      "status": "completed"
+    },
+    "agent5_observable": {
+      "artifacts": [
+        "observable_adapter"
+      ],
+      "stage_log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/agent5_observable.log",
+      "status": "completed"
+    },
+    "agent5_state": {
+      "artifacts": [
+        "state_adapter",
+        "vqe_config"
+      ],
+      "stage_log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/agent5_state.log",
+      "status": "completed"
+    },
+    "agent6": {
+      "status": "pending"
+    },
+    "agent7": {
+      "status": "pending"
+    },
+    "agent8": {
+      "status": "pending"
+    },
+    "crosscheck": {
+      "status": "pending"
+    },
+    "final_report": {
+      "status": "pending"
+    },
+    "itensor_reference": {
+      "status": "pending"
+    },
+    "measurement": {
+      "status": "pending"
+    },
+    "scipy_reference": {
+      "status": "pending"
+    },
+    "vqe": {
+      "artifacts": [
+        "vqe_result",
+        "vqe_parameter_bundle"
+      ],
+      "stage_log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/vqe_attempt3.log",
+      "status": "completed"
+    }
+  },
+  "status": "vqe_budget_exhausted"
+}

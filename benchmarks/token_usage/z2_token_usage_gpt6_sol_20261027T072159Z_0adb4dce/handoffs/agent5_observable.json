@@ -1,0 +1,10 @@
+{
+  "outputs": {
+    "adapter": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/adapters/ObservableAdapter_20261027T072159Z_0adb4dce.py"
+    }
+  },
+  "stage": "agent5_observable",
+  "stage_output_schema_version": "1.0",
+  "status": "completed"
+}

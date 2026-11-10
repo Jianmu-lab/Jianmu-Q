@@ -1,0 +1,931 @@
+{
+  "ansatz_id": "e689eafa3e772773b937c97e3f57430cb71ec00b87e7b9a0d47cb9e5356c7950",
+  "campaign_id": "campaign_bf76d8ee5d31da2d6105e42d3d307419de3a9d44e046a9e7f5da0331fb7a2281",
+  "depth_schedule": [
+    32
+  ],
+  "hardware_eligibility_status": "pending_agent8_crosscheck",
+  "hardware_eligible_candidates": [],
+  "measurement_run_id": "measurement_4cb734c5a582314f2b8e43d8b1ded90378d8611616e0f02a5d625c78639a7dce",
+  "measurement_schema_version": "1.0",
+  "observable_adapter_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/adapters/ObservableAdapter_20261027T072159Z_0adb4dce.py",
+  "observable_adapter_sha256": "43bb284ae34a8c42e43409e369bb0e265b4627a02c16b0ef7866fa10bb1ec534",
+  "observable_contract_sha256": "7af72f7a3b08f064de7f9cb0e18297e1a3b99d939a00e89d1c0b1af719e0ec0f",
+  "observable_id": "observable_7af72f7a3b08f064de7f9cb0e18297e1a3b99d939a00e89d1c0b1af719e0ec0f",
+  "observable_specification_sha256": "2f676826adc8ee18d468967bc3fdce1955104e289d9313a56023b9ca98ed410f",
+  "parameter_contract_sha256": "56b292fe907fe92be1605d3fcc10775044b3bd6d1f31bf50681dd9e88e4f4aae",
+  "sampling_points": [
+    {
+      "sample_id": "default",
+      "values": {}
+    }
+  ],
+  "state_adapter_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/adapters/StatePreparationAdapter_20261027T072159Z_0adb4dce.py",
+  "state_adapter_sha256": "2edb6c656e8753f7d9a671da557a259758f3744efc6dce554eb9ade2cf7ec11e",
+  "state_preparation_contract_sha256": "e689eafa3e772773b937c97e3f57430cb71ec00b87e7b9a0d47cb9e5356c7950",
+  "status": "noiseless_validation_complete",
+  "trotter_schedule": [
+    0
+  ],
+  "validation_grid": [
+    {
+      "D_ans": 32,
+      "N_T": 0,
+      "candidate_id": "default_D32_NT0",
+      "observable_imag": 0.0,
+      "observable_real": 7.556127361603765,
+      "recipes": [
+        {
+          "component": "real",
+          "noiseless_expectation": 0.8893014185030854,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_z0.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIIIIZ",
+          "recipe_id": "gb_z0",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6867600811955619,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_z1.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIIIZI",
+          "recipe_id": "gb_z1",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.889793949518604,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_z2.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIIZII",
+          "recipe_id": "gb_z2",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.686381521134769,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_z3.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIZIII",
+          "recipe_id": "gb_z3",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6866537271996961,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_z5.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIZIIIII",
+          "recipe_id": "gb_z5",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.8887312437974865,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_z6.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIZIIIIII",
+          "recipe_id": "gb_z6",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6858980959436921,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_z7.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IZIIIIIII",
+          "recipe_id": "gb_z7",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.8883356118359232,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_z8.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "ZIIIIIIII",
+          "recipe_id": "gb_z8",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6333269748808977,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e03.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIZIIZ",
+          "recipe_id": "gb_e03",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": -0.09827640651948333,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e14.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIZIIZI",
+          "recipe_id": "gb_e14",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6346438412460044,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e25.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIZIIZII",
+          "recipe_id": "gb_e25",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6326009023803602,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e36.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIZIIZIII",
+          "recipe_id": "gb_e36",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": -0.0986978752695469,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e47.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IZIIZIIII",
+          "recipe_id": "gb_e47",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6334634333193693,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e58.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "ZIIZIIIII",
+          "recipe_id": "gb_e58",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6343382396468947,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e01.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIIIZZ",
+          "recipe_id": "gb_e01",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6349025988442417,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e12.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIIZZI",
+          "recipe_id": "gb_e12",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": -0.09847863424765019,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e34.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIZZIII",
+          "recipe_id": "gb_e34",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": -0.09810593692821193,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e45.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIZZIIII",
+          "recipe_id": "gb_e45",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.633295690891038,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e67.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IZZIIIIII",
+          "recipe_id": "gb_e67",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.6330436668624383,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_e78.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "ZZIIIIIII",
+          "recipe_id": "gb_e78",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.31066768429550473,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_x0.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIIIIX",
+          "recipe_id": "gb_x0",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.3737061857351874,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_x1.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIIIXI",
+          "recipe_id": "gb_x1",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.3110425565747359,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_x2.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIIXII",
+          "recipe_id": "gb_x2",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.37370085800542885,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_x3.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIIXIII",
+          "recipe_id": "gb_x3",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.2937834006688932,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_x4.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIIXIIII",
+          "recipe_id": "gb_x4",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.3739701155274312,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_x5.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIIXIIIII",
+          "recipe_id": "gb_x5",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.31064984498337733,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_x6.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IIXIIIIII",
+          "recipe_id": "gb_x6",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.3741286982209422,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_x7.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "IXIIIIIII",
+          "recipe_id": "gb_x7",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.31098562140174046,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/gb_x8.qpy",
+          "qpy_sha256": "d0252e1df33f0ad598361c6fb2d39e8f5dbcaa7b3efffd3013bc8839da1f6a8a",
+          "readout_pauli": "XIIIIIIII",
+          "recipe_id": "gb_x8",
+          "resources": {
+            "logical_depth": 161,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 545,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.968821441828763,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_z0.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIIIIZ",
+          "recipe_id": "vac_z0",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9681415081131084,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_z1.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIIIZI",
+          "recipe_id": "vac_z1",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9688230288806887,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_z2.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIIZII",
+          "recipe_id": "vac_z2",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9681415178420814,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_z3.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIZIII",
+          "recipe_id": "vac_z3",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9681414261427028,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_z5.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIZIIIII",
+          "recipe_id": "vac_z5",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9688231321813514,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_z6.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIZIIIIII",
+          "recipe_id": "vac_z6",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9681411484012563,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_z7.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IZIIIIIII",
+          "recipe_id": "vac_z7",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9688221909639054,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_z8.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "ZIIIIIIII",
+          "recipe_id": "vac_z8",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9386720067426596,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e03.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIZIIZ",
+          "recipe_id": "vac_e03",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9373464080608471,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e14.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIZIIZI",
+          "recipe_id": "vac_e14",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.938675505709738,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e25.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIZIIZII",
+          "recipe_id": "vac_e25",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9386728295177151,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e36.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIZIIZIII",
+          "recipe_id": "vac_e36",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9373473563020427,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e47.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IZIIZIIII",
+          "recipe_id": "vac_e47",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9386753603851077,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e58.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "ZIIZIIIII",
+          "recipe_id": "vac_e58",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9386742855041096,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e01.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIIIZZ",
+          "recipe_id": "vac_e01",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9386764280590638,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e12.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIIZZI",
+          "recipe_id": "vac_e12",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9373472135960348,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e34.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIZZIII",
+          "recipe_id": "vac_e34",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9373471689375497,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e45.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIZZIIII",
+          "recipe_id": "vac_e45",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.9386760608066427,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e67.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IZZIIIIII",
+          "recipe_id": "vac_e67",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.938675375793367,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_e78.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "ZZIIIIIII",
+          "recipe_id": "vac_e78",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.24735267593529706,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_x0.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIIIIX",
+          "recipe_id": "vac_x0",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.24978229581556746,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_x1.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIIIXI",
+          "recipe_id": "vac_x1",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.24734524480314873,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_x2.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIIXII",
+          "recipe_id": "vac_x2",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.24978412890109503,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_x3.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIIXIII",
+          "recipe_id": "vac_x3",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.25238161592014124,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_x4.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIIXIIII",
+          "recipe_id": "vac_x4",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.24978239514791797,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_x5.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIIXIIIII",
+          "recipe_id": "vac_x5",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.24734617174461532,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_x6.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IIXIIIIII",
+          "recipe_id": "vac_x6",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.24978285589524735,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_x7.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "IXIIIIIII",
+          "recipe_id": "vac_x7",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        },
+        {
+          "component": "real",
+          "noiseless_expectation": 0.24734812312080123,
+          "qpy_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/circuits/default/D32/NT0/vac_x8.qpy",
+          "qpy_sha256": "0f0a6b5e08665a5ce3a895c4a3e0e5889fb29287bd22589389b2094955fd4322",
+          "readout_pauli": "XIIIIIIII",
+          "recipe_id": "vac_x8",
+          "resources": {
+            "logical_depth": 160,
+            "logical_gates_wider_than_two_qubits": 0,
+            "logical_operation_count": 544,
+            "logical_two_qubit_gates": 256,
+            "num_qubits": 9
+          }
+        }
+      ],
+      "sample_id": "default",
+      "sample_values": {},
+      "state_preparation_validated": true,
+      "state_quality": {
+        "glueball": {
+          "energy": -17.56670933330351,
+          "energy_error": 0.0006491923363007857,
+          "status": "converged_state",
+          "variance": 0.009987969152291498
+        },
+        "vacuum": {
+          "energy": -25.12283669490729,
+          "energy_error": 2.2241969404035444e-06,
+          "status": "converged_state",
+          "variance": 4.745601836475544e-05
+        }
+      }
+    }
+  ],
+  "vqe_result_path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/vqd32_continue_20261028T053015Z/pipeline_vqe_result.json",
+  "vqe_result_sha256": "2ce3e44ae8cbf537323fdb0dd7b0d659dd6443de7a477d0979770a48ce35856a",
+  "vqe_run_id": "20cc6cdc51b6956880dbe95c09d3a825463e7d79d0f808ab7f6d923f8d7bb7a5"
+}

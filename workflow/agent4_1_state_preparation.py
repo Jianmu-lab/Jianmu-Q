@@ -11,7 +11,7 @@ import time
 from circuit_design_support import (
     LATEX_SAFETY_RULES,
     call_model_once,
-    extract_design_response,
+    repair_design_response,
     extract_relevant_sections_from_library,
     generator_raw_response_path,
     load_agent3_inputs,
@@ -398,15 +398,15 @@ convergence thresholds, hardware selection, or measurement instructions.
             candidate.pop("mapping_contract_sha256", None)
             candidate["state_labels"] = list(labels)
             normalize_literature_sources(candidate)
-            sector = candidate.get("ansatz", {}).get("physical_sector")
+            ansatz = candidate.get("ansatz")
+            sector = ansatz.get("physical_sector") if isinstance(ansatz, dict) else None
             if isinstance(sector, dict):
                 sector["required"] = requires_physical_sector(parameter_contract)
             return candidate
-        return extract_design_response(
-            response,
-            validate_state_preparation_contract,
-            parameter_contract,
-            normalizer=normalize_contract,
+        return repair_design_response(
+            response, validate_state_preparation_contract, (parameter_contract,), normalize_contract,
+            self.api_key, self.base_url, self.model_name, system, prompt,
+            raw_response_path,
         )
 
 

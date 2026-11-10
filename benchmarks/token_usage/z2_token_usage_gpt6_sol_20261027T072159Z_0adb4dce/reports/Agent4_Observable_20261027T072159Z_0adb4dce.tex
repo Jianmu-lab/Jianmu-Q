@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+\section*{(0) Matrix element and state interfaces}
+Let \(n_x=N_x-1\), \(n_y=N_y-1\), and \(q(i,j)=i+n_xj\). On the exact reduced physical space, let
+\[
+ H_{\rm qc}=-\frac ga\sum_{\ell}Z_{\operatorname{inc}(\ell)}
+            -\frac1{ga}\sum_{q=0}^{n_xn_y-1}X_q ,
+ \qquad
+ E=\langle\mathrm{glueball}|H_{\rm qc}|\mathrm{glueball}\rangle
+   -\langle\mathrm{vacuum}|H_{\rm qc}|\mathrm{vacuum}\rangle .
+\]
+The link sum retains all open-boundary links; identical mapped strings are combined only for measurement. The two states are independent, normalized interfaces \(U_{\rm glueball}|0^n\rangle\) and \(U_{\rm vacuum}|0^n\rangle\). Only their preparation forms are required.
+
+\section*{(1) Protocol choice}
+Both requested matrix elements are diagonal expectations of an explicit Hermitian Pauli sum. Thus direct Pauli estimation is the applicable same-state fast path: neither an ancilla nor interferometry, inverse preparation, or evolution is needed. The time-evolution and mitigation circuits discussed in arXiv:2401.08044v2, \emph{Real-time Simulations using IBM's Digital Quantum Computers}, including its displayed \(\eta_O\) equation, address a different, time-evolved measurement and are not used here. Were an independent-state off-diagonal element requested, a transition-amplitude protocol would instead be necessary; it is not part of these circuits.
+
+\section*{(2) Finite operator recipes}
+For each plaquette qubit \(p\), define \(b_p\) as the number of exterior links incident to its plaquette. Every interior link shared by adjacent plaquettes \(p,r\) gives \(Z_pZ_r\). Consequently,
+\[
+ H_{\rm qc}=-\frac ga\left(\sum_{p:b_p>0}b_pZ_p+
+                  \sum_{\{p,r\}\in E_{\rm adj}}Z_pZ_r\right)
+                  -\frac1{ga}\sum_pX_p .
+\]
+These are direct Estimator readouts on an unrotated prepared circuit. At the supplied \(4\)-by-\(4\) vertex geometry, \(b_p=2\) for \(p=0,2,6,8\), \(b_p=1\) for \(p=1,3,5,7\), and \(b_4=0\); there are 12 adjacent pairs.
+
+\section*{(3) Time evolution}
+No insertion has a time argument and the sole sampling assignment is empty. Hence \(U(t)\) is not invoked, \(N_T\) is unused, and there is no finite-step symmetry artifact. All measured operators and both preparations act within the exact Gauss-law-reduced space.
+
+\section*{(4) Complete measurement circuits}
+For each label \(\lambda\), prepare \(U_\lambda|0^9\rangle\) separately for each of its eight nonzero \(Z_p\), twelve adjacent \(Z_pZ_r\), and nine \(X_p\) scalar recipes. Return the unrotated preparation circuit and the indicated nine-character Pauli as \texttt{readout\_pauli}; the Estimator supplies its expectation. This gives 29 recipes per state, 58 total. No imaginary-basis circuit is needed: each diagonal expectation is real, so the requested imaginary output is exactly zero.
+
+\section*{(5) Reconstruction and resources}
+Writing \(d_P=\langle P\rangle_{\rm glueball}-\langle P\rangle_{\rm vacuum}\), reconstruct
+\[
+ \operatorname{Re}E=-\frac ga\!
+ \left(\sum_{p:b_p>0}b_p d_{Z_p}
+             +\sum_{\{p,r\}\in E_{\rm adj}}d_{Z_pZ_r}\right)
+             -\frac1{ga}\sum_p d_{X_p},
+ \qquad \operatorname{Im}E=0 .
+\]
+The two state coefficients are respectively \(+1\) and \(-1\); no Hamiltonian shift is introduced. Each recipe uses \(n\) logical qubits, zero ancillas, and exactly its supplied preparation cost \(C_{U_\lambda}\) and depth \(D_{U_\lambda}\), with no additional logical two-qubit gates. There are \(2(|\{p:b_p>0\}|+|E_{\rm adj}|+n)\) scalar recipes: 58 here. An independent-Pauli implementation has the same logical gate cost; a commuting-basis implementation could share shots, but is not claimed for this one-readout-per-ID adapter.
+
+\section*{(6) Adapter handoff}
+For the single supplied sampling assignment \(\{\}\), the builder returns all 58 stable scalar recipes. Reconstruction consumes expectations keyed by precisely those IDs and returns both requested components. Couplings and lattice dimensions remain runtime inputs; \texttt{trotter\_steps} is ignored at its runtime sentinel value \(0\).
+\end{document}

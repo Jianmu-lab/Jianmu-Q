@@ -1,0 +1,213 @@
+{
+  "contract_type": "lattice_discretization",
+  "definitions": [
+    {
+      "canonical_expression": "{c[j,s],dagger(c[k,u])}=delta(j,k)*delta(s,u); p(j,s)=2*(j+2)+s; c[j,s]=(Product(q=0..p(j,s)-1,Z[q]))*(X[p(j,s)]+i*Y[p(j,s)])/2; n[j,s]=dagger(c[j,s])*c[j,s]=(1-Z[p(j,s)])/2; j,k=-2..2; s,u=0,1",
+      "dependencies": [],
+      "display_latex": "p(j,s)=2(j+2)+s,\\quad c_{j,s}=\\left(\\prod_{q<p(j,s)}Z_q\\right)(X_{p(j,s)}+iY_{p(j,s)})/2,\\quad n_{j,s}=c_{j,s}^{\\dagger}c_{j,s}",
+      "id": "canonical_modes",
+      "kind": "operator_definition"
+    },
+    {
+      "canonical_expression": "Q_lat=Sum(j=-2..2,n[j,0]+n[j,1]-1)",
+      "dependencies": [
+        "canonical_modes"
+      ],
+      "display_latex": "Q_{\\rm lat}=\\sum_{j=-2}^{2}(n_{j,0}+n_{j,1}-1)",
+      "id": "lattice_charge",
+      "kind": "conserved_quantity"
+    },
+    {
+      "canonical_expression": "B[j]=dagger(c[j,0])*c[j,1]+dagger(c[j,1])*c[j,0]; B[j]^2=n[j,0]+n[j,1]-2*n[j,0]*n[j,1]",
+      "dependencies": [
+        "canonical_modes"
+      ],
+      "display_latex": "B_j=c_j^\\dagger\\sigma_1c_j,\\qquad B_j^2=n_{j,0}+n_{j,1}-2n_{j,0}n_{j,1}",
+      "id": "local_scalar",
+      "kind": "operator_definition"
+    },
+    {
+      "canonical_expression": "H_lat=Sum(j=-2..2,(m+r/a)*B[j]-(g/a)*B[j]^2)+Sum(j=-2..1,(-i/(2*a))*(dagger(c[j])*sigma_3*c[j+1]-dagger(c[j+1])*sigma_3*c[j])-(r/(2*a))*(dagger(c[j])*sigma_1*c[j+1]+dagger(c[j+1])*sigma_1*c[j])); g=0.5; m=0.5; a=1; r=1",
+      "dependencies": [
+        "canonical_modes",
+        "local_scalar"
+      ],
+      "display_latex": "H_{\\rm lat}=\\sum_{j=-2}^{2}\\left[(m+r/a)B_j-(g/a)B_j^2\\right]+\\sum_{j=-2}^{1}\\left[-\\frac{i}{2a}(c_j^\\dagger\\sigma_3c_{j+1}-c_{j+1}^\\dagger\\sigma_3c_j)-\\frac{r}{2a}(c_j^\\dagger\\sigma_1c_{j+1}+c_{j+1}^\\dagger\\sigma_1c_j)\\right]",
+      "id": "lattice_hamiltonian",
+      "kind": "lattice_hamiltonian"
+    },
+    {
+      "canonical_expression": "O_lat(z)=(1/a)*dagger(c[z](t=z*a))*(I-sigma_3)*c[0](t=0)=(2/a)*exp(i*H_lat*z*a)*dagger(c[z,1])*exp(-i*H_lat*z*a)*c[0,1]; z in {-2,-1,0,1,2}; product ordering exactly as displayed",
+      "dependencies": [
+        "canonical_modes",
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "O_{\\rm lat}(z)=a^{-1}c_z^\\dagger(za)(\\mathbf1-\\sigma_3)c_0(0)=\\frac2a e^{iH_{\\rm lat}za}c_{z,1}^\\dagger e^{-iH_{\\rm lat}za}c_{0,1}",
+      "id": "lattice_observable",
+      "kind": "lattice_observable"
+    },
+    {
+      "canonical_expression": "<hadron|O_lat(z)|hadron>-<vacuum|O_lat(z)|vacuum>; evaluate real and imaginary components independently for each supplied z",
+      "dependencies": [
+        "lattice_observable"
+      ],
+      "display_latex": "F_{\\rm lat}(z)=\\langle\\mathrm{hadron}|O_{\\rm lat}(z)|\\mathrm{hadron}\\rangle-\\langle\\mathrm{vacuum}|O_{\\rm lat}(z)|\\mathrm{vacuum}\\rangle",
+      "id": "requested_matrix_element_combination",
+      "kind": "matrix_element_combination"
+    },
+    {
+      "canonical_expression": "P*c[j]*inverse(P)=sigma_1*c[-j]; P*i*inverse(P)=i",
+      "dependencies": [
+        "canonical_modes"
+      ],
+      "display_latex": "\\mathsf Pc_j\\mathsf P^{-1}=\\sigma_1c_{-j}",
+      "id": "lattice_parity",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "T is antiunitary; T*c[j](t)*inverse(T)=sigma_1*c[j](-t); T*i*inverse(T)=-i",
+      "dependencies": [
+        "canonical_modes"
+      ],
+      "display_latex": "\\mathsf Tc_j(t)\\mathsf T^{-1}=\\sigma_1c_j(-t),\\quad\\mathsf Ti\\mathsf T^{-1}=-i",
+      "id": "lattice_time_reversal",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "PT=P*T with P and antiunitary T as defined",
+      "dependencies": [
+        "lattice_parity",
+        "lattice_time_reversal"
+      ],
+      "display_latex": "\\mathsf{PT}=\\mathsf P\\mathsf T",
+      "id": "lattice_PT",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "C is unitary canonical particle-hole operator; C*c[j]*inverse(C)=-sigma_3*transpose(dagger(c[j])); C*Q_lat*inverse(C)=-Q_lat",
+      "dependencies": [
+        "canonical_modes",
+        "lattice_charge"
+      ],
+      "display_latex": "\\mathsf Cc_j\\mathsf C^{-1}=-\\sigma_3(c_j^\\dagger)^T,\\quad\\mathsf CQ_{\\rm lat}\\mathsf C^{-1}=-Q_{\\rm lat}",
+      "id": "lattice_charge_conjugation",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "No site-shift translation operator preserves the selected open-chain Hamiltonian; continuum P^1=int(dx,dagger(psi)*(-i*partial_x)*psi) has no conserved open-chain counterpart.",
+      "dependencies": [
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "[H_{\\rm lat},P^1_{\\rm open}]\\ne0\\ \\text{for an open-chain discretization of continuum momentum}",
+      "id": "spatial_translation",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "Continuum J^01=int(dx,t*Theta^01-x*Theta^00); no exact finite-chain boost generator exists.",
+      "dependencies": [],
+      "display_latex": "J^{01}=\\int dx\\,(t\\Theta^{01}-x\\Theta^{00})\\quad\\text{is continuum-only}",
+      "id": "lorentz_boost",
+      "kind": "symmetry_operator"
+    }
+  ],
+  "experience_selection": {
+    "decision": "none",
+    "reason": "No historical candidate is supplied. Gauge-link examples in the toolbox describe different, locally gauged theories; only fermionic Jordan-Wigner encoding applies.",
+    "source_record_id": null
+  },
+  "field_encodings": [
+    {
+      "degrees_of_freedom": "Reference the spacetime settings for site and link geometry. Modes are (j,s), s=0,1, ordered by p=2*(j+2)+s; kinematic dimension 2^10=1024, ten qubits; Q_lat=0 dimension C(10,5)=252; no gauge constraints or gauge degrees of freedom. A complex128 dense kinematic operator takes 16*1024^2 bytes and an explicit embedded Q_lat=0 basis takes 16*1024*252 bytes.",
+      "scheme": "two-component spatial Wilson fermions; Jordan-Wigner mapping",
+      "sector": "fermion",
+      "truncation": "None: each CAR mode has its exact binary occupation space. No gauge-link Hilbert space exists."
+    }
+  ],
+  "lattice": {
+    "geometry": "One spatial dimension; centered sites j=-2,-1,0,1,2 at x=j*a, a=1; two spinor components s=0,1 per site; mode p=2*(j+2)+s; insertion time t=z*a.",
+    "spatial_boundary_condition": "Open, with zero fields beyond retained sites in spatial differences; no wrap-around link."
+  },
+  "lattice_symmetries": [
+    {
+      "commutator_result": "[H_lat,Q_lat]=0",
+      "id": "global_U1",
+      "operator_definition_id": "lattice_charge",
+      "status": "exact",
+      "target_eigenvalues": {
+        "hadron": "0",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "[H_lat,H_lat]=0",
+      "id": "time_translation",
+      "operator_definition_id": "lattice_hamiltonian",
+      "status": "exact",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "P*H_lat*inverse(P)=H_lat; P transforms the gamma-minus insertion into a gamma-plus insertion at reflected position.",
+      "id": "spatial_reflection_P",
+      "operator_definition_id": "lattice_parity",
+      "status": "exact",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "T*H_lat*inverse(T)=H_lat; T is antiunitary and does not alone identify the requested values at opposite times.",
+      "id": "antiunitary_T",
+      "operator_definition_id": "lattice_time_reversal",
+      "status": "exact",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "PT*H_lat*inverse(PT)=H_lat; PT maps the operator coordinates (t,x) to (-t,-x), but no state-dependent correlator identity is inferred.",
+      "id": "combined_PT",
+      "operator_definition_id": "lattice_PT",
+      "status": "exact",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "C*H_lat*inverse(C)=H_lat and C*Q_lat*inverse(C)=-Q_lat",
+      "id": "charge_conjugation_C",
+      "operator_definition_id": "lattice_charge_conjugation",
+      "status": "exact",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "Open endpoints prevent an exact commuting spatial-shift operator.",
+      "id": "spatial_translation",
+      "operator_definition_id": "spatial_translation",
+      "status": "broken_by_boundary_or_discretization",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "No exact finite-lattice boost transformation preserves the selected discrete Hamiltonian.",
+      "id": "lorentz_boost",
+      "operator_definition_id": "lorentz_boost",
+      "status": "continuum_only",
+      "target_eigenvalues": {
+        "hadron": "unspecified",
+        "vacuum": "unspecified"
+      }
+    }
+  ],
+  "schema_version": "1.0"
+}

@@ -1,0 +1,224 @@
+{
+  "assumptions": [
+    "The name denotes standard one-flavor massive quantum electrodynamics in 1+1 dimensions with the defining action stated above; no additional interaction or vacuum-energy subtraction is introduced.",
+    "Neither sign-paired sampling nor continuum P, T, and PT symmetry alone establishes a relation between sampled matrix elements; state and complete ordered-operator transformations must also be checked.",
+    "The axial charge is not conserved because of the bare mass and the axial anomaly.",
+    "At z_index=0 the operator is coincident-point; Agent2 must supply a scientifically justified regulator-level realization without changing the requested operator.",
+    "Agent2 must preserve a=1, L=5, equal temporal and spatial sampling spacing, and the signed sample indices. No otherwise unspecified discretization, boundary condition, gauge fixing, or algorithmic control is fixed here."
+  ],
+  "clarifications_required": [],
+  "contract_type": "continuum_theory",
+  "definitions": [
+    {
+      "canonical_expression": "Integral(dx0 dx1, -1/4 F[mu,nu] F^[mu,nu] + bar(psi) (i gamma^mu (partial_mu + i g A_mu) - m) psi); F[mu,nu]=partial_mu A_nu-partial_nu A_mu",
+      "dependencies": [
+        "bare coupling: g",
+        "bare mass: m"
+      ],
+      "display_latex": "S=\\int d^2x\\left[-\\frac14F_{\\mu\\nu}F^{\\mu\\nu}+\\bar\\psi(i\\gamma^\\mu D_\\mu-m)\\psi\\right],\\quad D_\\mu=\\partial_\\mu+igA_\\mu",
+      "id": "continuum_action",
+      "kind": "action"
+    },
+    {
+      "canonical_expression": "Integral(dx, (1/2)*E^2 + dagger(psi)*(-i*alpha*(partial_x+i*g*A_1)+m*beta)*psi - A_0*(partial_x(E)-g*dagger(psi)*psi)); E=F_01; alpha=gamma^0*gamma^1; beta=gamma^0",
+      "dependencies": [
+        "continuum_action"
+      ],
+      "display_latex": "H=\\int dx\\left[\\frac12E^2+\\psi^\\dagger\\{-i\\alpha(\\partial_x+igA_1)+m\\beta\\}\\psi-A_0(\\partial_xE-g\\psi^\\dagger\\psi)\\right]",
+      "id": "continuum_hamiltonian",
+      "kind": "hamiltonian"
+    },
+    {
+      "canonical_expression": "bar(psi)(z*n) * W_straight(z*n,0) * (gamma^0-gamma^1) * psi(0); n=(1,1); W_straight(z*n,0)=exp(-i*g*Integral(path:0->z*n,A_mu*dx^mu))",
+      "dependencies": [
+        "continuum_action"
+      ],
+      "display_latex": "O(z)=\\bar\\psi(zn)W(zn,0)\\gamma^-\\psi(0),\\quad n^\\mu=(1,1),\\quad\\gamma^-=\\gamma^0-\\gamma^1",
+      "gauge_invariance": "Invariant under psi->exp(-i*g*lambda)*psi, bar(psi)->bar(psi)*exp(i*g*lambda), A_mu->A_mu+partial_mu(lambda), and W(z*n,0)->exp(-i*g*lambda(z*n))*W(z*n,0)*exp(i*g*lambda(0)).",
+      "id": "requested_observable",
+      "kind": "observable",
+      "specification": {
+        "coordinate_convention": {
+          "mode": "lattice_indices",
+          "spacing_parameter": "lattice_spacing_a",
+          "temporal_spacing": "same_as_spatial",
+          "units": "natural_units_c_1"
+        },
+        "expression": "\\bar{\\psi}(z n) W(z n,0) \\gamma^- \\psi(0), n^mu=(1,1), gamma^- = gamma^0 - gamma^1",
+        "gauge_transporters": [
+          {
+            "from": "psi_0",
+            "id": "wilson line",
+            "path": "straight lattice path",
+            "to": "bar_psi_zn"
+          }
+        ],
+        "insertions": [
+          {
+            "id": "bar_psi_zn",
+            "operator": "\\bar{\\psi}",
+            "position": {
+              "t_index": "z_index",
+              "x_index": "z_index"
+            }
+          },
+          {
+            "id": "psi_0",
+            "operator": "\\psi",
+            "position": {
+              "t_index": 0,
+              "x_index": 0
+            }
+          }
+        ],
+        "name": "user_observable",
+        "observable_schema_version": "1.0",
+        "ordering": "as_written",
+        "requested_components": [
+          "real",
+          "imag"
+        ],
+        "sampling": {
+          "maximum_points": 10000,
+          "mode": "cartesian_product",
+          "variables": {
+            "z_index": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      }
+    },
+    {
+      "canonical_expression": "1*bra(phi)*O(z_index)*ket(psi), z_index in [-2,-1,0,1,2]; return real and imag",
+      "dependencies": [
+        "requested_observable"
+      ],
+      "display_latex": "\\sum_{k=1}^{1}c_k\\langle a_k|O(z)|b_k\\rangle=\\langle\\phi|\\bar\\psi(zn)W(zn,0)\\gamma^-\\psi(0)|\\psi\\rangle",
+      "id": "requested_matrix_element",
+      "kind": "matrix_element_linear_combination",
+      "terms": [
+        {
+          "bra": "phi",
+          "coefficient": 1,
+          "ket": "psi",
+          "observable_id": "requested_observable"
+        }
+      ]
+    }
+  ],
+  "external_states": {
+    "definitions": {
+      "phi": "Quantum-number-sector eigenstate; level_index=0; quantum_numbers={\"charge\": 0}",
+      "psi": "Quantum-number-sector eigenstate; level_index=1; quantum_numbers={\"charge\": 0}"
+    },
+    "equivalent_groups": [],
+    "labels": [
+      "phi",
+      "psi"
+    ]
+  },
+  "model": {
+    "gauge_structure": "local U(1)",
+    "name": "Schwinger model",
+    "spacetime_dimension": "1+1"
+  },
+  "resolved_conventions": {
+    "covariant_derivative": "D_mu=partial_mu+i*g*A_mu",
+    "electric_field": "E=F_01=partial_0(A_1)-partial_1(A_0)",
+    "gamma_algebra": "{gamma^mu,gamma^nu}=2*eta^(mu nu)",
+    "gamma_representation_for_discrete_transformations": "gamma^0=sigma_1; gamma^1=-i*sigma_2",
+    "hamiltonian_energy_zero": "Unshifted canonical Hamiltonian; no vacuum-energy subtraction.",
+    "lightcone": {
+      "coordinate_definition": "x^plus/minus=x^0 plus/minus x^1",
+      "gamma_definition": "gamma^plus/minus=gamma^0 plus/minus gamma^1",
+      "normalization": 1.0
+    },
+    "lightcone_coordinates": "x^plus=x^0+x^1; x^minus=x^0-x^1; no sqrt(2) factors",
+    "lightcone_gamma_matrices": "gamma^plus=gamma^0+gamma^1; gamma^minus=gamma^0-gamma^1; no sqrt(2) factors",
+    "metric": "eta=diag(1,-1)",
+    "sampling_coordinate_assignment": "For each z_index in [-2,-1,0,1,2], x^0=a*z_index and x^1=a*z_index for bar_psi_zn; psi_0 is at (0,0).",
+    "units": "natural units with c=1",
+    "wilson_line_orientation": "The transporter runs from psi_0 at 0 to bar_psi_zn at z*n, including for negative z_index."
+  },
+  "schema_version": "1.0",
+  "symmetries": [
+    {
+      "generator": "H=Integral(dx, (1/2)*E^2+dagger(psi)*(-i*alpha*D_x+m*beta)*psi-A_0*G)",
+      "name": "time translations",
+      "status": "conserved"
+    },
+    {
+      "generator": "P=Integral(dx, dagger(psi)*(-i*D_x)*psi) on physical states",
+      "name": "space translations",
+      "status": "conserved"
+    },
+    {
+      "generator": "Q=Integral(dx,dagger(psi)*psi)",
+      "name": "vector U(1) charge",
+      "status": "conserved"
+    },
+    {
+      "generator": "G(x)=partial_x(E(x))-g*dagger(psi(x))*psi(x); G(x)|physical>=0",
+      "name": "local U(1) gauge symmetry",
+      "status": "gauge constraint"
+    },
+    {
+      "name": "charge conjugation C",
+      "operator_definition": "C is the physical-Hilbert-space operator implementing A_mu->-A_mu and psi->C_D*transpose(bar(psi)), with C_D=gamma^1 in the stated gamma representation.",
+      "status": "discrete symmetry"
+    },
+    {
+      "name": "spatial reflection P",
+      "operator_definition": "P is the physical-Hilbert-space operator implementing (t,x)->(t,-x), psi(t,x)->gamma^0*psi(t,-x), A_0(t,x)->A_0(t,-x), A_1(t,x)->-A_1(t,-x).",
+      "status": "discrete symmetry; relevant to spatially sign-paired sampling"
+    },
+    {
+      "name": "time reversal T",
+      "operator_definition": "T is the antiunitary physical-Hilbert-space operator implementing (t,x)->(-t,x); in the stated real gamma representation its first-quantized spinor action is psi(t,x)->gamma^0*complex_conjugate(psi(-t,x)), with A_0(t,x)->A_0(-t,x) and A_1(t,x)->-A_1(-t,x).",
+      "status": "discrete symmetry; relevant to temporally sign-paired sampling"
+    },
+    {
+      "name": "combined spatial reflection and time reversal PT",
+      "operator_definition": "PT is the product of the spatial-reflection operator P and antiunitary time-reversal operator T; it implements (t,x)->(-t,-x).",
+      "status": "discrete symmetry; relevant to jointly sign-paired sampling"
+    },
+    {
+      "name": "combined charge conjugation and spatial reflection CP",
+      "operator_definition": "CP is the product of the charge-conjugation operator C and spatial-reflection operator P.",
+      "status": "discrete symmetry"
+    }
+  ],
+  "user_independent_physical_parameters": {
+    "continuum_inputs": [
+      "bare coupling: g",
+      "bare mass: m"
+    ],
+    "directly_derived_relations": {
+      "L*a": 5,
+      "m/g": 1
+    },
+    "downstream_discretization_parameters": [
+      "lattice spacing: a",
+      "number of lattice site: L"
+    ],
+    "supplied_names_and_values": {
+      "bare coupling: g": 0.5,
+      "bare mass: m": 0.5,
+      "lattice spacing: a": 1,
+      "number of lattice site: L": 5
+    }
+  },
+  "user_input_refs": {
+    "continuum_conventions": "/user_input/continuum_conventions",
+    "external_states": "/user_input/external_states",
+    "model": "/user_input/model",
+    "observable": "/user_input/observable",
+    "parameters": "/user_input/parameters"
+  },
+  "user_simulation_and_discretization_controls": {}
+}

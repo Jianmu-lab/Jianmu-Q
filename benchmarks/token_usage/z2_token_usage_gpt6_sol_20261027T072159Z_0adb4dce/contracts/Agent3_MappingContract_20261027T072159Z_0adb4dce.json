@@ -1,0 +1,621 @@
+{
+  "circuit_definitions": [
+    {
+      "current_geometry": {
+        "boundary": "boundary(p_(i,j))={h_(i,j),v_(i+1,j),h_(i,j+1),v_(i,j)}",
+        "horizontal_links": "h_(i,j): 0<=i<=2, 0<=j<=3",
+        "plaquettes": "p_(i,j): 0<=i,j<=2",
+        "vertical_links": "v_(i,j): 0<=i<=3, 0<=j<=2",
+        "vertices": "0<=i,j<=3"
+      },
+      "id": "exact_open_square_plaquette_mapping",
+      "scheme": "exact physical Z2 plaquette basis; no fermionic degrees of freedom, gauge truncation, ancillas, or block encoding",
+      "supported_indexed_construction": {
+        "boundary": "boundary(p_(i,j))={h_(i,j),v_(i+1,j),h_(i,j+1),v_(i,j)}",
+        "electric_coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "electric_support": "For each h_(i,j), put Z on q(i,j) if j<N_y-1 and on q(i,j-1) if j>0. For each v_(i,j), put Z on q(i,j) if i<N_x-1 and on q(i-1,j) if i>0. All other factors are I. These conditions include every open-boundary one-plaquette link term.",
+        "geometry": "Open rectangular vertex grid with N_x>=2 and N_y>=2; the authoritative instance has N_x=N_y=4. Symmetry permutations stated for the current square are not asserted for nonsquare instances.",
+        "horizontal_links": "h_(i,j): 0<=i<N_x-1, 0<=j<N_y",
+        "mode_to_qubit": "q(i,j)=i+(N_x-1)*j; there are (N_x-1)*(N_y-1) qubits",
+        "parameter_domains_and_selected_values": {
+          "bare coupling: g": {
+            "domain": "g>0",
+            "selected_value": 1
+          },
+          "lattice spacing: a": {
+            "domain": "a>0",
+            "selected_value": 1
+          },
+          "spatial_lattice_shape": {
+            "selected_value": [
+              4,
+              4
+            ]
+          }
+        },
+        "pauli_string_order": "Write the highest qubit index at the left and q=0 at the right.",
+        "physical_basis": "|s>=(product_p B_p^(s_p))|+>_X; computational qubit q(i,j) holds s_(i,j)",
+        "plaquette_coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "plaquette_support": "For each p_(i,j), put X on q(i,j) and I elsewhere.",
+        "plaquettes": "p_(i,j): 0<=i<N_x-1, 0<=j<N_y-1",
+        "term_enumeration_order": "Enumerate horizontal links by increasing j then i; vertical links by increasing j then i; plaquettes by increasing j then i. Preserve separate repeated Pauli terms from distinct links.",
+        "vertical_links": "v_(i,j): 0<=i<N_x, 0<=j<N_y-1",
+        "vertices": "0<=i<N_x, 0<=j<N_y"
+      }
+    },
+    {
+      "id": "exact_continuous_time_target",
+      "operator": "U(t)=exp(-i*t*H_qc)",
+      "orientation": "The minus sign in the exponent and the unshifted H_qc are exact; no time discretization or product formula is specified here.",
+      "time": "continuous real t"
+    }
+  ],
+  "conserved_quantities": [
+    {
+      "id": "local_gauge_invariance",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "generator_for_each_vertex": "G_(i,j)=I on all nine qubits",
+        "index_ranges": {
+          "i": [
+            0,
+            3
+          ],
+          "j": [
+            0,
+            3
+          ]
+        },
+        "operator_relation": "For every indexed vertex, [H_qc,G_(i,j)]=0."
+      },
+      "representation": "family of 16 vertex Gauss generators on the exactly reduced physical space",
+      "target_eigenvalues": {
+        "glueball": "+1",
+        "vacuum": "+1 (physical vacuum)"
+      }
+    },
+    {
+      "id": "electric_Z2_one_form",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "curve_rule": "For each admissible closed dual curve C*, W_e(C*) is the product over p_(i,j) of Z on qubit q=i+3j raised to n_p(C*) mod 2; n_p(C*) counts links of boundary(p) crossed by C*. Other qubits carry I. Contractible Gauss-generated closed curves give I on the physical space.",
+        "operator_relation": "For every admissible closed C*, [H_qc,W_e(C*)]=0."
+      },
+      "representation": "family of closed-dual-curve Pauli-Z strings",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "continuous_time_translations",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "operator": "U(t)=exp(-i*t*H_qc), for real continuous t",
+        "operator_relation": "[H_qc,U(t)]=0."
+      },
+      "representation": "continuous unitary family",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "time_reversal",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "operator": "K, complex conjugation of amplitudes in the nine-qubit computational basis",
+        "operator_relation": "K H_qc K^(-1)=H_qc."
+      },
+      "representation": "antiunitary",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "spatial_reflection",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "generating_reflection": "P:(i,j)->(2-i,j) on plaquette-qubit coordinates; U_P permutes computational-basis bits accordingly. Together with the quarter-turn generator, this defines every supported square reflection.",
+        "operator_relation": "For each supported square reflection P, U_P H_qc U_P^(-1)=H_qc."
+      },
+      "representation": "qubit-permutation unitary family",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "combined_PT",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "operator": "U_P K for each supported square reflection P, with U_P as the plaquette-qubit permutation and K as computational-basis complex conjugation",
+        "operator_relation": "(U_P K) H_qc (U_P K)^(-1)=H_qc."
+      },
+      "representation": "antiunitary reflection family",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "quarter_turn_rotations",
+      "lattice_symmetry_status": "exact",
+      "operators_or_generators": {
+        "generator": "R:(i,j)->(2-j,i) on plaquette-qubit coordinates; U_R permutes computational-basis bits accordingly. Its powers give the supported quarter-turn rotations.",
+        "operator_relation": "U_R H_qc U_R^(-1)=H_qc."
+      },
+      "representation": "qubit-permutation unitary family",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    },
+    {
+      "id": "spatial_translations",
+      "lattice_symmetry_status": "broken_by_boundary_or_discretization",
+      "operators_or_generators": {
+        "reason": "Neither one-site shift (i,j)->(i+1,j) nor (i,j)->(i,j+1) bijectively maps the open 3-by-3 plaquette set to itself; no translation commutator is asserted."
+      },
+      "representation": "no geometry-preserving one-site translation operator",
+      "target_eigenvalues": {
+        "glueball": "unspecified",
+        "vacuum": "unspecified"
+      }
+    }
+  ],
+  "contract_type": "qubit_mapping",
+  "hamiltonian": {
+    "representation": "pauli_sum",
+    "terms": [
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIIIIIZ"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIIIIZI"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIIIZII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIIZIIZ"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIZIIZI"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIZIIZII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIZIIZIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IZIIZIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "ZIIZIIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIZIIIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IZIIIIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "ZIIIIIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIIIIIZ"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIIIIZZ"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIIIZZI"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIIIZII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIIZIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIIZZIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIZZIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIIZIIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IIZIIIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "IZZIIIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "ZZIIIIIII"
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "pauli": "ZIIIIIIII"
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "pauli": "IIIIIIIIX"
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "pauli": "IIIIIIIXI"
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "pauli": "IIIIIIXII"
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "pauli": "IIIIIXIII"
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "pauli": "IIIIXIIII"
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "pauli": "IIIXIIIII"
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "pauli": "IIXIIIIII"
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "pauli": "IXIIIIIII"
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "pauli": "XIIIIIIII"
+      }
+    ]
+  },
+  "observable": {
+    "matrix_elements": [
+      {
+        "bra": "glueball",
+        "coefficient": 1.0,
+        "ket": "glueball"
+      },
+      {
+        "bra": "vacuum",
+        "coefficient": -1.0,
+        "ket": "vacuum"
+      }
+    ],
+    "representation": "explicit_operator_sum",
+    "terms": [
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIIIIIZ"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIIIIZI"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIIIZII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIIZIIZ"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIZIIZI"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIZIIZII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIZIIZIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IZIIZIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "ZIIZIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIZIIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IZIIIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "ZIIIIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIIIIIZ"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIIIIZZ"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIIIZZI"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIIIZII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIIZIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIIZZIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIZZIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIIZIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IIZIIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "IZZIIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "ZZIIIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-(bare coupling: g)/(lattice spacing: a)",
+        "operations": [
+          {
+            "pauli": "ZIIIIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "operations": [
+          {
+            "pauli": "IIIIIIIIX"
+          }
+        ]
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "operations": [
+          {
+            "pauli": "IIIIIIIXI"
+          }
+        ]
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "operations": [
+          {
+            "pauli": "IIIIIIXII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "operations": [
+          {
+            "pauli": "IIIIIXIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "operations": [
+          {
+            "pauli": "IIIIXIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "operations": [
+          {
+            "pauli": "IIIXIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "operations": [
+          {
+            "pauli": "IIXIIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "operations": [
+          {
+            "pauli": "IXIIIIIII"
+          }
+        ]
+      },
+      {
+        "coefficient": "-1/((bare coupling: g)*(lattice spacing: a))",
+        "operations": [
+          {
+            "pauli": "XIIIIIIII"
+          }
+        ]
+      }
+    ]
+  },
+  "physical_sector": {
+    "basis_rule": "Use all 512 orthonormal nine-qubit computational-basis vectors |s_(0,0),s_(1,0),s_(2,0),s_(0,1),s_(1,1),s_(2,1),s_(0,2),s_(1,2),s_(2,2)>: each is the exact reduced physical state (product_p B_p^(s_p))|+>_X and satisfies all 16 G_v=+1 constraints. The specified Gauss's-law quantum number 0 imposes no further restriction within this reduced space. Diagonalize the unshifted H_qc on this full physical space; assign its ground state to vacuum and its zero-based level_index=1 eigenstate to glueball, without imposing unspecified symmetry eigenvalues or equating the two labels.",
+    "required": true,
+    "validation_tests": [
+      {
+        "id": "nonempty_physical_sector",
+        "rule": "The 512 computational-basis vectors are orthonormal, span the entire nine-qubit space, and each has eigenvalue +1 under every indexed G_(i,j); pass only if the resulting physical dimension is 512."
+      },
+      {
+        "id": "state_levels",
+        "rule": "The restricted 512-by-512 H_qc is Hermitian and has a ground eigenstate and a zero-based level-1 eigenstate, both in the G_(i,j)=+1 sector; retain vacuum and glueball as distinct labels."
+      },
+      {
+        "id": "exact_operator_maps",
+        "rule": "For each indexed link, its mapped operator is exactly the product of Z on incident plaquette qubits; for each plaquette, B_p is exactly X on its qubit. Verify each commutes with every G_(i,j), and verify that H_qc contains precisely 24 electric-link and nine plaquette contributions with the specified parameter-dependent coefficients and no additive shift."
+      }
+    ]
+  },
+  "qubits": {
+    "count": 9,
+    "ordering": [
+      "p_(0,0)",
+      "p_(1,0)",
+      "p_(2,0)",
+      "p_(0,1)",
+      "p_(1,1)",
+      "p_(2,1)",
+      "p_(0,2)",
+      "p_(1,2)",
+      "p_(2,2)"
+    ],
+    "pauli_label_order": "qiskit_little_endian"
+  },
+  "schema_version": "1.0"
+}

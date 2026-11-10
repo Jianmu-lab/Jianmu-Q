@@ -1,0 +1,59 @@
+{
+  "clarification_answers": [
+    "A theory with dynamical Z2 gauge fields alone, no fermion"
+  ],
+  "schema_version": "1.0",
+  "scientific_input": {
+    "external_states": {
+      "glueball": {
+        "kind": "sector_eigenstate",
+        "level_index": 1,
+        "quantum_numbers": {
+          "Gauss's law": 0
+        }
+      },
+      "vacuum": "Ground state / vacuum"
+    },
+    "model": "Z2 gauge theory",
+    "observable": {
+      "components": [
+        "real",
+        "imag"
+      ],
+      "coordinate_convention": "lattice_indices",
+      "expression": "Hamiltonian",
+      "matrix_elements": [
+        {
+          "bra": "glueball",
+          "coefficient": 1.0,
+          "id": "hadron_term",
+          "ket": "glueball"
+        },
+        {
+          "bra": "vacuum",
+          "coefficient": -1.0,
+          "id": "vacuum_subtraction",
+          "ket": "vacuum"
+        }
+      ],
+      "operators": [
+        {
+          "id": "Hamiltonian",
+          "operator": "H",
+          "position": "global"
+        }
+      ],
+      "ordering": "as_written",
+      "position_grid": {}
+    },
+    "parameters": {
+      "bare coupling: g": 1,
+      "lattice spacing: a": 1,
+      "spatial_lattice_shape": [
+        4,
+        4
+      ]
+    }
+  },
+  "source": "submitted_config"
+}

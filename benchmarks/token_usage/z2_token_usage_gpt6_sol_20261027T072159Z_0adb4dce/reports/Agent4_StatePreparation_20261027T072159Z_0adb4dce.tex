@@ -1,0 +1,104 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+\section*{(0) Hamiltonian, targets, encoding, and sector}
+The authoritative open \(4\times4\) vertex lattice has nine plaquette qubits,
+\(q(i,j)=i+3j\), and the unshifted Hamiltonian
+\[
+ H_{\rm qc}=-\frac ga\sum_{\ell\in E}
+       \prod_{p:\ell\in\partial p}Z_{q(p)}
+       -\frac{1}{ga}\sum_p X_{q(p)} .
+\]
+There are 24 separate link contributions and nine plaquette contributions;
+\(g=a=1\) for this instance. All \(2^9=512\) computational states are
+physical: every mapped vertex Gauss generator is \(I\). The vacuum is the
+global physical ground state. The glueball is the zero-based level-1
+eigenstate in the stated Gauss-law sector. These are distinct targets.
+
+\section*{(1) Literature candidates and applicability}
+The cited sources are not direct circuit prescriptions for this encoding.
+In \texttt{arXiv-1904.10910v3.tar/main2.tex}, ``Spin Symmetries,'' the
+particle/spin-conserving \(A\)-gate construction assumes fermionic orbital
+occupations; those restrictions would incorrectly constrain plaquette bits.
+In \texttt{arXiv-2402.00840v3/arxiv\_v3\_published.tex}, ``Ansatz for
+interacting wave-packet creation operator,'' Eqs.\ (ansatz1)--(B-def),
+periodic momentum and gauge-dressed fermion--antifermion operators require
+matter and periodic boundaries absent here. In
+\texttt{arXiv-2308.04481v3/Schwinger-v5.tex}, ``Optimizing Trotterized
+Circuits for State Preparation,'' the reported SC-ADAPT operator
+implementations concern a fermionic Schwinger chain, not this exact
+two-dimensional pure-\(Z_2\) plaquette encoding. None specifies a
+transferable generator pool. The selected circuit is therefore a proposed
+real-amplitude, local baseline, not an attributed literature ansatz.
+
+A Hamiltonian-aligned alternative would use nine \(R_y\) gates and
+parameterized \(R_{ZZ}\) gates on all 12 plaquette-neighbor edges: 21
+parameters, approximately 24 CNOTs and 21 one-qubit rotations per layer.
+The selected connected-tree baseline needs nine parameters, eight CNOTs
+and nine rotations. Both allow local correlations without imposing an
+unrequested quantum number. No extra invariant or demonstrated
+reachability obstruction warrants the heavier alternative initially.
+The baseline does not promise accurate eigenstates at depth one.
+
+\section*{(2) References}
+In increasing-qubit-index bit order, prepare \(\lvert0^9\rangle\) for the
+independently parameterized vacuum circuit. For the glueball's two-reference
+SSVQE circuit, use the orthogonal references
+\(\lvert0^9\rangle\) (internal level-0 auxiliary) and
+\(X_{q(0,0)}\lvert0^9\rangle\) (level-1 reference). The latter is a
+single local plaquette-flux excitation, not a fermionic excitation. Both
+references are physical. They receive the \emph{same} ordered glueball
+unitary and identical parameter values; the vacuum receives a separate
+unitary.
+
+\section*{(3) Layer and parameter order}
+For either unitary, layer \(d\) applies \(R_y(\theta_{d,q})\) to
+\(q=0,\ldots,n-1\), then CNOTs directed from lower to higher qubit
+index: all row-horizontal edges in increasing \(j\), then \(i\), followed
+by the center-column vertical spine in increasing \(j\).
+Here \(n=(N_x-1)(N_y-1)\). Qiskit's convention is
+\(R_y(\theta)=e^{-i\theta Y/2}\). Parameters are ordered by layer, then
+increasing \(q\); the glueball and vacuum parameter arrays are independent.
+
+\section*{(3a) Compilation and symmetry self-audit}
+There is no basis transform or nonlocal primitive. Each reference and
+each complete layer stays physical because \(G_v=I\) on the entire reduced
+register: for every layer gate \(V\), \([V,G_v]=0\). This remains true
+under repetition and for both SSVQE references. The CNOT tree connects
+every plaquette qubit, while variable \(R_y\) gates can change every
+plaquette bit; thus the construction does not conserve a spurious
+excitation number or bit parity. Repetition can build real
+multi-plaquette correlations, although adequacy at a particular finite
+depth is not guaranteed. The Hamiltonian is real symmetric, so real
+trial amplitudes do not exclude real choices of its eigenvectors.
+No unspecified one-form, reflection, rotation, or momentum eigenvalue
+is imposed.
+
+\section*{(4) Cost, scaling, and extension}
+At \(D_{\rm ans}=1\), each independent unitary has nine parameters,
+nine one-qubit rotations, eight CNOT instances, and maximum control arity
+one. The glueball's two reference circuits share those nine parameters;
+the vacuum has nine independent parameters. Evaluating both glueball
+references entails two applications of its layer, not 18 independent
+parameters. On an \(N_x\times N_y\) open vertex grid the tree has \(n-1\)
+CNOTs and the layer has \(n\) rotations and parameters, hence \(O(n)\)
+gate count and at most \(O(n)\) serial depth. Test depths
+\(1,2,3,4\) are proportionate to this light layer. Appending a complete
+layer preserves the previous circuit as an exact prefix; newly appended
+parameters may be initialized at zero, but a zero-angle layer still
+contains its fixed CNOT tree and is not an identity layer.
+
+\section*{(4a) Finite-lattice symmetry strategy}
+For both targets Gauss law is exact by reduction. Closed-dual-curve
+one-form operators, continuous-time translations, square reflections,
+quarter-turn rotations, time reversal, and combined \(PT\) are
+diagnostic only: their target eigenvalues are unspecified, and the
+ordered tree need not commute with the spatial permutations. No spatial
+one-site translation or momentum sector exists on this open lattice.
+
+\section*{(5) Adapter handoff}
+Build the indexed reference circuits and the ordered \(R_y\)--CNOT tree
+below. Use one shared parameter array for the two glueball references
+and a separate array for the vacuum. Every circuit is finite and unitary,
+and admits inverse and mathematically exact controlled constructions.
+\end{document}

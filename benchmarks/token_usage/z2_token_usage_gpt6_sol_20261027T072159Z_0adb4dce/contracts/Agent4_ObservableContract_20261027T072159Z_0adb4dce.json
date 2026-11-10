@@ -1,0 +1,939 @@
+{
+  "adapter_interface": {
+    "builder": "build_observable_measurements",
+    "builder_arguments": [
+      "state_circuits",
+      "trotter_steps",
+      "sample_values"
+    ],
+    "current_instance_resources": "29 scalar recipes per state, 58 total; 8 boundary-single, 12 adjacent-pair, and 9 X readouts per state",
+    "generation_rule": "For each valid runtime open rectangular geometry, enumerate nonzero boundary-single terms, horizontal adjacent pairs, vertical adjacent pairs, and all X terms, first for glueball and then for vacuum. Emit exactly one stable ID and one unrotated preparation circuit with its Pauli readout per scalar term, in the same list order. The explicit 58 recipes above are the authoritative 4-by-4 instance.",
+    "per_recipe_resources": "n=(N_x-1)(N_y-1) logical qubits; zero ancillas; state-label-dependent preparation cost C_U_label and depth D_U_label; zero additional logical two-qubit gates or evolution gates",
+    "reconstructor": "reconstruct_observable",
+    "reconstructor_inputs": [
+      "mapping from the exact returned circuit_recipe_ids to scalar expectations",
+      "sample_values"
+    ]
+  },
+  "contract_type": "observable_measurement",
+  "literature_sources": [
+    {
+      "applicability": "incompatible: its time-evolved mitigation protocol is unnecessary for these diagonal, time-independent Pauli expectations",
+      "locator": "Section \"Real-time Simulations using IBM's Digital Quantum Computers\", displayed equation eta_O = 1 - <O>_meas/<O>_pred",
+      "source_path": "arXiv-2401.08044v2/main_v6.tex"
+    }
+  ],
+  "measurement": {
+    "ancilla_qubits": 0,
+    "circuit_recipe_ids": [
+      "gb_z0",
+      "gb_z1",
+      "gb_z2",
+      "gb_z3",
+      "gb_z5",
+      "gb_z6",
+      "gb_z7",
+      "gb_z8",
+      "gb_e03",
+      "gb_e14",
+      "gb_e25",
+      "gb_e36",
+      "gb_e47",
+      "gb_e58",
+      "gb_e01",
+      "gb_e12",
+      "gb_e34",
+      "gb_e45",
+      "gb_e67",
+      "gb_e78",
+      "gb_x0",
+      "gb_x1",
+      "gb_x2",
+      "gb_x3",
+      "gb_x4",
+      "gb_x5",
+      "gb_x6",
+      "gb_x7",
+      "gb_x8",
+      "vac_z0",
+      "vac_z1",
+      "vac_z2",
+      "vac_z3",
+      "vac_z5",
+      "vac_z6",
+      "vac_z7",
+      "vac_z8",
+      "vac_e03",
+      "vac_e14",
+      "vac_e25",
+      "vac_e36",
+      "vac_e47",
+      "vac_e58",
+      "vac_e01",
+      "vac_e12",
+      "vac_e34",
+      "vac_e45",
+      "vac_e67",
+      "vac_e78",
+      "vac_x0",
+      "vac_x1",
+      "vac_x2",
+      "vac_x3",
+      "vac_x4",
+      "vac_x5",
+      "vac_x6",
+      "vac_x7",
+      "vac_x8"
+    ],
+    "circuit_recipes": [
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIIIIZ",
+        "recipe_id": "gb_z0"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIIIZI",
+        "recipe_id": "gb_z1"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIIZII",
+        "recipe_id": "gb_z2"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIZIII",
+        "recipe_id": "gb_z3"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIZIIIII",
+        "recipe_id": "gb_z5"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIZIIIIII",
+        "recipe_id": "gb_z6"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IZIIIIIII",
+        "recipe_id": "gb_z7"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "ZIIIIIIII",
+        "recipe_id": "gb_z8"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIZIIZ",
+        "recipe_id": "gb_e03"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIZIIZI",
+        "recipe_id": "gb_e14"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIZIIZII",
+        "recipe_id": "gb_e25"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIZIIZIII",
+        "recipe_id": "gb_e36"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IZIIZIIII",
+        "recipe_id": "gb_e47"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "ZIIZIIIII",
+        "recipe_id": "gb_e58"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIIIZZ",
+        "recipe_id": "gb_e01"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIIZZI",
+        "recipe_id": "gb_e12"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIZZIII",
+        "recipe_id": "gb_e34"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIZZIIII",
+        "recipe_id": "gb_e45"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IZZIIIIII",
+        "recipe_id": "gb_e67"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "ZZIIIIIII",
+        "recipe_id": "gb_e78"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIIIIX",
+        "recipe_id": "gb_x0"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIIIXI",
+        "recipe_id": "gb_x1"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIIXII",
+        "recipe_id": "gb_x2"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIIXIII",
+        "recipe_id": "gb_x3"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIIXIIII",
+        "recipe_id": "gb_x4"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIIXIIIII",
+        "recipe_id": "gb_x5"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IIXIIIIII",
+        "recipe_id": "gb_x6"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "IXIIIIIII",
+        "recipe_id": "gb_x7"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_glueball"
+          }
+        ],
+        "readout_pauli": "XIIIIIIII",
+        "recipe_id": "gb_x8"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIIIIZ",
+        "recipe_id": "vac_z0"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIIIZI",
+        "recipe_id": "vac_z1"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIIZII",
+        "recipe_id": "vac_z2"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIZIII",
+        "recipe_id": "vac_z3"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIZIIIII",
+        "recipe_id": "vac_z5"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIZIIIIII",
+        "recipe_id": "vac_z6"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IZIIIIIII",
+        "recipe_id": "vac_z7"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "ZIIIIIIII",
+        "recipe_id": "vac_z8"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIZIIZ",
+        "recipe_id": "vac_e03"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIZIIZI",
+        "recipe_id": "vac_e14"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIZIIZII",
+        "recipe_id": "vac_e25"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIZIIZIII",
+        "recipe_id": "vac_e36"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IZIIZIIII",
+        "recipe_id": "vac_e47"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "ZIIZIIIII",
+        "recipe_id": "vac_e58"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIIIZZ",
+        "recipe_id": "vac_e01"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIIZZI",
+        "recipe_id": "vac_e12"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIZZIII",
+        "recipe_id": "vac_e34"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIZZIIII",
+        "recipe_id": "vac_e45"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IZZIIIIII",
+        "recipe_id": "vac_e67"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "ZZIIIIIII",
+        "recipe_id": "vac_e78"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIIIIX",
+        "recipe_id": "vac_x0"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIIIXI",
+        "recipe_id": "vac_x1"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIIXII",
+        "recipe_id": "vac_x2"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIIXIII",
+        "recipe_id": "vac_x3"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIIXIIII",
+        "recipe_id": "vac_x4"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIIXIIIII",
+        "recipe_id": "vac_x5"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IIXIIIIII",
+        "recipe_id": "vac_x6"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "IXIIIIIII",
+        "recipe_id": "vac_x7"
+      },
+      {
+        "component": "real",
+        "operations": [
+          {
+            "operation": "compose",
+            "reference": "prepare_vacuum"
+          }
+        ],
+        "readout_pauli": "XIIIIIIII",
+        "recipe_id": "vac_x8"
+      }
+    ],
+    "components": [
+      "real",
+      "imag"
+    ],
+    "protocol_id": "open_z2_direct_diagonal_hamiltonian_paulis_v1"
+  },
+  "operator_recipes": [
+    {
+      "id": "prepare_glueball",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "U_glueball",
+          "operation": "apply_supplied_state_interface",
+          "targets": [
+            "q=0,...,(N_x-1)(N_y-1)-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prepare_vacuum",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "U_vacuum",
+          "operation": "apply_supplied_state_interface",
+          "targets": [
+            "q=0,...,(N_x-1)(N_y-1)-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "indexed_readout_generation",
+      "operations": [
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "Estimator readout Z_q for each q with b_q>0; b_q is the number of exterior links incident to plaquette q",
+          "operation": "indexed_loop",
+          "targets": [
+            "q(i,j)=i+(N_x-1)j, 0<=i<N_x-1, 0<=j<N_y-1, b_q>0"
+          ]
+        },
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "Estimator readout Z_q Z_r once per interior link shared by adjacent plaquettes q,r",
+          "operation": "indexed_loop",
+          "targets": [
+            "unordered adjacent plaquette pairs {q,r} in the open (N_x-1)-by-(N_y-1) grid"
+          ]
+        },
+        {
+          "angle": null,
+          "controls": [],
+          "gate": "Estimator readout X_q",
+          "operation": "indexed_loop",
+          "targets": [
+            "q=0,...,(N_x-1)(N_y-1)-1"
+          ]
+        }
+      ]
+    }
+  ],
+  "reconstruction": {
+    "output_components": [
+      "real",
+      "imag"
+    ],
+    "rule": "For each ID let v[ID] be its Estimator expectation of readout_pauli. Return real = sum over the indexed terms below, and imag = 0 exactly because both requested matrix elements are diagonal expectations of Hermitian H_qc. Generate the same indexed ID families and Pauli labels for any valid open rectangular N_x,N_y>=2, rather than restricting execution to the enumerated 4-by-4 instance. sample_values must equal the authoritative empty assignment {}; reject missing, extra, or nonempty assignments. g>0, a>0, N_x,N_y and the two state interfaces are separate runtime inputs, not sampling variables.",
+    "terms": [
+      {
+        "coefficient": "-(g/a)*b_q",
+        "current_instance_b_q": [
+          2,
+          1,
+          2,
+          1,
+          1,
+          2,
+          1,
+          2
+        ],
+        "current_instance_ids": [
+          "gb_z0",
+          "gb_z1",
+          "gb_z2",
+          "gb_z3",
+          "gb_z5",
+          "gb_z6",
+          "gb_z7",
+          "gb_z8"
+        ],
+        "recipe_id": "gb_z{q}, q in {p:b_p>0}"
+      },
+      {
+        "coefficient": "+(g/a)*b_q",
+        "current_instance_b_q": [
+          2,
+          1,
+          2,
+          1,
+          1,
+          2,
+          1,
+          2
+        ],
+        "current_instance_ids": [
+          "vac_z0",
+          "vac_z1",
+          "vac_z2",
+          "vac_z3",
+          "vac_z5",
+          "vac_z6",
+          "vac_z7",
+          "vac_z8"
+        ],
+        "recipe_id": "vac_z{q}, q in {p:b_p>0}"
+      },
+      {
+        "coefficient": "-g/a",
+        "current_instance_ids": [
+          "gb_e03",
+          "gb_e14",
+          "gb_e25",
+          "gb_e36",
+          "gb_e47",
+          "gb_e58",
+          "gb_e01",
+          "gb_e12",
+          "gb_e34",
+          "gb_e45",
+          "gb_e67",
+          "gb_e78"
+        ],
+        "recipe_id": "gb_e{q}{r}, {q,r} in E_adj with q<r"
+      },
+      {
+        "coefficient": "+g/a",
+        "current_instance_ids": [
+          "vac_e03",
+          "vac_e14",
+          "vac_e25",
+          "vac_e36",
+          "vac_e47",
+          "vac_e58",
+          "vac_e01",
+          "vac_e12",
+          "vac_e34",
+          "vac_e45",
+          "vac_e67",
+          "vac_e78"
+        ],
+        "recipe_id": "vac_e{q}{r}, {q,r} in E_adj with q<r"
+      },
+      {
+        "coefficient": "-1/(g*a)",
+        "current_instance_ids": [
+          "gb_x0",
+          "gb_x1",
+          "gb_x2",
+          "gb_x3",
+          "gb_x4",
+          "gb_x5",
+          "gb_x6",
+          "gb_x7",
+          "gb_x8"
+        ],
+        "recipe_id": "gb_x{q}, 0<=q<(N_x-1)(N_y-1)"
+      },
+      {
+        "coefficient": "+1/(g*a)",
+        "current_instance_ids": [
+          "vac_x0",
+          "vac_x1",
+          "vac_x2",
+          "vac_x3",
+          "vac_x4",
+          "vac_x5",
+          "vac_x6",
+          "vac_x7",
+          "vac_x8"
+        ],
+        "recipe_id": "vac_x{q}, 0<=q<(N_x-1)(N_y-1)"
+      }
+    ]
+  },
+  "schema_version": "1.1",
+  "state_labels": [
+    "glueball",
+    "vacuum"
+  ],
+  "state_preparation_interface": {
+    "required_operations": [
+      "prepare_glueball",
+      "prepare_vacuum"
+    ],
+    "treat_as_black_box": true
+  },
+  "time_evolution": {
+    "method": "none: the requested observable is a time-independent diagonal Hamiltonian expectation",
+    "recommended_test_steps": [],
+    "required": false,
+    "step_operations": [],
+    "step_symbol": "N_T unused; accept runtime sentinel trotter_steps=0 and do not use it in recipes",
+    "symmetry_preservation_rule": "No evolution occurs. Both state interfaces inhabit the exactly reduced G_v=+1 physical space; no additional symmetry eigenvalues are imposed."
+  }
+}

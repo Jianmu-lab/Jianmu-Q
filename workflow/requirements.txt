@@ -7,3 +7,4 @@ qiskit-algorithms>=0.4,<1
 qiskit-aer>=0.17,<1
 qiskit-ibm-runtime>=0.40,<1
 streamlit>=1.62,<2
+tiktoken>=0.8,<1

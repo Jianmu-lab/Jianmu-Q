@@ -1,0 +1,117 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\subsection*{Strategy Alignment}
+The theory is a one-flavor, global-\(U(1)\) fermion theory, not a gauge theory. Consequently the toolbox's Jordan--Wigner encoding is applicable, but its gauge links, electric fields, Gauss laws, and gauge-theory Hamiltonians are not. There are no compatible historical candidates. A two-component Wilson discretization represents the specified spinor and its point insertions without retaining the unwanted naive-fermion doubler. No interacting-state expectation value enters the Hamiltonian.
+
+\subsection*{Simulation Parameter Contract}
+The immutable inputs are \(g=m=0.5\), \(a=1\), and \(L=5\). Choose open spatial boundaries and Wilson parameter \(r=1\). Sites have indices \(j=-2,-1,0,1,2\); there are two fermionic modes per site. Coordinates of every requested insertion are \((t,x)=(za,za)\), \(z=-2,-1,0,1,2\). Use the fixed continuum representation
+\(\gamma^0=\sigma_1,\ \gamma^1=-i\sigma_2\), so
+\(\gamma^0\gamma^1=\sigma_3\) and
+\(\gamma^0\gamma^-=\mathbf1-\sigma_3\).
+The finite-lattice composite is the direct, un-normal-ordered product. Evolution below is exact real-time evolution; a convergent numerical implementation is a downstream choice.
+
+\subsection*{Choices and Locality vs. Physics Trade-off}
+There is no gauge fixing or gauge digitization. Open and periodic boundaries both allow the required locations and charge-sector path. Centered open boundaries preserve spatial reflection, time reversal, and their combination. They avoid periodic wrap-around hopping and its Jordan--Wigner string, while leaving all sampled spatial sites available; their endpoint effects are a finite-volume limitation, not a change to an insertion or state definition. Thus OBC wins the near-term circuit-cost comparison without sacrificing a required symmetry. The centered first difference and the Wilson spatial second derivative use zero fields beyond the open endpoints. In particular, the Wilson onsite coefficient remains \(r/a\) \emph{at every site}, including endpoints.
+
+\subsection*{Gauge Representation Trade-off}
+Because the local gauge group is absent, full-link, eliminated-link, and hybrid gauge representations are inapplicable rather than alternative truncations. There are zero gauge constraints and zero gauge degrees of freedom. The fermionic kinematic space has dimension \(2^{2L}=1024\), requiring ten qubits; its \(Q=0\) sector has dimension \(\binom{10}{5}=252\). A complex128 dense kinematic Hamiltonian would require
+\(16(1024)^2=16{,}777{,}216\) bytes, and an explicitly embedded
+\(Q=0\) basis \(16(1024)(252)=4{,}128{,}768\) bytes. The selected local fermionic representation is therefore executable for a noiseless reference calculation; no gauge-sector enforcement or gauge-induced long-range interaction is incurred.
+
+\subsection*{Finite Hamiltonian and charge}
+Let \(c_j=(c_{j,0},c_{j,1})^T\),
+\(\{c_{j,s},c^\dagger_{k,u}\}=\delta_{jk}\delta_{su}\),
+\(B_j=c_j^\dagger\sigma_1c_j\), and
+\(n_{j,s}=c^\dagger_{j,s}c_{j,s}\). Direct discretization of the
+unshifted Hamiltonian gives
+\begin{align}
+H_{\rm lat}={}&
+\sum_{j=-2}^{2}\left[
+ \left(m+\frac r a\right)B_j
+ -\frac ga B_j^2\right]\nonumber\\
+&+\sum_{j=-2}^{1}\left[
+-\frac{i}{2a}\bigl(c_j^\dagger\sigma_3c_{j+1}
+                         -c_{j+1}^\dagger\sigma_3c_j\bigr)
+-\frac r{2a}\bigl(c_j^\dagger\sigma_1c_{j+1}
+                         +c_{j+1}^\dagger\sigma_1c_j\bigr)
+\right],                                                   \tag{1}\\
+B_j^2={}&n_{j,0}+n_{j,1}-2n_{j,0}n_{j,1},\qquad
+Q_{\rm lat}=\sum_{j=-2}^{2}(n_{j,0}+n_{j,1}-1).             \tag{2}
+\end{align}
+Equation (1) has no energy subtraction: in particular its interaction
+retains the displayed one-body terms. All its coefficients are fixed
+by \(g,m,a,r\).
+
+An explicit ten-qubit encoding orders modes by \(p=2(j+2)+s\) and sets
+\[
+c_{j,s}=\left(\prod_{q<p}Z_q\right)\frac{X_p+iY_p}{2},
+\qquad n_{j,s}=\frac{1-Z_p}{2}.                             \tag{3}
+\]
+Thus (1)--(2) are finite-dimensional qubit operators without an
+additional truncation.
+
+\subsection*{Lattice symmetries and commutator}
+The exact conserved continuous generator is \(Q_{\rm lat}\).
+Spatial reflection and antiunitary time reversal can be defined by
+\[
+\mathsf P c_j\mathsf P^{-1}=\sigma_1c_{-j},\qquad
+\mathsf T c_j(t)\mathsf T^{-1}=\sigma_1c_j(-t),\qquad
+\mathsf T i\mathsf T^{-1}=-i .
+\]
+Both leave (1) invariant; hence so does \(\mathsf{PT}\).
+Charge conjugation is also exact: with its fermionic canonical action
+\(\mathsf Cc_j\mathsf C^{-1}=-\sigma_3(c_j^\dagger)^T\), it obeys
+\(\mathsf CH_{\rm lat}\mathsf C^{-1}=H_{\rm lat}\) and
+\(\mathsf CQ_{\rm lat}\mathsf C^{-1}=-Q_{\rm lat}\).
+Open boundaries break spatial translation; boosts are continuum-only.
+None of these discrete symmetries assigns an unprovided eigenvalue to
+either named state.
+
+For each mode,
+\([Q_{\rm lat},c_{j,s}]=-c_{j,s}\) and
+\([Q_{\rm lat},c^\dagger_{j,s}]=c^\dagger_{j,s}\).
+Consequently every bilinear \(c^\dagger Ac\) in (1) has
+\[
+[Q_{\rm lat},c^\dagger Ac]
+=[Q_{\rm lat},c^\dagger]Ac+c^\dagger A[Q_{\rm lat},c]
+=c^\dagger Ac-c^\dagger Ac=0.
+\]
+It follows that \([Q_{\rm lat},B_j^2]
+=B_j[Q_{\rm lat},B_j]+[Q_{\rm lat},B_j]B_j=0\), and hence
+\(\boxed{[H_{\rm lat},Q_{\rm lat}]=0}\), including at both boundaries.
+
+\subsection*{Ordered observable, sectors, and result}
+Write \(c_{j,s}(t)=e^{iH_{\rm lat}t}c_{j,s}e^{-iH_{\rm lat}t}\).
+The specified light-cone normalization and insertion order give
+\[
+O_{\rm lat}(z)
+=\frac1a c_z^\dagger(za)(\mathbf1-\sigma_3)c_0
+=\frac2a\,e^{iH_{\rm lat}za}c^\dagger_{z,1}
+                 e^{-iH_{\rm lat}za}c_{0,1}.               \tag{4}
+\]
+There is no gauge transporter. At \(z=0\), (4) is the well-defined direct
+finite-lattice composite \(2n_{0,1}/a\), not a vacuum-subtracted operator.
+
+Reading (4) in its action on a ket, \(c_{0,1}\) first changes
+\(Q=q\) to \(q-1\); evolution stays in \(q-1\); \(c^\dagger_{z,1}\)
+restores \(q\). For the hadron this path is \(0\to-1\to0\).
+For the vacuum it is \(q_{\rm vacuum}\to q_{\rm vacuum}-1
+\to q_{\rm vacuum}\), where its charge must be determined from the
+unrestricted ground state rather than assumed. The full fermionic
+space contains every visited sector. The hadron is the zero-based
+level-\(1\) eigenstate \emph{within} \(Q=0\), independently of the
+unrestricted ground-state vacuum.
+
+For each of the five specified \(z\), the complete requested complex
+quantity, whose real and imaginary parts are retained separately, is
+\[
+\boxed{\displaystyle
+F_{\rm lat}(z)=
+\langle\mathrm{hadron}|O_{\rm lat}(z)|\mathrm{hadron}\rangle
+-\langle\mathrm{vacuum}|O_{\rm lat}(z)|\mathrm{vacuum}\rangle .}
+\]
+Neither symmetry nor symmetric sampling is used to identify values at
+opposite \(z\).
+\end{document}

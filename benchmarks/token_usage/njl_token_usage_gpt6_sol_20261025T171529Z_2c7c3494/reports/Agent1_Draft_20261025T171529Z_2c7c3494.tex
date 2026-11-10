@@ -1,0 +1,95 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{1. Defining theory and unshifted Hamiltonian}
+The authoritative theory is the supplied one-flavor theory in \(1+1\) dimensions:
+\[
+ S=\int d^2x\,\mathcal L,\qquad
+ \mathcal L=\bar\psi(i\gamma^\mu\partial_\mu-m)\psi
+             +g(\bar\psi\psi)^2.
+\]
+Its unshifted canonical Hamiltonian is
+\[
+ H=\int dx\left[
+ \psi^\dagger\bigl(-i\gamma^0\gamma^1\partial_x+m\gamma^0\bigr)\psi
+ -g(\bar\psi\psi)^2\right].
+\]
+No vacuum-energy subtraction is made. The scalar four-fermion interaction is kept with its written coefficient \(g\); the model name does not supply an additional interaction or coupling factor.
+
+\section*{2. Observable gauge-invariance check}
+This theory has no local gauge symmetry. Consequently no gauge transporter is required by gauge invariance, and none is inserted. With \(z\) taking the supplied lattice-index values, the ordered operator is
+\[
+ O(z)=\bar\psi(za,za)(\gamma^0-\gamma^1)\psi(0,0).
+\]
+The coincident insertion at \(z=0\) requires a downstream regulator prescription; it does not change the specified operator.
+
+\section*{3. Conserved quantities and operator definitions}
+The continuous symmetries are spacetime translations, Lorentz boosts, and global fermion-number \(U(1)\). Their charges can be written
+\[
+ Q=\int dx\,\psi^\dagger\psi,\qquad
+ P^\nu=\int dx\,\Theta^{0\nu},\qquad
+ J^{01}=\int dx\,[t\Theta^{01}-x\Theta^{00}],
+\]
+where the on-shell symmetric stress tensor may be expressed as
+\[
+ \Theta^{\mu\nu}
+ =\frac{i}{4}\bar\psi
+ \bigl(\gamma^\mu\overleftrightarrow{\partial}^{\nu}
+       +\gamma^\nu\overleftrightarrow{\partial}^{\mu}\bigr)\psi
+ -\eta^{\mu\nu}\mathcal L.
+\]
+In particular, \(P^0=H\) and \(P^1=\int dx\,\psi^\dagger(-i\partial_x)\psi\).
+
+At the supplied real, nonzero \(m,g\), charge conjugation \(C\), spatial reflection \(P\), and antiunitary time reversal \(T\), and hence \(PT\), are symmetries. Their actions on the field are
+\[
+ \widehat C\psi\widehat C^{-1}=C_D\bar\psi^{\,T},
+ \quad C_D^{-1}\gamma^\mu C_D=-(\gamma^\mu)^T,\qquad
+ \widehat P\psi(t,x)\widehat P^{-1}=\gamma^0\psi(t,-x).
+\]
+For the real representation \(\gamma^0=\sigma_1,\ \gamma^1=-i\sigma_2\), one may choose
+\[
+ \widehat T\psi(t,x)\widehat T^{-1}=\gamma^0\psi(-t,x),
+ \qquad \widehat T i\widehat T^{-1}=-i,\qquad
+ \widehat{PT}=\widehat P\widehat T .
+\]
+These adjoint actions define the corresponding symmetry operators. The mass term excludes a discrete chiral sign-flip symmetry. The sampled coordinates occur in reflected time and space pairs, so \(T\), \(P\), and \(PT\) are relevant continuum symmetries for discretization. That fact alone establishes no identity between sampled matrix elements.
+
+\section*{4. External-state consistency checks}
+\paragraph{Hadron.} The specified state is a level-\(1\) eigenstate in the \(Q=0\) sector. This is an admissible sector of the theory; the label alone does not establish a parity or time-reversal eigenvalue, or guarantee a bound-state interpretation.
+
+\paragraph{Vacuum.} The specified ground state is admissible. No parity, time-reversal, or charge eigenvalue beyond its supplied definition is imposed here.
+
+\subsection*{4a. Identical input definitions}
+There are no identical state definitions: \texttt{hadron} and \texttt{vacuum} remain independent labels.
+
+\section*{5. Complete requested matrix-element combination}
+For every \(z\in\{-2,-1,0,1,2\}\), retain the written insertion order and evaluate both real and imaginary components of
+\[
+ \langle\mathrm{hadron}|O(z)|\mathrm{hadron}\rangle
+ -
+ \langle\mathrm{vacuum}|O(z)|\mathrm{vacuum}\rangle .
+\]
+This is a subtraction of two diagonal matrix elements, not a transition matrix element.
+
+\section*{6. User-Specified Independent Physical Parameters}
+The supplied names and values are \(\texttt{bare coupling: g}=0.5\),
+\(\texttt{bare quark mass: m}=0.5\),
+\(\texttt{lattice spacing: a}=1\), and
+\(\texttt{number of lattice site: L}=5\).
+The first two are continuum-theory inputs; the latter two are supplied downstream discretization parameters. Directly, \(g=m=0.5\) and the sampled physical coordinates are
+\((t,x)=(za,za)=(z,z)\) for the five specified indices. No other parameter is selected.
+
+\section*{7. User-Specified Simulation and Discretization Controls}
+The separately supplied controls are exactly \(\{\}\). Downstream discretization must nevertheless respect the supplied \(a=1\), \(L=5\), equal temporal and spatial spacing, all five sample assignments, and both requested components. Unspecified implementation choices remain downstream choices.
+
+\section*{8. Continuous-Theory Conventions}
+Use \(\eta^{\mu\nu}=\operatorname{diag}(1,-1)\), \(c=1\),
+\(\bar\psi=\psi^\dagger\gamma^0\), and
+\(\{\gamma^\mu,\gamma^\nu\}=2\eta^{\mu\nu}\).
+The supplied unnormalized light-cone definitions are
+\(x^\pm=x^0\pm x^1\) and \(\gamma^\pm=\gamma^0\pm\gamma^1\);
+thus \(n^\mu=(1,1)\) and \(\gamma^-=\gamma^0-\gamma^1\).
+Fields at different positions are in the written order, with no inferred
+time ordering. No physical clarification is required.
+\end{document}

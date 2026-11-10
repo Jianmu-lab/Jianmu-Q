@@ -1,0 +1,5 @@
+{
+  "decision": "do_not_submit",
+  "reason": "No single backend plausibly preserves meaningful signal for every requested sample: even the shortest circuits have about 1,351 two-qubit gates per recipe and substantial accumulated calibration error, while the other samples are far deeper and have much smaller ideal signals.",
+  "selected_deployments": []
+}

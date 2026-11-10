@@ -1,0 +1,76 @@
+{
+  "convergence": {
+    "details": {
+      "energy_tolerance": 1e-06,
+      "excited_energy_change": 7.694751502640429e-10,
+      "gauss_residual": 0.0,
+      "gauss_treatment": "Exact open-boundary plaquette reduction; G_v=I",
+      "ground_energy_change": 3.433520134876744e-10,
+      "link_count": 24,
+      "observable_error_bound": 7.741408932232657e-05,
+      "orthogonality_tolerance": 1e-05,
+      "plaquette_qubits": 9,
+      "scan": [
+        {
+          "cutoff": 1e-08,
+          "excited_energy": -17.567358449621977,
+          "excited_variance": 1.5833852557989303e-06,
+          "ground_energy": -25.122838153733216,
+          "ground_variance": 1.4435020034397894e-05,
+          "maxdim": 32,
+          "selected_restart": 2,
+          "state_overlap": 2.8046954367959185e-07,
+          "sweeps": 12
+        },
+        {
+          "cutoff": 1e-10,
+          "excited_energy": -17.567358524866187,
+          "excited_variance": 1.5463285762962187e-08,
+          "ground_energy": -25.12283891872803,
+          "ground_variance": 7.705239113420248e-09,
+          "maxdim": 96,
+          "selected_restart": 1,
+          "state_overlap": 2.688661568732782e-10,
+          "sweeps": 20
+        },
+        {
+          "cutoff": 1e-12,
+          "excited_energy": -17.56735852563566,
+          "excited_variance": 8.895995051716454e-11,
+          "ground_energy": -25.12283891907138,
+          "ground_variance": 8.569713827455416e-10,
+          "maxdim": 256,
+          "selected_restart": 1,
+          "state_overlap": 1.9487904373330153e-11,
+          "sweeps": 28
+        }
+      ],
+      "variance_tolerance": 1e-06
+    },
+    "passed": true
+  },
+  "energy_variance": 8.569713827455416e-10,
+  "ground_state_energy": -25.12283891907138,
+  "method": "itensor_mps",
+  "observable_samples": [
+    {
+      "observable_imag": 0.0,
+      "observable_real": 7.555480393435719,
+      "sample_id": "default",
+      "sample_values": {},
+      "uncertainty_imag": 7.741408932232657e-05,
+      "uncertainty_real": 7.741408932232657e-05
+    }
+  ],
+  "reference_schema_version": "1.0",
+  "state_results": {
+    "glueball": {
+      "energy": -17.56735852563566,
+      "energy_variance": 8.895995051716454e-11
+    },
+    "vacuum": {
+      "energy": -25.12283891907138,
+      "energy_variance": 8.569713827455416e-10
+    }
+  }
+}

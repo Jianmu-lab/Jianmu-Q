@@ -1,0 +1,237 @@
+{
+  "constraints": [
+    {
+      "applies_when": "always",
+      "id": "immutable_geometry_and_samples",
+      "parameters": [
+        "lattice spacing: a",
+        "number of lattice site: L"
+      ],
+      "reason": "Preserves the supplied coordinate convention and both bilocal endpoints.",
+      "requirement": "Use a=1 and L=5; the Observable Specification's signed z_index endpoints must belong to site indices -2..2, and each sampled time must equal a*z_index.",
+      "severity": "fatal"
+    },
+    {
+      "applies_when": "always",
+      "id": "physical_flux_in_every_visited_sector",
+      "parameters": [
+        "bare coupling: g"
+      ],
+      "reason": "Maintains gauge consistency and reflection symmetry through the complete ordered operator.",
+      "requirement": "At every lattice vertex impose the stated Gauss relation with E_{-5/2}=-g*Q/2 and E_{5/2}=g*Q/2; retain both Q=0 and the insertion-visited Q=-1 sector.",
+      "severity": "fatal"
+    },
+    {
+      "applies_when": "always",
+      "id": "direct_wilson_laplacian",
+      "parameters": [
+        "Wilson coefficient: r",
+        "lattice spacing: a"
+      ],
+      "reason": "Direct open-boundary Wilson second derivative, without an unaccounted summation-by-parts boundary change.",
+      "requirement": "Keep the onsite r/a term at every site and the -r/(2*a) term on each retained nearest-neighbor link.",
+      "severity": "fatal"
+    },
+    {
+      "applies_when": "always",
+      "id": "straight_line_definition",
+      "parameters": [
+        "lattice spacing: a",
+        "bare coupling: g"
+      ],
+      "reason": "Axial gauge removes spatial transporters, not the unequal-time Wilson line.",
+      "requirement": "Use the signed straight path x=s, 0<=s<=a*z_index with its reversed oriented integral for negative z_index; retain the temporal transporter and as-written insertion order.",
+      "severity": "fatal"
+    }
+  ],
+  "discretizations": [
+    {
+      "parameter_references": [
+        "lattice spacing: a",
+        "number of lattice site: L"
+      ],
+      "scheme": "centered spatial open chain and continuous Hamiltonian real time",
+      "sector": "spacetime",
+      "settings": {
+        "boundary_electric_fluxes": "E_{-5/2}=-g*Q/2; E_{5/2}=g*Q/2",
+        "independent_gauss_constraint_count": 4,
+        "internal_link_count": 4,
+        "plaquette_count": 0,
+        "spatial_boundary_condition": "open",
+        "spatial_cell_count": 4,
+        "spatial_sites": "j=-2,-1,0,1,2; x_j=a*j; origin j=0",
+        "temporal_sample_coordinates": "t=a*z_index, with signed indices supplied by the Observable Specification",
+        "vertex_count": 5
+      },
+      "truncation": {
+        "reason": "",
+        "scheme": "none",
+        "settings": {}
+      }
+    },
+    {
+      "parameter_references": [
+        "bare mass: m",
+        "lattice spacing: a",
+        "Wilson coefficient: r"
+      ],
+      "scheme": "two-component gauge-covariant spatial Wilson second derivative",
+      "sector": "fermion",
+      "settings": {
+        "alpha": "sigma_3",
+        "beta": "sigma_1",
+        "fermionic_mode_count": 10,
+        "gamma0": "sigma_1",
+        "gamma1": "-i*sigma_2",
+        "mode_indexing": "c_{j,alpha}, j=-2..2, alpha=1,2; c_j=sqrt(a)*psi(0,a*j)",
+        "nearest_neighbor_wilson_coefficient": "-r/(2*a) on every retained internal link",
+        "onsite_wilson_coefficient": "r/a at every site, including endpoints"
+      },
+      "truncation": {
+        "reason": "",
+        "scheme": "exact fermionic Fock space",
+        "settings": {
+          "occupation_per_mode": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "parameter_references": [
+        "bare coupling: g",
+        "lattice spacing: a"
+      ],
+      "scheme": "axial gauge with exact Gauss-law elimination and symmetric charge-dependent boundary flux",
+      "sector": "gauge",
+      "settings": {
+        "charge_density": "q_j=c_j^dagger*c_j-1",
+        "effective_degree_count": 10,
+        "effective_qubit_count": 10,
+        "geometry_reference": "spacetime discretization settings",
+        "internal_electric_field": "E_{j+1/2}=g*(sum_{k=-2}^{j}q_k-Q/2)",
+        "kinematic_hilbert_dimension": 1024,
+        "locality_tradeoff": "Independent links and their constraint overhead are removed; electric energy is a sum of squared charge-prefix operators.",
+        "neutral_sector_dimension": 252,
+        "physical_hilbert_dimension": 1024,
+        "single_annihilation_intermediate_sector": "Q=-1; dimension binomial(10,4)=210",
+        "spatial_transporter_after_gauge_fixing": "identity on each internal link",
+        "temporal_potential": "A0_{j+1}-A0_j=-a*E_{j+1/2}; sum_{j=-2}^{2}A0_j=0",
+        "total_charge": "Q=sum_{j=-2}^{2}q_j"
+      },
+      "truncation": {
+        "reason": "",
+        "scheme": "none",
+        "settings": {
+          "reason": "Electric fields are exactly reconstructed on a finite fermionic Fock space; no independent link Hilbert space remains."
+        }
+      }
+    }
+  ],
+  "external_states": {
+    "definitions": {
+      "phi": "Quantum-number-sector eigenstate; level_index=0; quantum_numbers={\"charge\": 0}",
+      "psi": "Quantum-number-sector eigenstate; level_index=1; quantum_numbers={\"charge\": 0}"
+    },
+    "equivalent_groups": [],
+    "labels": [
+      "phi",
+      "psi"
+    ]
+  },
+  "model": {
+    "gauge_structure": "local U(1)",
+    "name": "Schwinger model",
+    "spacetime_dimension": "1+1"
+  },
+  "parameters": [
+    {
+      "domain": {
+        "rule": "positive"
+      },
+      "immutable": true,
+      "name": "bare coupling: g",
+      "required_for_run": true,
+      "role": "continuum bare coupling",
+      "selected_value": 0.5,
+      "source_ref": "/user_input/parameters/bare coupling: g",
+      "symbol": "g",
+      "type": "real",
+      "unit": "inverse length"
+    },
+    {
+      "domain": {},
+      "immutable": true,
+      "name": "bare mass: m",
+      "required_for_run": true,
+      "role": "continuum bare fermion mass",
+      "selected_value": 0.5,
+      "source_ref": "/user_input/parameters/bare mass: m",
+      "symbol": "m",
+      "type": "real",
+      "unit": "inverse length"
+    },
+    {
+      "domain": {
+        "rule": "positive"
+      },
+      "immutable": true,
+      "name": "lattice spacing: a",
+      "required_for_run": true,
+      "role": "spatial and sampled-temporal index spacing",
+      "selected_value": 1,
+      "source_ref": "/user_input/parameters/lattice spacing: a",
+      "symbol": "a",
+      "type": "real",
+      "unit": "length"
+    },
+    {
+      "domain": {
+        "rule": "exactly 5 for the selected centered geometry"
+      },
+      "immutable": true,
+      "name": "number of lattice site: L",
+      "required_for_run": true,
+      "role": "immutable spatial site count",
+      "selected_value": 5,
+      "source_ref": "/user_input/parameters/number of lattice site: L",
+      "symbol": "L",
+      "type": "integer",
+      "unit": null
+    },
+    {
+      "domain": {
+        "rule": "positive"
+      },
+      "name": "Wilson coefficient: r",
+      "required_for_run": true,
+      "role": "selected spatial Wilson regulator coefficient",
+      "selected_value": 1,
+      "symbol": "r",
+      "type": "real",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.1",
+  "validation_obligations": [
+    {
+      "description": "The Q=0 physical sector is nonempty and contains distinct zero-based levels 0 and 1; the Q=-1 intermediate sector is nonempty.",
+      "id": "sector_spectrum",
+      "severity": "fatal",
+      "stage": "post_construction"
+    },
+    {
+      "description": "Gauss's law holds at every lattice vertex in every visited charge sector, and [H_lat,Q]=0.",
+      "id": "gauss_and_charge",
+      "severity": "fatal",
+      "stage": "post_construction"
+    },
+    {
+      "description": "The evolution and temporal Wilson-line operators are defined on both visited charge sectors; no neutral-only projection is inserted between the ordered fermion operators.",
+      "id": "full_intermediate_evolution",
+      "severity": "fatal",
+      "stage": "pre_simulation"
+    }
+  ]
+}

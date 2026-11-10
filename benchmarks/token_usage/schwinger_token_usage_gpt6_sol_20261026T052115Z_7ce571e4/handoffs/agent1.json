@@ -1,0 +1,16 @@
+{
+  "outputs": {
+    "audit_status": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/audit/Agent1_AuditStatus_20261026T052115Z_7ce571e4.json"
+    },
+    "report": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/reports/Agent1_Verified_Report_20261026T052115Z_7ce571e4.tex"
+    },
+    "theory_contract": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/contracts/Agent1_TheoryContract_20261026T052115Z_7ce571e4.json"
+    }
+  },
+  "stage": "agent1",
+  "stage_output_schema_version": "1.0",
+  "status": "completed"
+}

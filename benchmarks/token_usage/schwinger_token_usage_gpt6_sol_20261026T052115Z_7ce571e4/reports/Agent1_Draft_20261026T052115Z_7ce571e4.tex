@@ -1,0 +1,76 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Defining theory and unshifted Hamiltonian}
+For the standard one-flavor Schwinger model with the supplied nonzero bare mass, take \(1+1\)-dimensional quantum electrodynamics:
+\[
+S=\int d^2x\,\mathcal L,\qquad
+\mathcal L=-\frac14F_{\mu\nu}F^{\mu\nu}
++\bar\psi\bigl(i\gamma^\mu D_\mu-m\bigr)\psi,\quad
+D_\mu=\partial_\mu+igA_\mu,\quad F_{\mu\nu}=\partial_\mu A_\nu-\partial_\nu A_\mu .
+\]
+Writing \(E=F_{01}\), \(\alpha=\gamma^0\gamma^1\), \(\beta=\gamma^0\), and
+\(\rho=\psi^\dagger\psi\), the unshifted, ungauge-fixed canonical Hamiltonian is
+\[
+H=\int dx\left[
+\frac12E^2+
+\psi^\dagger\{-i\alpha(\partial_x+igA_1)+m\beta\}\psi
+-A_0(\partial_xE-g\rho)\right].
+\]
+No vacuum-energy subtraction is made.
+
+\section*{Gauge-invariance check}
+The theory has local \(U(1)\) gauge symmetry. With
+\(\psi\mapsto e^{-ig\lambda}\psi\) and \(A_\mu\mapsto A_\mu+\partial_\mu\lambda\), define the transporter along the specified straight path from \(0\) to \(zn\) by
+\(W(zn,0)=\exp[-ig\int_0^{zn}A_\mu\,dx^\mu]\).
+Consequently,
+\[
+O(z)=\bar\psi(zn)W(zn,0)\gamma^-\psi(0),\qquad n^\mu=(1,1),
+\]
+is gauge invariant. Both written fermion insertions, their ordering, and the transporter are retained.
+
+\section*{Conserved quantities and operator definitions}
+Time and space translations give \(H\) above and, on physical states,
+\[
+P=\int dx\,\psi^\dagger[-i(\partial_x+igA_1)]\psi .
+\]
+The conserved vector charge is \(Q=\int dx\,\psi^\dagger\psi\); the local gauge constraint is
+\(G(x)=\partial_xE(x)-g\psi^\dagger(x)\psi(x)\), with \(G(x)|\mathrm{phys}\rangle=0\).
+For the standard action written above, charge conjugation \(C\), spatial reflection \(P_{\!s}\), time reversal \(T\), and their applicable products \(CP_{\!s}\) and \(P_{\!s}T\) are discrete symmetries. They are implemented by the corresponding field-transformation operators on the physical Hilbert space; in particular \(C: A_\mu\mapsto-A_\mu\), \(P_{\!s}:(t,x)\mapsto(t,-x)\), and \(T:(t,x)\mapsto(-t,x)\) antiunitarily. The axial charge is not conserved because of the mass term and axial anomaly. The sampled coordinates include both signs of time and space, so \(T\), \(P_{\!s}\), and \(P_{\!s}T\) are relevant continuum symmetries. This alone implies no relation among the requested matrix elements: the complete ordered operator, transporter, and external states must also transform appropriately.
+
+\section*{Separate external-state checks}
+\(\lvert\phi\rangle\) is the specified charge-zero, level-0 sector eigenstate; its charge is consistent with \(Q\) and the physical-state constraint. \(\lvert\psi\rangle\) is separately the specified charge-zero, level-1 sector eigenstate and is likewise consistent. Neither definition assigns a \(C\), \(P_{\!s}\), or \(T\) eigenvalue.
+
+\subsection*{Identical input definitions}
+There are no identical-definition state-label groups; \(\phi\) and \(\psi\) remain independent.
+
+\section*{Complete requested matrix element}
+Because no \texttt{matrix\_elements} combination was supplied, the specified legacy combination is
+\[
+\sum_{k=1}^{1}c_k\langle a_k|O(z)|b_k\rangle
+=\langle\phi|\bar\psi(zn)W(zn,0)\gamma^-\psi(0)|\psi\rangle,
+\quad (c_1,a_1,b_1)=(1,\phi,\psi).
+\]
+Its real and imaginary components are requested separately at
+\(z_{\rm index}\in\{-2,-1,0,1,2\}\), with both insertion indices equal to
+\(z_{\rm index}\).
+
+\section*{User-Specified Independent Physical Parameters}
+The supplied names and values are, exactly:
+\[
+\text{bare coupling: g}=0.5,\quad
+\text{bare mass: m}=0.5,\quad
+\text{lattice spacing: a}=1,\quad
+\text{number of lattice site: L}=5.
+\]
+The first two are continuum-theory inputs. The latter two are supplied downstream discretization parameters, not additional continuum couplings. Directly, \(m/g=1\) and \(La=5\) in the supplied lattice-length units.
+
+\section*{User-Specified Simulation and Discretization Controls}
+The separately supplied controls are the empty object \(\{\}\). Downstream construction must nevertheless respect the supplied \(a=1\), \(L=5\), equal temporal and spatial sampling spacings, and every requested signed sample index; no additional control is selected here.
+
+\section*{Continuous-Theory Conventions}
+Use \(\eta=\operatorname{diag}(1,-1)\), \(c=1\),
+\(\{\gamma^\mu,\gamma^\nu\}=2\eta^{\mu\nu}\),
+\(x^\pm=x^0\pm x^1\), and \(\gamma^\pm=\gamma^0\pm\gamma^1\), without factors of \(\sqrt2\).
+The sampling point is \(x^\mu=(az_{\rm index},az_{\rm index})\); \(z=0\) gives the written coincident-point operator, whose regulator-level definition belongs to the downstream discretization. No physical clarification is required for the standard action used here.
+\end{document}

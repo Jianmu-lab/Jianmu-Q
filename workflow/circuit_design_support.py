@@ -21,6 +21,9 @@ from machine_contracts import (
     validate_mapping_contract,
 )
 from model_output_ingestion import json_object_candidates
+from batch_validation import raise_contract_findings, error_findings
+from review_protocol import BATCH_REVIEW_RULES
+from pipeline_support import atomic_json_write
 
 
 def setup_logger(name):
@@ -74,18 +77,77 @@ def extract_design_response(text, validator, *validator_arguments, normalizer=No
                 candidate = normalizer(candidate)
             accepted.append(validator(candidate, *validator_arguments))
         except (ParameterContractError, TypeError, ValueError) as error:
-            errors.append(str(error))
+            errors.append(error)
     if not accepted:
         detail = " Top-level error: {}".format(errors[0]) if errors else ""
-        raise ParameterContractError(
-            "No valid circuit-design JSON contract was found.{}".format(
-                detail
-            )
+        error = ParameterContractError(
+            "No valid circuit-design JSON contract was found.{}".format(detail)
         )
+        error.findings = error_findings(errors[0]) if errors else error_findings(error)
+        raise error
     # Model responses sometimes repeat the same corrected contract. The final
     # valid semantic object is authoritative; strict scientific validation has
     # already run on every accepted candidate.
     return report, accepted[-1]
+
+
+def validate_design_with_repair(
+    response, parse_response, repair_call, raw_response_path=None, max_repairs=2,
+):
+    """Batch correction only after invalid output; cached calls bound resume cost.
+
+    repair_call receives the complete current response, all findings and a stable
+    checkpoint path. Every returned candidate is fully revalidated.
+    """
+    for attempt in range(max_repairs + 1):
+        try:
+            result = parse_response(response)
+        except ParameterContractError as error:
+            findings = error_findings(error)
+            if raw_response_path:
+                atomic_json_write(raw_response_path + ".repair_status.json", {
+                    "status": "needs_revision", "repairs_used": attempt,
+                    "findings": findings,
+                })
+            if attempt == max_repairs:
+                raise
+            path = (raw_response_path + ".repair{}.txt".format(attempt + 1)
+                    if raw_response_path else None)
+            response = repair_call(response, findings, path)
+        else:
+            if raw_response_path:
+                atomic_json_write(raw_response_path + ".repair_status.json", {
+                    "status": "validated", "repairs_used": attempt, "findings": [],
+                })
+            return result
+
+
+def repair_design_response(
+    response, validator, validator_arguments, normalizer,
+    api_key, base_url, model_name, system, prompt, raw_response_path,
+):
+    def parse(candidate):
+        return extract_design_response(
+            candidate, validator, *validator_arguments, normalizer=normalizer
+        )
+    def repair(candidate, findings, path):
+        correction_prompt = (
+            prompt + "\n\n" + BATCH_REVIEW_RULES
+            + "\nThe previous candidate failed executable-interface validation. "
+            "Correct all findings together, plus every related entry. "
+            "Return a complete corrected contract and audit in the original format. "
+            "Preserve the physical target, immutable inputs and unaffected design. "
+            "Conditional algorithms must use the existing field types: counts are "
+            "integers and recipe collections are lists; put conditions in recipe "
+            "rules/operations, not in place of those counts or lists.\n"
+            + "Previous complete response:\n" + candidate
+            + "\nAll known findings:\n" + json.dumps(findings, ensure_ascii=False, indent=2)
+        )
+        return call_model_once(
+            api_key, base_url, model_name, system, correction_prompt,
+            raw_response_path=path,
+        )
+    return validate_design_with_repair(response, parse, repair, raw_response_path)
 
 
 def normalize_literature_sources(candidate):
@@ -131,7 +193,7 @@ def call_model_once(
     if raw_response_path and os.path.isfile(raw_response_path):
         with open(raw_response_path, "r", encoding="utf-8") as handle:
             return handle.read()
-    from openai import OpenAI
+    from resource_metrics import OpenAI
     from llm_support import llm_connection_options
 
     client = OpenAI(**llm_connection_options(model_name, api_key=api_key, base_url=base_url))
@@ -614,6 +676,7 @@ def normalize_observable_contract(contract):
 def validate_state_preparation_contract(contract, expected_parameter_contract=None):
     """Validate only the model-independent state-preparation interface."""
     contract = normalize_state_preparation_contract(contract)
+    raise_contract_findings(contract, "state_preparation", expected_parameter_contract=expected_parameter_contract)
     _validate_header(contract, "state_preparation", expected_parameter_contract)
     _validate_labels(contract.get("state_labels"), expected_parameter_contract)
     _validate_sources(contract.get("literature_sources"))
@@ -726,6 +789,8 @@ def validate_observable_contract(
 ):
     """Validate only the model-independent observable-measurement interface."""
     contract = normalize_observable_contract(contract)
+    raise_contract_findings(contract, "observable_measurement", expected_parameter_contract=expected_parameter_contract,
+                            expected_observable_specification=expected_observable_specification)
     _validate_header(contract, "observable_measurement", expected_parameter_contract)
     _validate_labels(contract.get("state_labels"), expected_parameter_contract)
     _validate_sources(contract.get("literature_sources"))

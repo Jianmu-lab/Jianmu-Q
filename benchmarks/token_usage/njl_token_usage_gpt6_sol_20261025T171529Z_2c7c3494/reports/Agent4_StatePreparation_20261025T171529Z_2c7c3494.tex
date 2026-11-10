@@ -1,0 +1,109 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+\section*{0. Hamiltonian and targets}
+The authoritative open-chain Wilson--NJL Hamiltonian acts on modes
+\(p=2(j+(L-1)/2)+s\), with qubit \(p\) holding that mode's occupation.
+For \(L=5\), \(j=-2,\ldots,2\), and Pauli strings are written from qubit
+9 down to qubit 0. No gauge constraint or exact lattice momentum exists.
+The hadron is level 1, indexed from zero, within the five-particle
+(\(Q_{\rm qc}=0\)) sector; its level-0 reference is an internal auxiliary.
+The vacuum is an independently prepared, unrestricted ground state.
+Its charge is not assumed. The Hamiltonian, including its identity and
+endpoint Wilson contributions, is not changed by the ansatz.
+
+\section*{1. Literature assessment}
+The shared-unitary, orthogonal-reference quantum-number-resolving
+construction in arXiv-2606.22602v1/GPDs\_v2.tex, ``Preparation of
+hadronic state,'' Eqs.~(reference states), \(U(\theta)\), and
+multi-state loss, is usable only as a \emph{modified design motif}.
+That paper treats a periodic, momentum-resolved, staggered-fermion
+Schwinger gauge theory, rather than this open, two-component Wilson
+four-fermion theory. Its references, gauge generators, momentum
+injection, and Hamiltonian blocks are not imported. The local
+Hamiltonian-edge circuit below is a proposed circuit, not a circuit
+attributed to that paper.
+
+Two admissible proposed pools were compared. The minimum pool uses
+onsite exchange, the eight same-component kinetic edges, and onsite
+\(ZZ\). Adding the eight Wilson cross-component edges gives 26 rather
+than 18 parameters at \(L=5\). The minimum pool already connects all
+ten modes and includes an interacting \(ZZ\) generator; no extra
+invariant requiring the Wilson-edge pool was identified. The minimum
+pool is therefore selected initially.
+
+\section*{2. References}
+Starting from \(\lvert0\rangle^{\otimes 2L}\), apply \(X\) to every odd
+qubit. On each onsite pair \((2n,2n+1)\), apply
+\(R_{XX}(\pi/4)\), \(R_{YY}(\pi/4)\), then \(R_Z(\pi/2)\) on \(2n\).
+This prepares a product of
+\((\lvert01\rangle-\lvert10\rangle)/\sqrt2\), up to global phase.
+It has exactly \(L\) particles. The hadron's internal level-0
+reference is this product; its level-1 reference additionally applies
+\(R_Z(\pi)\) to the even qubit of the central site. The two references
+are orthogonal and have the same particle number. The independent
+vacuum circuit starts from the product reference, without asserting
+that its eventual ground state has that charge.
+
+\section*{3. Layer}
+Write \(S_{AB}(p,q)\) for the authoritative Jordan--Wigner string.
+In gate-application order, a hadron layer applies onsite
+\(\exp[-i\theta_n(S_{XX}+S_{YY})/2]\), then, in site and component
+order, \(\exp[-i(1-2s)\kappa_{n,s}(S_{XY}-S_{YX})/2]\) on
+\((2n+s,2n+s+2)\), and finally onsite
+\(\exp[-i\zeta_n Z_{2n}Z_{2n+1}/2]\).
+The vacuum has its own parameters and precedes these operations with
+\(R_Y(\eta_p)\) on every qubit. Every Pauli rotation uses Qiskit's
+\(R_P(\alpha)=\exp(-i\alpha P/2)\) convention. Parameters are ordered
+first by generator class, then increasing site, then increasing
+component. Each hadron reference receives the \emph{same} ordered
+unitary and parameter values.
+
+\section*{3a. Compilation and symmetry audit}
+There is no orbital or other custom basis transform. A Pauli rotation
+is compiled by endpoint basis changes, a CNOT parity ladder across its
+contiguous support, \(R_Z\), and the inverse ladder and basis changes.
+Thus distance-two hopping retains its intermediate \(Z\), rather than
+becoming a bare two-qubit exchange.
+
+Each exchange generator has one raising and one lowering operator, so
+it commutes with \(Q_{\rm qc}=\sum_p n_p-L\); onsite \(ZZ\) does as well.
+Both hadron references have \(L\) particles. Consequently the
+\emph{complete ordered layer}, and every repetition of it, preserves
+the requested hadron sector for arbitrary angles. The onsite and
+same-component intersite edges form a connected mode graph; together
+with onsite \(ZZ\), they permit hopping throughout that sector and
+non-Gaussian correlations. This is a reachability rationale, not a
+claim that one shallow layer is exact. Vacuum \(R_Y\) gates deliberately
+allow changes of particle number, so its charge is diagnostic only.
+No unspecified reflection, antiunitary, or charge-conjugation
+eigenvalue is imposed.
+
+\section*{4. Resources and extension}
+For \(L=5\), one hadron layer has 18 independent parameters and 18
+generator instances; the vacuum layer has 28 of each, counting its ten
+\(R_Y\) gates. A straightforward fully decomposed Pauli-rotation
+implementation has approximately 94 CNOTs and 187 one-qubit gates per
+hadron layer; the vacuum adds ten one-qubit gates. Maximum gate control
+arity is one. Reference preparation adds about 20 CNOTs and 80
+one-qubit gates, plus one \(R_Z\) for the hadron's level-1 reference.
+Gate count scales as \(O(LD_{\rm ans})\); the stated serial ordering
+gives an \(O(LD_{\rm ans})\) depth bound. Test depths \(1,2,3\) are
+proportionate to this moderate but nontrivial layer cost. Depth
+\(D_{\rm ans}+1\) retains the exact depth-\(D_{\rm ans}\) prefix and
+appends one independently parameterized layer.
+
+\section*{4a. Finite-lattice strategy}
+Hadron \(U(1)\) charge zero is enforced exactly by both references and
+every complete layer. Vacuum charge is unspecified and only
+diagnosed. Reflection, \(T\), \(PT\), and charge conjugation are
+diagnostic for both states; neither open-chain translation nor a
+finite-chain boost is imposed. No Gauss law applies.
+
+\section*{5. Adapter handoff}
+Build separate, invertible vacuum and hadron circuits. Apply the
+identical hadron unitary to its two orthogonal references, retain
+Jordan--Wigner parity strings, and append layers in the specified
+order. Finite unitary gate circuits admit exact circuit inverses and
+mathematically equivalent controlled forms.
+\end{document}

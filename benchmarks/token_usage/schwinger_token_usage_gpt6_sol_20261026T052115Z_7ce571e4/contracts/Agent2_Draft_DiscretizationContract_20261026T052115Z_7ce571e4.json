@@ -1,0 +1,284 @@
+{
+  "contract_type": "lattice_discretization",
+  "definitions": [
+    {
+      "canonical_expression": "c_j=(c_{j,1},c_{j,2})^T=sqrt(a)*psi(0,a*j); j=-2..2; beta=sigma_1; gamma1=-i*sigma_2; alpha=beta*gamma1=sigma_3; q_j=sum_{u=1}^{2}c_{j,u}^dagger*c_{j,u}-1; Q=sum_{j=-2}^{2}q_j; E_{j+1/2}=g*(sum_{k=-2}^{j}q_k-Q/2), j=-2..1; E_{-5/2}=-g*Q/2; E_{5/2}=g*Q/2",
+      "dependencies": [],
+      "display_latex": "q_j=c_j^\\dagger c_j-1,\\quad Q=\\sum_{j=-2}^{2}q_j,\\quad E_{j+1/2}=g\\left(\\sum_{k=-2}^{j}q_k-Q/2\\right).",
+      "id": "lattice_fields_and_charge",
+      "kind": "lattice_operator_definitions"
+    },
+    {
+      "canonical_expression": "H_lat=sum_{j=-2}^{2}c_j^dagger*((m+r/a)*beta)*c_j+sum_{j=-2}^{1}(c_j^dagger*((-i*alpha-r*beta)/(2*a))*c_{j+1}+c_{j+1}^dagger*((i*alpha-r*beta)/(2*a))*c_j)+(a/2)*sum_{j=-2}^{1}(E_{j+1/2})^2; g=0.5; m=0.5; a=1; r=1",
+      "dependencies": [
+        "lattice_fields_and_charge"
+      ],
+      "display_latex": "H_{\\rm lat}=\\sum_{j=-2}^{2}c_j^\\dagger(m+r/a)\\beta c_j+\\sum_{j=-2}^{1}\\left[c_j^\\dagger\\frac{-i\\alpha-r\\beta}{2a}c_{j+1}+\\mathrm{h.c.}\\right]+\\frac a2\\sum_{j=-2}^{1}E_{j+1/2}^{2}.",
+      "id": "lattice_hamiltonian",
+      "kind": "lattice_hamiltonian"
+    },
+    {
+      "canonical_expression": "A0_{j+1}-A0_j=-a*E_{j+1/2} for j=-2..1; sum_{j=-2}^{2}A0_j=0; A0(x) is linear interpolation between adjacent site A0_j for x in [-2*a,2*a]; A0(s,x)=exp(i*H_lat*s)*A0(x)*exp(-i*H_lat*s)",
+      "dependencies": [
+        "lattice_fields_and_charge",
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "A_{0,j+1}-A_{0,j}=-aE_{j+1/2},\\quad\\sum_jA_{0,j}=0,\\quad A_0(s,x)=e^{iH_{\\rm lat}s}A_0(x)e^{-iH_{\\rm lat}s}.",
+      "id": "axial_temporal_potential",
+      "kind": "lattice_operator_definitions"
+    },
+    {
+      "canonical_expression": "W_z=exp(-i*g*Integral(s=0..a*z,A0(s,x=s)*ds)); z in {-2,-1,0,1,2}; integral has signed oriented bounds; W_0=identity",
+      "dependencies": [
+        "axial_temporal_potential"
+      ],
+      "display_latex": "W_z=\\exp\\!\\left[-ig\\int_0^{az}ds\\,A_0(s,x=s)\\right],\\qquad W_0=\\mathbf1.",
+      "id": "straight_wilson_line",
+      "kind": "lattice_operator_definitions"
+    },
+    {
+      "canonical_expression": "O_lat(z)=(1/a)*c_z^dagger(a*z)*(beta*(gamma0-gamma1))*W_z*c_0(0)=(1/a)*c_z^dagger(a*z)*(identity-alpha)*W_z*c_0(0); c_j(t)=exp(i*H_lat*t)*c_j*exp(-i*H_lat*t); ordered as written; z in {-2,-1,0,1,2}",
+      "dependencies": [
+        "lattice_fields_and_charge",
+        "lattice_hamiltonian",
+        "straight_wilson_line"
+      ],
+      "display_latex": "O_{\\rm lat}(z)=a^{-1}c_z^\\dagger(az)(\\mathbf1-\\alpha)W_zc_0(0),\\quad\\beta\\gamma^-=\\mathbf1-\\alpha.",
+      "id": "lattice_observable",
+      "kind": "lattice_observable"
+    },
+    {
+      "canonical_expression": "M(z)=1*bra(phi)*O_lat(z)*ket(psi); phi=level_index_0_in_Q_0; psi=level_index_1_in_Q_0; return (Re(M(z)),Im(M(z))) for every requested signed z_index",
+      "dependencies": [
+        "lattice_observable",
+        "lattice_charge_operator"
+      ],
+      "display_latex": "{\\cal M}(z)=\\langle\\phi|O_{\\rm lat}(z)|\\psi\\rangle,\\qquad(\\operatorname{Re}{\\cal M}(z),\\operatorname{Im}{\\cal M}(z)).",
+      "id": "requested_lattice_matrix_element",
+      "kind": "lattice_matrix_element"
+    },
+    {
+      "canonical_expression": "Q_lat=sum_{j=-2}^{2}(sum_{u=1}^{2}c_{j,u}^dagger*c_{j,u}-1); [H_lat,Q_lat]=0",
+      "dependencies": [
+        "lattice_fields_and_charge",
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "Q_{\\rm lat}=\\sum_j(c_j^\\dagger c_j-1),\\qquad[H_{\\rm lat},Q_{\\rm lat}]=0.",
+      "id": "lattice_charge_operator",
+      "kind": "conserved_generator"
+    },
+    {
+      "canonical_expression": "U_time(t)=exp(-i*H_lat*t); [H_lat,H_lat]=0",
+      "dependencies": [
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "U(t)=e^{-iH_{\\rm lat}t}.",
+      "id": "lattice_time_translation",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "G_j=E_{j+1/2}-E_{j-1/2}-g*q_j=0 at every lattice vertex j=-2..2, using prescribed boundary electric fluxes; four independent relations",
+      "dependencies": [
+        "lattice_fields_and_charge"
+      ],
+      "display_latex": "G_j=E_{j+1/2}-E_{j-1/2}-gq_j=0.",
+      "id": "lattice_gauss_operator",
+      "kind": "gauge_constraint"
+    },
+    {
+      "canonical_expression": "C_lat is the canonical fermionic particle-hole transformation implementing c_j -> gamma1*(bar(c_j))^T and q_j -> -q_j, Q -> -Q, E_{j+1/2} -> -E_{j+1/2}; C_lat*H_lat*C_lat^-1=H_lat",
+      "dependencies": [
+        "lattice_fields_and_charge",
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "C_{\\rm lat}:q_j\\mapsto-q_j,\\ E_{j+1/2}\\mapsto-E_{j+1/2},\\quad C_{\\rm lat}H_{\\rm lat}C_{\\rm lat}^{-1}=H_{\\rm lat}.",
+      "id": "lattice_charge_conjugation",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "P_lat*c_j*P_lat^-1=beta*c_{-j}; P_lat*q_j*P_lat^-1=q_{-j}; P_lat*E_{j+1/2}*P_lat^-1=-E_{-j-1/2}; P_lat*H_lat*P_lat^-1=H_lat",
+      "dependencies": [
+        "lattice_fields_and_charge",
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "P_{\\rm lat}c_jP_{\\rm lat}^{-1}=\\beta c_{-j},\\quad P_{\\rm lat}E_{j+1/2}P_{\\rm lat}^{-1}=-E_{-j-1/2}.",
+      "id": "lattice_parity",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "T_lat is antiunitary; its first-quantized spinor action is beta*K; T_lat*H_lat*T_lat^-1=H_lat; T_lat*U_time(t)*T_lat^-1=U_time(-t)",
+      "dependencies": [
+        "lattice_hamiltonian",
+        "lattice_time_translation"
+      ],
+      "display_latex": "T_{\\rm lat}\\text{ antiunitary with spinor action }\\beta K,\\qquad T_{\\rm lat}H_{\\rm lat}T_{\\rm lat}^{-1}=H_{\\rm lat}.",
+      "id": "lattice_time_reversal",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "PT_lat=P_lat*T_lat; antiunitary; PT_lat*H_lat*(PT_lat)^-1=H_lat",
+      "dependencies": [
+        "lattice_parity",
+        "lattice_time_reversal"
+      ],
+      "display_latex": "PT_{\\rm lat}=P_{\\rm lat}T_{\\rm lat},\\qquad PT_{\\rm lat}H_{\\rm lat}(PT_{\\rm lat})^{-1}=H_{\\rm lat}.",
+      "id": "lattice_PT",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "CP_lat=C_lat*P_lat; CP_lat*H_lat*(CP_lat)^-1=H_lat",
+      "dependencies": [
+        "lattice_charge_conjugation",
+        "lattice_parity"
+      ],
+      "display_latex": "CP_{\\rm lat}=C_{\\rm lat}P_{\\rm lat},\\qquad CP_{\\rm lat}H_{\\rm lat}(CP_{\\rm lat})^{-1}=H_{\\rm lat}.",
+      "id": "lattice_CP",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "No unitary spatial-shift operator maps the centered open finite chain and its Hamiltonian to themselves; [H_lat,P_spatial] is not a conserved-generator identity",
+      "dependencies": [
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "\\text{Open boundaries break spatial translations; no conserved }P_{\\rm spatial,lat}.",
+      "id": "lattice_spatial_translation",
+      "kind": "symmetry_operator"
+    },
+    {
+      "canonical_expression": "Q5_lat=sum_{j=-2}^{2}c_j^dagger*alpha*c_j; [H_lat,Q5_lat]=2*(m+r/a)*sum_{j=-2}^{2}c_j^dagger*beta*alpha*c_j-(r/a)*sum_{j=-2}^{1}(c_j^dagger*beta*alpha*c_{j+1}+c_{j+1}^dagger*beta*alpha*c_j), generically nonzero",
+      "dependencies": [
+        "lattice_fields_and_charge",
+        "lattice_hamiltonian"
+      ],
+      "display_latex": "Q_{5,\\rm lat}=\\sum_jc_j^\\dagger\\alpha c_j,\\qquad[H_{\\rm lat},Q_{5,\\rm lat}]\\ne0.",
+      "id": "lattice_axial_charge",
+      "kind": "nonconserved_generator"
+    }
+  ],
+  "experience_selection": {
+    "decision": "none",
+    "reason": "No historical candidate is recorded. A centered open Wilson chain with symmetric boundary flux preserves relevant P and T while exact Gauss-law elimination retains the insertion-visited charged sector at feasible cost.",
+    "source_record_id": null
+  },
+  "field_encodings": [
+    {
+      "degrees_of_freedom": "c_{j,alpha}, alpha=1,2, on every site in the authoritative spacetime geometry; exact fermionic Fock space, with its effective degree count recorded in the gauge settings.",
+      "scheme": "two-component spatial Wilson fermions",
+      "sector": "fermion",
+      "truncation": "Exact occupation numbers 0 or 1 per mode."
+    },
+    {
+      "degrees_of_freedom": "No independent link modes; internal electric fields, boundary fluxes, independent constraints, kinematic and physical dimensions, and effective qubit count are specified in the authoritative parameter-contract gauge and spacetime settings.",
+      "scheme": "axial gauge and exact Gauss-law elimination",
+      "sector": "gauge",
+      "truncation": "none; electric fields are exact finite-dimensional functions of fermion charges"
+    }
+  ],
+  "lattice": {
+    "geometry": "Use the authoritative parameter-contract spacetime geometry: x_j=a*j, j=-2,-1,0,1,2; continuous Hamiltonian time t; sample t=a*z_index.",
+    "spatial_boundary_condition": "Open, with charge-dependent symmetric boundary electric fluxes specified by the parameter-contract gauge settings."
+  },
+  "lattice_symmetries": [
+    {
+      "commutator_result": "[H_lat,H_lat]=0",
+      "id": "time_translations",
+      "operator_definition_id": "lattice_time_translation",
+      "status": "exact",
+      "target_eigenvalues": {
+        "phi": "unspecified",
+        "psi": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "[H_lat,Q_lat]=0",
+      "id": "vector_charge",
+      "operator_definition_id": "lattice_charge_operator",
+      "status": "exact",
+      "target_eigenvalues": {
+        "phi": 0,
+        "psi": 0
+      }
+    },
+    {
+      "commutator_result": "G_j is identically zero on the reduced physical space at every lattice vertex; [H_lat,G_j]=0",
+      "id": "local_gauge_constraint",
+      "operator_definition_id": "lattice_gauss_operator",
+      "status": "exact",
+      "target_eigenvalues": {
+        "phi": 0,
+        "psi": 0
+      }
+    },
+    {
+      "commutator_result": "C_lat H_lat C_lat^-1=H_lat",
+      "id": "charge_conjugation",
+      "operator_definition_id": "lattice_charge_conjugation",
+      "status": "exact",
+      "target_eigenvalues": {
+        "phi": "unspecified",
+        "psi": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "P_lat H_lat P_lat^-1=H_lat",
+      "id": "spatial_reflection",
+      "operator_definition_id": "lattice_parity",
+      "status": "exact",
+      "target_eigenvalues": {
+        "phi": "unspecified",
+        "psi": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "T_lat H_lat T_lat^-1=H_lat; T_lat is antiunitary",
+      "id": "time_reversal",
+      "operator_definition_id": "lattice_time_reversal",
+      "status": "exact",
+      "target_eigenvalues": {
+        "phi": "unspecified",
+        "psi": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "PT_lat H_lat (PT_lat)^-1=H_lat; PT_lat is antiunitary",
+      "id": "combined_PT",
+      "operator_definition_id": "lattice_PT",
+      "status": "exact",
+      "target_eigenvalues": {
+        "phi": "unspecified",
+        "psi": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "CP_lat H_lat (CP_lat)^-1=H_lat",
+      "id": "combined_CP",
+      "operator_definition_id": "lattice_CP",
+      "status": "exact",
+      "target_eigenvalues": {
+        "phi": "unspecified",
+        "psi": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "No nontrivial spatial translation preserves the open-chain Hamiltonian and boundaries",
+      "id": "spatial_translations",
+      "operator_definition_id": "lattice_spatial_translation",
+      "status": "broken_by_boundary_or_discretization",
+      "target_eigenvalues": {
+        "phi": "unspecified",
+        "psi": "unspecified"
+      }
+    },
+    {
+      "commutator_result": "[H_lat,Q5_lat] equals the explicitly displayed mass-and-Wilson bilinear expression and is generically nonzero; axial charge is also nonconserved in the target continuum theory",
+      "id": "axial_charge",
+      "operator_definition_id": "lattice_axial_charge",
+      "status": "broken_by_boundary_or_discretization",
+      "target_eigenvalues": {
+        "phi": "unspecified",
+        "psi": "unspecified"
+      }
+    }
+  ],
+  "schema_version": "1.0"
+}

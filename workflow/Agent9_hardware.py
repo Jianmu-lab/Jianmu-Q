@@ -7,7 +7,8 @@ import argparse
 import json
 import os
 
-from openai import OpenAI
+from resource_metrics import OpenAI
+from review_protocol import BATCH_REVIEW_RULES
 from llm_support import api_key_for_model, llm_connection_options
 
 
@@ -197,6 +198,7 @@ Return one JSON object with exactly these semantic fields:
 }}
 For do_not_submit, selected_deployments must be empty.
 """.format(json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True))
+        prompt += "\n\n" + BATCH_REVIEW_RULES
         response = self.client.chat.completions.create(
             model=self.model_name,
             messages=[

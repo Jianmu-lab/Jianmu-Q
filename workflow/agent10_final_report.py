@@ -20,10 +20,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LogNorm
 
-from openai import OpenAI
+from resource_metrics import OpenAI
 from llm_support import api_key_for_model, llm_connection_options
 
 from pipeline_support import atomic_json_write
+from resource_metrics import summarize, markdown_table
 
 
 def _load_json(path: str) -> Dict[str, Any]:
@@ -101,6 +102,7 @@ def collect_report_evidence(
         "crosscheck": "crosscheck_result",
     }
     evidence: Dict[str, Any] = {"run_id": manifest.get("run_id")}
+    evidence["resource_usage"] = summarize(manifest["run_directory"], manifest.get("stages"))
     for label, artifact_name in required.items():
         path = _artifact_path(manifest, artifact_name)
         if path is None:
@@ -693,6 +695,9 @@ def main() -> None:
     atomic_json_write(args.evidence_output, evidence)
     report = FinalReportAgent(args.model, args.base_url).write(evidence)
     report = ensure_report_figures(report, evidence["report_figures"])
+    evidence["resource_usage"] = summarize(manifest["run_directory"], manifest.get("stages"))
+    atomic_json_write(args.evidence_output, evidence)
+    report = report.rstrip() + "\n\n" + markdown_table(evidence["resource_usage"])
     os.makedirs(markdown_directory, exist_ok=True)
     with open(args.markdown_output, "w", encoding="utf-8") as handle:
         handle.write(report.rstrip() + "\n")

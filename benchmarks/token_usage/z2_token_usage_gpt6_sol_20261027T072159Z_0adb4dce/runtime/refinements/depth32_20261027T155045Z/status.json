@@ -1,0 +1,28 @@
+{
+  "depth": 32,
+  "elapsed_seconds": 1009.28040754213,
+  "log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/vqe_refine32_20261027T155045Z.log",
+  "max_iterations": 3000,
+  "pid": 89985,
+  "result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T155045Z/result.json",
+  "source_result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T152136Z/result.json",
+  "started_at": "2026-10-27T15:50:46.366549+00:00",
+  "states": {
+    "glueball": {
+      "energy": -17.559448978003402,
+      "energy_error": 0.007909547636408831,
+      "relative_energy_error": 0.0004502411460928934,
+      "status": "best_effort_state",
+      "variance": 0.08976837927048109
+    },
+    "vacuum": {
+      "energy": -25.12283669490729,
+      "energy_error": 2.2241969404035444e-06,
+      "relative_energy_error": 8.853286635182748e-08,
+      "status": "converged_state",
+      "variance": 4.745601836475544e-05
+    }
+  },
+  "status": "completed",
+  "vqe_status": "best_effort_state"
+}

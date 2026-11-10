@@ -1,0 +1,17 @@
+[
+  {
+    "absolute_error": 1.9339963324731453e-09,
+    "analytic": -2.375075912501018e-05,
+    "finite_difference": -2.3748825128677705e-05
+  },
+  {
+    "absolute_error": 1.6758267429949596e-09,
+    "analytic": 8.636036940524663e-06,
+    "finite_difference": 8.637712767267658e-06
+  },
+  {
+    "absolute_error": 3.320949388993218e-09,
+    "analytic": -3.276928866623025e-05,
+    "finite_difference": -3.276596771684126e-05
+  }
+]

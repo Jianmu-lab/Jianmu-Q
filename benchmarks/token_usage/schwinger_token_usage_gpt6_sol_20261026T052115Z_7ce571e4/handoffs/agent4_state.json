@@ -1,0 +1,19 @@
+{
+  "outputs": {
+    "audit_status": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/audit/Agent4_StatePreparation_AuditStatus_20261026T052115Z_7ce571e4.json"
+    },
+    "design_contract": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/contracts/Agent4_StatePreparationContract_20261026T052115Z_7ce571e4.json"
+    },
+    "generator_raw_response": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/audit/Agent4_StatePreparation_GeneratorRaw_20261026T052115Z_7ce571e4.txt"
+    },
+    "report": {
+      "path": "benchmarks/token_usage/schwinger_token_usage_gpt6_sol_20261026T052115Z_7ce571e4/reports/Agent4_StatePreparation_20261026T052115Z_7ce571e4.tex"
+    }
+  },
+  "stage": "agent4_state",
+  "stage_output_schema_version": "1.0",
+  "status": "completed"
+}

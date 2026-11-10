@@ -1,0 +1,36 @@
+{
+  "convergence": {
+    "details": {
+      "maximum_eigenpair_residual": 4.410618257126198e-14,
+      "physical_dimension": 512,
+      "plaquette_count": 9,
+      "residual_tolerance": 3.3000000000000004e-08,
+      "uncertainties_are_numerical_only": true
+    },
+    "passed": true
+  },
+  "energy_variance": 4.898964344229201e-28,
+  "ground_state_energy": -25.122838919104225,
+  "method": "scipy_exact",
+  "observable_samples": [
+    {
+      "observable_imag": 0.0,
+      "observable_real": 7.555480393464439,
+      "sample_id": "default",
+      "sample_values": {},
+      "uncertainty_imag": 6.014377791234371e-13,
+      "uncertainty_real": 6.014377791234371e-13
+    }
+  ],
+  "reference_schema_version": "1.0",
+  "state_results": {
+    "glueball": {
+      "energy": -17.567358525639786,
+      "energy_variance": 1.945355341009494e-27
+    },
+    "vacuum": {
+      "energy": -25.122838919104225,
+      "energy_variance": 4.898964344229201e-28
+    }
+  }
+}

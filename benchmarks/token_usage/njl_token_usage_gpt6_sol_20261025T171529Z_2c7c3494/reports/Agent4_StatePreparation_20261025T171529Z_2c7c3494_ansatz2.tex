@@ -1,0 +1,126 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{(0) Hamiltonian, targets, encoding, and sector}
+Use the authoritative, unshifted Jordan--Wigner Hamiltonian \(H_{\rm qc}\), with
+\(p=2(j+(L-1)/2)+s\), open odd \(L\), and qubit \(0\) the least-significant
+occupation bit. The supplied instance has \(L=5\), \(2L=10\), and
+\((g,m,a,r)=(0.5,0.5,1,1)\). The hadron is level 1, counting from zero,
+of \(H_{\rm qc}\) in \(Q_{\rm qc}=N-L=0\); its level-0 state is an internal
+shared-unitary reference. The vacuum is an independently prepared unrestricted
+ground state, with no presumed charge. There is no Gauss constraint or
+open-chain momentum sector.
+
+\section*{(1) Literature candidates and applicability}
+The shared-unitary, orthogonal-reference SSVQE construction in
+\texttt{arXiv-2606.22602v1/GPDs\_v2.tex}, ``Preparation of hadronic state,''
+Eqs.\ (reference states) and (variational ansatz), is usable only after
+modification: its \(1+1\)-dimensional Schwinger-model, periodic,
+momentum-resolved, staggered-fermion/gauge Hamiltonian and its particular
+reference states are not this open Wilson-fermion NJL Hamiltonian. Its
+four-block long-range layer is not adopted. The sparse-circuit discussion in
+\texttt{arXiv-2308.04481v3/Schwinger-v5.tex}, ``Optimizing Trotterized
+Circuits for State Preparation,'' concerns Schwinger-model SC-ADAPT
+operators; the extract does not specify a transferable NJL generator pool.
+It motivates testing an explicitly specified small pool, not attributing that
+pool to the paper.
+
+The localized wavepacket and adiabatic prescription in
+\texttt{arXiv-2401.08044v2/main\_v6.tex}, ``Hadron Wavepacket Preparation,''
+targets a staggered Schwinger-model wavepacket rather than either requested
+eigenstate. The periodic gauge-string, momentum-space meson ansatz in
+\texttt{arXiv-2402.00840v3/arxiv\_v3\_published.tex}, ``Ansatz for interacting
+wave-packet creation operator,'' likewise has incompatible boundaries,
+gauge content, encoding assumptions, and target. The SU(2) staggered gauge
+model in \texttt{arXiv-2102.08920v3/main.tex}, ``Results,'' has gauge links
+and a Gauss sector absent here. Where the extracts do not establish a
+boundary condition, truncation, or complete gate decomposition, none is
+inferred. Thus the gate pool below is a proposed NJL design, not a circuit
+claimed from those papers.
+
+\section*{(2) Selected references}
+On each site start with its odd mode occupied. An equal-angle \(R_{XX}\),
+\(R_{YY}\) pair followed by an even-mode \(R_Z\) prepares the onsite
+number-one antisymmetric state
+\((|01\rangle-|10\rangle)/\sqrt2\). Their product has \(N=L\).
+For the hadron's second, orthogonal reference, an additional central-site
+even-mode \(R_Z(\pi)\) changes just that onsite factor to the symmetric
+combination. Both references receive precisely the same hadron unitary.
+The vacuum starts from the antisymmetric product but has its own parameters
+and number-changing gates; its reference charge is not imposed on its target.
+No discrete-symmetry eigenvalue is assigned to either target.
+
+\section*{(3) Selected layer}
+The minimum viable baseline consists of onsite number-preserving exchange
+pairs, same-component intersite kinetic exchange pairs with their
+Jordan--Wigner strings, and onsite \(ZZ\) rotations. Its exact-parameter
+historical record plateaued. More decisively, its reference and every
+baseline gate also preserve charge-conjugation \(C=\prod_pY_p\), imposing an
+unrequested parity on each reference. The smallest first expansion adds one
+central-mode \(R_Z\) per layer: it preserves hadron number but removes that
+reachability obstruction. This is preferable to immediately adding every
+Wilson-link or all-pairs excitation. The authoritative Wilson terms remain
+in \(H_{\rm qc}\), which defines the targets; omitting their rotations from
+this compact variational layer does not alter the Hamiltonian.
+
+In each layer the vacuum alone first has an \(R_Y\) on every mode. Both
+circuits then apply, in order, onsite \(XX,YY\) pairs, same-component
+intersite \(XY,YX\) pairs, onsite \(ZZ\), and the new central \(R_Z\).
+All indices, paired angles, and the parity-ladder decomposition are specified
+in the JSON. Hadron and vacuum parameters are independent.
+
+\section*{(3a) Compilation and symmetry self-audit}
+Write \(R_P(\alpha)=\exp(-i\alpha P/2)\). The contiguous-support
+basis-change--CNOT-ladder--\(R_Z\)--inverse-ladder construction uses only
+one- and two-qubit gates and retains every intermediate Jordan--Wigner
+\(Z\). No fermionic basis transform is used. Equal-angle \(XX,YY\)
+rotations commute and compose into a number-preserving exchange; likewise
+the oppositely signed \(XY,YX\) rotations compose into a
+number-preserving current. Thus the \emph{complete paired blocks}, onsite
+\(ZZ\), and central \(Z\) commute with \(N\). Both hadron references have
+\(N=L\), so any ordered repetition remains in \(Q_{\rm qc}=0\).
+Onsite and intersite exchanges connect the mode graph, while \(ZZ\) and
+the added \(Z\) supply interacting and phase directions; in particular,
+the layer no longer confines either reference to a fixed \(C\) parity.
+This is an expressivity rationale, not an assertion of exact eigenstate
+preparation at finite depth. Vacuum \(R_Y\) removes a fixed-charge
+restriction. The baseline \(C\) restriction is not advertised as a
+symmetry of the expanded circuit.
+
+\section*{(4) Cost, scaling, and depth}
+At \(L=5\), the baseline has respectively \(18\) hadron and \(28\)
+vacuum independent parameters. The expansion has \(19\) and \(29\):
+respectively \(32\) and \(42\) primitive parameterized rotations per layer,
+\(94\) CNOTs per layer for either label, and \(188\) and \(198\)
+one-qubit gates, before cancellations. Reference preparation costs
+\(20\) CNOTs and \(80\) one-qubit gates, or \(81\) for the second
+hadron reference. Counting uses the stated parity ladders and endpoint
+basis changes; maximum control arity is one. The one-parameter,
+one-one-qubit-gate increment directly addresses the baseline's extra
+invariant, whereas adding Wilson-link exchanges immediately would add
+eight parameters and approximately \(64\) CNOTs per layer at \(L=5\).
+
+There are \(O(L)\) parameters, gates, and CNOTs per layer because all
+supports have bounded length. The serial specified ordering gives
+\(O(LD_{\rm ans})\) gate depth without scheduling optimizations.
+Test \(D_{\rm ans}=1,2,3\): the roughly \(94\)-CNOT layer warrants
+shallow initial tests. Extension appends one identically ordered layer
+with fresh parameters; the previous circuit is an exact prefix and both
+hadron references continue to share every hadron parameter.
+
+\section*{(4a) Finite-lattice symmetry strategy}
+Hadron \(U(1)\) charge zero is exact at reference and complete-layer level.
+Vacuum charge is diagnostic only, since its target charge is unspecified.
+Energy-eigenstate quality is not enforced by commuting variational gates.
+Reflection, \(T\), \(PT\), and \(C\) have no supplied target eigenvalues
+and are diagnostic only; notably the added \(Z\) does not preserve \(C\).
+Open-chain translation is broken and a finite-chain boost does not exist,
+so neither is imposed.
+
+\section*{(5) Adapter handoff}
+Construct the two references and the independently parameterized,
+invertible indexed layers exactly as specified below. Apply the identical
+hadron layer and parameter objects to both orthogonal hadron references.
+The output is a finite unitary gate circuit and admits an exact controlled
+form; no observable or execution circuit is specified here.
+\end{document}

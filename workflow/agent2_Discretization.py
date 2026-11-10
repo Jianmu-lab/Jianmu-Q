@@ -12,7 +12,9 @@ import argparse
 import json
 import copy
 # 导入标准的 OpenAI 库
-from openai import OpenAI
+from resource_metrics import OpenAI
+from review_protocol import BATCH_REVIEW_RULES, merge_partial_fields
+from batch_validation import error_findings, contract_findings, BatchValidationError
 from llm_support import api_key_for_model, llm_connection_options
 from parameter_contract import (
     PARAMETER_CONTRACT_SCHEMA_GUIDANCE,
@@ -23,6 +25,7 @@ from parameter_contract import (
     load_parameter_contract,
     save_parameter_contract,
     validate_parameter_contract,
+    normalize_parameter_contract,
 )
 from run_spec import load_run_spec
 from audit_report_support import publish_audit_report
@@ -186,23 +189,29 @@ def _merge_entries_by_key(base, corrections, keys):
     """Replace only correction entries identified by an existing natural key."""
     merged = copy.deepcopy(base) if isinstance(base, list) else []
     if not isinstance(corrections, list):
-        return merged
+        raise ParameterContractError("Identified corrections must be a list.")
     for correction in corrections:
         if not isinstance(correction, dict):
-            continue
+            raise ParameterContractError("Each identified correction must be an object.")
         identity_key = next(
             (key for key in keys if correction.get(key) is not None), None
         )
-        match = next((
-            index for index, existing in enumerate(merged)
-            if isinstance(existing, dict)
-            and identity_key is not None
-            and existing.get(identity_key) == correction.get(identity_key)
-        ), None)
+        if identity_key is None:
+            raise ParameterContractError("Correction needs an existing identifier: {}.".format(", ".join(keys)))
+        matches = [index for index, existing in enumerate(merged)
+                   if isinstance(existing, dict)
+                   and existing.get(identity_key) == correction.get(identity_key)]
+        if len(matches) > 1:
+            matches = [index for index in matches if all(
+                merged[index].get(key) == correction[key] for key in keys if key in correction
+            )]
+            if len(matches) != 1:
+                raise ParameterContractError("Correction identifier is ambiguous; supply {}.".format(", ".join(keys)))
+        match = matches[0] if matches else None
         if match is None:
             merged.append(copy.deepcopy(correction))
         else:
-            merged[match] = copy.deepcopy(correction)
+            merged[match] = merge_partial_fields(merged[match], correction)
     return merged
 
 
@@ -236,15 +245,7 @@ def apply_agent2_correction(
                 parameter.get(key), parameter_changes[key], identities
             )
     if isinstance(parameter_changes.get("model"), dict):
-        parameter.setdefault("model", {}).update(parameter_changes["model"])
-    parameter = bind_immutable_run_inputs(
-        parameter,
-        run_spec["user_input"]["parameters"],
-        run_spec["user_input"]["external_states"],
-    )
-    parameter = drop_observable_only_parameters(parameter)
-    parameter["external_states"] = copy.deepcopy(theory_contract["external_states"])
-    parameter = validate_parameter_contract(parameter)
+        parameter["model"] = merge_partial_fields(parameter.get("model"), parameter_changes["model"])
 
     discretization = copy.deepcopy(discretization_contract)
     discretization_changes = correction.get("discretization_contract", {})
@@ -262,9 +263,22 @@ def apply_agent2_correction(
                 discretization.get(key), discretization_changes[key], identities
             )
     if isinstance(discretization_changes.get("lattice"), dict):
-        discretization.setdefault("lattice", {}).update(
-            discretization_changes["lattice"]
+        discretization["lattice"] = merge_partial_fields(
+            discretization.get("lattice"), discretization_changes["lattice"]
         )
+    parameter = normalize_parameter_contract(parameter)
+    findings = contract_findings(parameter, "parameter_contract") + contract_findings(discretization, "lattice_discretization")
+    if len(findings) > 1:
+        raise BatchValidationError(findings)
+    parameter = bind_immutable_run_inputs(
+        parameter,
+        run_spec["user_input"]["parameters"],
+        run_spec["user_input"]["external_states"],
+    )
+    parameter = drop_observable_only_parameters(parameter)
+    parameter["external_states"] = copy.deepcopy(theory_contract["external_states"])
+    parameter = validate_parameter_contract(parameter)
+
     discretization = validate_discretization_contract(
         discretization,
         expected_theory_contract=theory_contract,
@@ -305,7 +319,7 @@ def search_arxiv(query_keywords, max_results=3):
     使用 arXiv 官方 API 检索物理论文摘要
     """
     logger = logging.getLogger("ArXiv_Searcher")
-    logger.info(f"正在 arXiv 检索相关文献: {query_keywords}")
+    logger.info(f"Searching arXiv for relevant literature: {query_keywords}")
     
     search_query = urllib.parse.quote(query_keywords)
     url = f'http://export.arxiv.org/api/query?search_query={search_query}&start=0&max_results={max_results}&sortBy=submittedDate&sortOrder=descending'
@@ -331,13 +345,13 @@ def search_arxiv(query_keywords, max_results=3):
             papers.append(f"Title: {title}\nPublished: {published}\nAbstract: {summary}\n")
             
         if not papers:
-            logger.warning("未能在 arXiv 找到高度相关的文献，将回退到大模型的基础知识。")
+            logger.warning("No closely relevant arXiv papers found; falling back to model knowledge.")
             return "No recent relevant papers found."
             
-        logger.info(f"成功获取 {len(papers)} 篇最新 arXiv 论文摘要。")
+        logger.info(f"Retrieved {len(papers)} recent arXiv abstracts.")
         return "\n---\n".join(papers)
     except Exception as e:
-        logger.error(f"arXiv 检索失败: {e}")
+        logger.error(f"arXiv search failed: {e}")
         return f"ArXiv search failed: {e}"
 
 
@@ -364,10 +378,10 @@ def extract_relevant_sections_from_library(
     paper_files = txt_files + tex_files
     
     if not paper_files:
-        logger.warning(f"在 {library_path} 及其子目录中没有找到任何 .txt 或 .tex 文献。")
+        logger.warning(f"Directory {library_path} or its subdirectories contains no .txt or .tex literature.")
         return None
 
-    logger.info(f"在本地文献库找到 {len(paper_files)} 篇文章，开始检索相关 Section...")
+    logger.info(f"Found {len(paper_files)} local papers; searching relevant sections...")
 
     scored_chunks = []
 
@@ -410,7 +424,7 @@ def extract_relevant_sections_from_library(
             with open(file_path, "r", encoding="utf-8") as f:
                 text = f.read()
         except Exception as e:
-            logger.error(f"读取文件 {file_path} 失败: {e}")
+            logger.error(f"Reading file {file_path} failed: {e}")
             continue
 
         if r"\section" in text or r"\subsection" in text:
@@ -453,7 +467,7 @@ def extract_relevant_sections_from_library(
                     scored_chunks.append((score, source_name, section_name, chunk))
 
     if not scored_chunks:
-        logger.warning("本地文献库中未找到与目标任务相关的章节。")
+        logger.warning("No sections relevant to this task were found in the local library.")
         return None
 
     scored_chunks.sort(key=lambda x: x[0], reverse=True)
@@ -487,7 +501,7 @@ def extract_relevant_sections_from_library(
                 selected_chunks += 1
                 chunks_per_file[filename] = chunks_per_file.get(filename, 0) + 1
                 selected_fingerprints.add(fingerprint)
-            logger.info("已达到设定的上下文长度上限，停止提取。")
+            logger.info("Context length limit reached; stopping extraction.")
             break
         assembled_text += addition
         current_chars += len(addition)
@@ -496,10 +510,10 @@ def extract_relevant_sections_from_library(
         selected_fingerprints.add(fingerprint)
 
     if current_chars == len(header):
-        logger.warning("找到了相关章节，但没有成功装入任何正文，将回退到备用检索。")
+        logger.warning("Relevant sections were found but no text was loaded; using fallback retrieval.")
         return None
 
-    logger.info(f"成功提取了 {selected_chunks} 个高相关度片段，总字符数: {current_chars}")
+    logger.info(f"Extracted {selected_chunks} relevant excerpts; total characters: {current_chars}")
     return assembled_text
 
 # ==========================================
@@ -534,13 +548,13 @@ class LatticeDiscretizationAgent:
                         full_content += chunk.choices[0].delta.content
                 return full_content
             except Exception as e:
-                self.logger.warning(f"网络或服务器异常 (可能是 503 拥挤): {e}")
+                self.logger.warning(f"Network or server error (possibly HTTP 503): {e}")
                 if attempt < self.max_retries - 1:
                     sleep_time = 5 * (attempt + 1)
-                    self.logger.info(f"等待 {sleep_time} 秒后重试...")
+                    self.logger.info(f"Waiting {sleep_time} seconds before retrying...")
                     time.sleep(sleep_time)
                 else:
-                    self.logger.error("达到最大重试次数，调用失败。")
+                    self.logger.error("Maximum retries reached; request failed.")
                     sys.exit(1)
 
     def process_continuous_theory(
@@ -548,7 +562,7 @@ class LatticeDiscretizationAgent:
         full_paper_text=None, raw_response_path=None,
         discretization_experience=None,
     ):
-        self.logger.info("接收到 Agent 1 的连续场论报告，开始进行格点离散化和数字化方案设计...")
+        self.logger.info("Received Agent1 continuum report; designing lattice discretization and digitization...")
         
         tb = chr(96) * 3 
         discretization_example = {
@@ -604,7 +618,7 @@ class LatticeDiscretizationAgent:
         }
         
         if full_paper_text:
-            self.logger.info("=== 阶段 2A: 检测到提供了目标论文全文，跳过 arXiv 检索，直接从全文提取方案 ===")
+            self.logger.info("=== Stage 2A: Full paper text supplied; extracting strategy without arXiv search ===")
             strategy_sys_instruction = "You are a precise data extraction assistant. Do not summarize or invent anything."
             strategy_prompt = f"""
 Here is the text of a highly relevant physics paper about the {physics_target}:
@@ -625,10 +639,10 @@ Please locate and output the verbatim LaTeX expressions for the following:
 Output format: Just list the extracted formulas and the sentences immediately surrounding them. Be extremely strict.
 """
             strategy_advice = self._call_model_with_retry(strategy_prompt, strategy_sys_instruction)
-            self.logger.info(f"调研完成，方案建议如下：\n{strategy_advice}\n")
+            self.logger.info(f"Research completed. Suggested strategy:\n{strategy_advice}\n")
 
         else:
-            self.logger.info("=== 阶段 2A: 正在 arXiv 调研最前沿的离散化方案 ===")
+            self.logger.info("=== Stage 2A: Researching discretization strategies on arXiv ===")
             search_query = f'all:"{physics_target}" AND (all:"quantum simulation" OR all:"lattice gauge theory")'
             arxiv_abstracts = search_arxiv(search_query, max_results=3)
 
@@ -646,10 +660,10 @@ Based on these, what is the best Fermion Discretization scheme and Gauge Field D
 CRITICAL RULE: Output ONLY the names of the methods and theoretical reasoning.
 """
             strategy_advice = self._call_model_with_retry(strategy_prompt, strategy_sys_instruction)
-            self.logger.info(f"调研完成，方案建议如下：\n{strategy_advice}\n")
+            self.logger.info(f"Research completed. Suggested strategy:\n{strategy_advice}\n")
 
 
-        self.logger.info("=== 阶段 2B: 根据调研方案，开始严密的公式推导 ===")
+        self.logger.info("=== Stage 2B: Deriving the discretization from the research strategy ===")
         
         derivation_sys_instruction = (
             "You are a world-class expert in Lattice Gauge Theory (LGT) and Quantum Computing. "
@@ -1032,7 +1046,7 @@ the lattice-discretization JSON. No conversational text outside those blocks.
                 if final_content and not final_content.endswith("\n"):
                     handle.write("\n")
         
-        self.logger.info("Agent 2 离散化方案推导完成！")
+        self.logger.info("Agent2 discretization derivation completed.")
         lattice_report, parameter_contract, discretization_contract = (
             extract_discretization_response(final_content, theory_contract, run_spec)
         )
@@ -1132,6 +1146,7 @@ operator formula, ordering rule, or algorithmic prescription as an independent
 runtime parameter; encode it in the discretization definitions or validation
 obligations instead.
 """
+        prompt += "\n\n" + BATCH_REVIEW_RULES
         content = self._call_model_with_retry(
             prompt,
             "You are the original Agent2 lattice-discretization physicist. "
@@ -1324,12 +1339,13 @@ injects schema/version/type metadata; provide only the semantic decision:
 }}
 {tb}
 """
+        prompt += "\n\n" + BATCH_REVIEW_RULES
         messages = [
             {"role": "system", "content": self.system_instruction},
             {"role": "user", "content": prompt}
         ]
 
-        self.logger.info("正在将两个机器契约送交只读 Reviewer（单次 review）...")
+        self.logger.info("Sending both machine contracts to the read-only reviewer (one review call)...")
         start_time = time.time()
         full_content = ""
         model_calls = 1
@@ -1377,13 +1393,13 @@ injects schema/version/type metadata; provide only the semantic decision:
             atomic_json_write(review_status_path, record)
             if blocked:
                 self.logger.error(
-                    "Reviewer 发现 fatal 科学问题；已验证 draft 保持不变。"
+                    "Reviewer found fatal scientific issues; preserving the validated draft."
                 )
                 return (
                     render_review_audit(decision), reviewed_parameter,
                     reviewed_discretization, record,
                 )
-            self.logger.info("Reviewer 只读审查完成，耗时: %.2f 秒", time.time() - start_time)
+            self.logger.info("Read-only review completed in %.2f seconds", time.time() - start_time)
             return (
                 render_review_audit(decision), reviewed_parameter,
                 reviewed_discretization, record,
@@ -1424,7 +1440,7 @@ injects schema/version/type metadata; provide only the semantic decision:
             }
             atomic_json_write(review_status_path, record)
             self.logger.warning(
-                "Reviewer 输出无法结构化；保留已验证 draft 并继续: %s", error
+                "Reviewer output could not be structured; continuing with the validated draft: %s", error
             )
             fallback = {
                 "verdict": "accept",
@@ -1478,7 +1494,7 @@ if __name__ == "__main__":
     )
     real_agent1_report = format_machine_contract(theory_contract, validate_theory_contract)
     physics_task = run_spec["user_input"]["model"]
-    print("从 RunSpec 继承物理模型: {}".format(physics_task))
+    print("Physical model inherited from RunSpec: {}".format(physics_task))
     current_problem = summarize_discretization_problem(
         run_spec["user_input"]["observable"],
         states,
@@ -1495,7 +1511,7 @@ if __name__ == "__main__":
         "No compatible historical discretization experience is available."
     )
     if args.experience_db:
-        print("Agent2 已读取并排序历史离散化经验: {}".format(args.experience_db))
+        print("Agent2 loaded and ranked prior discretization experience: {}".format(args.experience_db))
     theory_text = (physics_task + " " + real_agent1_report).lower()
     keywords_for_agent2 = ["discretization", "Hamiltonian", physics_task]
     if theory_contract.get("model", {}).get("gauge_structure", "none").lower() != "none":
@@ -1535,7 +1551,7 @@ if __name__ == "__main__":
             expected_theory_contract=theory_contract,
             expected_parameter_contract=draft_parameter_contract,
         )
-        agent2.logger.info("读取已验证 Agent2 初稿 checkpoint；跳过付费推导。")
+        agent2.logger.info("Loaded validated Agent2 draft checkpoint; skipping paid generation.")
     else:
         replayed_raw = latest_generator_raw_path(audit_directory, output_tag)
         recovered = None
@@ -1546,12 +1562,12 @@ if __name__ == "__main__":
                         handle.read(), theory_contract, run_spec
                     )
                 agent2.logger.info(
-                    "零成本重新验证已保存的 Agent2 generator 原始响应: %s",
+                    "Revalidating saved Agent2 generator response without an API call: %s",
                     replayed_raw,
                 )
             except Exception as error:
                 agent2.logger.warning(
-                    "已保存的 Agent2 generator 响应仍无法验证，将进行一次新调用: %s",
+                    "Saved Agent2 generator response still fails validation; requesting a new response: %s",
                     error,
                 )
         if recovered is not None:
@@ -1594,7 +1610,7 @@ if __name__ == "__main__":
             expected_theory_contract=theory_contract,
             expected_parameter_contract=draft_parameter_contract,
         )
-        agent2.logger.info("Agent2 已验证初稿和机器契约 checkpoint 已保存。")
+        agent2.logger.info("Validated Agent2 draft and machine-contract checkpoints saved.")
 
     # 2. Run Agent 2.5. At most two bounded local corrections are allowed;
     # complete-contract regeneration is never used here.
@@ -1645,7 +1661,7 @@ if __name__ == "__main__":
         }
         atomic_json_write(initial_reviewer_status_file, reviewer_record)
         agent2.logger.warning(
-            "Agent2 reviewer 发现 fatal 问题；执行第 %d/%d 次局部关联项修正。",
+            "Agent2 reviewer found fatal issues; applying related-entry correction %d/%d.",
             revision_number, max_local_revisions,
         )
         try:
@@ -1663,13 +1679,28 @@ if __name__ == "__main__":
                 raw_response_path=revision_raw_file,
                 previous_report=lattice_draft_latex,
             )
-        except Exception as error:
-            raise SystemExit(
-                "Agent2 automatic revision failed deterministic validation: {}. "
-                "Inspect {} and {}.".format(
-                    error, initial_reviewer_status_file, revision_raw_file
+        except ParameterContractError as error:
+            remaining = error_findings(error)
+            # Retry from the validated pair, carrying the entire failed patch so
+            # already-correct changes can be retained in the next consolidated fix.
+            with open(revision_raw_file, "r", encoding="utf-8") as handle:
+                previous_patch = handle.read()
+            reviewer_record["automatic_revision"].update({
+                "status": "validation_failed", "remaining_findings": remaining,
+            })
+            reviewer_record["findings"] = reviewer_record.get("findings", []) + remaining + [{
+                "severity": "fatal",
+                "message": "The previous patch below failed validation. Return all its valid "
+                           "changes together with fixes for every remaining finding:\n" + previous_patch,
+            }]
+            atomic_json_write(initial_reviewer_status_file, reviewer_record)
+            revision_count = revision_number
+            agent2.logger.warning("Issues remain after correction; batching all remaining findings for the next round: %s", error)
+            if revision_count < max_local_revisions:
+                reviewer_raw_file, reviewer_status_file = next_reviewer_attempt_paths(
+                    audit_directory, output_tag
                 )
-            )
+            continue
         # The corrected, validated result becomes the paid-stage checkpoint.
         with open(draft_file, "w", encoding="utf-8") as handle:
             handle.write(lattice_draft_latex)
@@ -1734,8 +1765,8 @@ if __name__ == "__main__":
         status_filename=f"Agent2_AuditStatus_{output_tag}.json",
     )
     final_file = audit_record["report_path"]
-    reviewer.logger.info(f"格点化终稿已保存至: {final_file}")
-    reviewer.logger.info(f"参数契约已保存至: {contract_file}")
+    reviewer.logger.info(f"Final lattice report saved to: {final_file}")
+    reviewer.logger.info(f"Parameter contract saved to: {contract_file}")
     write_stage_output_manifest(
         args.output_manifest,
         "agent2",

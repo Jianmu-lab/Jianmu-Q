@@ -1,0 +1,223 @@
+{
+  "assumptions": [
+    "The explicit scalar four-fermion Lagrangian and its coefficient g are authoritative; the conventional model name introduces no additional terms or factors.",
+    "The theory has no local gauge symmetry; no gauge transporter is inserted.",
+    "Theta^(mu nu)=(i/4)*psi_bar*(gamma^mu*partial_both^nu+gamma^nu*partial_both^mu)*psi-eta^(mu nu)*L denotes the on-shell symmetric stress tensor.",
+    "The continuum Hamiltonian is unshifted: no vacuum-energy subtraction is imposed.",
+    "The z_index=0 composite insertion requires downstream regularization; no regulator is selected here.",
+    "Symmetric sample coordinates alone imply no parity, time-reversal, or complex-conjugation identity for the ordered, state-dependent matrix elements.",
+    "No parity or time-reversal eigenvalues are inferred for either external-state label.",
+    "Any unprovided regulator, boundary condition, or other discretization choice belongs to downstream implementation."
+  ],
+  "clarifications_required": [],
+  "contract_type": "continuum_theory",
+  "definitions": [
+    {
+      "canonical_expression": "Integral(dtdx, psi_bar*(i*gamma^mu*partial_mu-m)*psi+g*(psi_bar*psi)^2)",
+      "dependencies": [
+        "bare coupling: g",
+        "bare quark mass: m"
+      ],
+      "display_latex": "S=\\int d^2x\\,[\\bar\\psi(i\\gamma^\\mu\\partial_\\mu-m)\\psi+g(\\bar\\psi\\psi)^2]",
+      "id": "continuum_action",
+      "kind": "action"
+    },
+    {
+      "canonical_expression": "Integral(dx, psi_dagger*(-i*gamma^0*gamma^1*partial_x+m*gamma^0)*psi-g*(psi_bar*psi)^2)",
+      "dependencies": [
+        "continuum_action"
+      ],
+      "display_latex": "H=\\int dx\\,[\\psi^\\dagger(-i\\gamma^0\\gamma^1\\partial_x+m\\gamma^0)\\psi-g(\\bar\\psi\\psi)^2]",
+      "id": "continuum_hamiltonian",
+      "kind": "hamiltonian"
+    },
+    {
+      "canonical_expression": "O(z_index)=psi_bar(t=z_index*a,x=z_index*a)*(gamma^0-gamma^1)*psi(t=0,x=0)",
+      "dependencies": [
+        "lattice spacing: a"
+      ],
+      "display_latex": "O(z)=\\bar\\psi(za,za)\\gamma^-\\psi(0,0),\\quad\\gamma^-=\\gamma^0-\\gamma^1",
+      "id": "requested_observable",
+      "kind": "observable",
+      "observable_specification": {
+        "coordinate_convention": {
+          "mode": "lattice_indices",
+          "spacing_parameter": "lattice_spacing_a",
+          "temporal_spacing": "same_as_spatial",
+          "units": "natural_units_c_1"
+        },
+        "expression": "\\bar{\\psi}(z n) \\gamma^- \\psi(0), n^mu=(1,1), gamma^- = gamma^0 - gamma^1",
+        "insertions": [
+          {
+            "id": "bar_psi_zn",
+            "operator": "\\bar{\\psi}",
+            "position": {
+              "t_index": "z_index",
+              "x_index": "z_index"
+            }
+          },
+          {
+            "id": "psi_0",
+            "operator": "\\psi",
+            "position": {
+              "t_index": 0,
+              "x_index": 0
+            }
+          }
+        ],
+        "matrix_elements": [
+          {
+            "bra": "hadron",
+            "coefficient": 1.0,
+            "id": "hadron_term",
+            "ket": "hadron"
+          },
+          {
+            "bra": "vacuum",
+            "coefficient": -1.0,
+            "id": "vacuum_subtraction",
+            "ket": "vacuum"
+          }
+        ],
+        "name": "user_observable",
+        "observable_schema_version": "1.0",
+        "ordering": "as_written",
+        "requested_components": [
+          "real",
+          "imag"
+        ],
+        "sampling": {
+          "maximum_points": 10000,
+          "mode": "cartesian_product",
+          "variables": {
+            "z_index": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      }
+    },
+    {
+      "canonical_expression": "<hadron|O(z_index)|hadron>-<vacuum|O(z_index)|vacuum>",
+      "dependencies": [
+        "requested_observable",
+        "hadron",
+        "vacuum"
+      ],
+      "display_latex": "\\langle\\mathrm{hadron}|O(z)|\\mathrm{hadron}\\rangle-\\langle\\mathrm{vacuum}|O(z)|\\mathrm{vacuum}\\rangle",
+      "id": "requested_matrix_element_combination",
+      "kind": "matrix_element_combination"
+    }
+  ],
+  "downstream_compatibility": "Respect a=1, L=5, equal temporal and spatial spacing, all five supplied sample assignments, the written insertion order and subtraction, and both real and imaginary components.",
+  "external_states": {
+    "definitions": {
+      "hadron": "Quantum-number-sector eigenstate; level_index=1; quantum_numbers={\"charge\": 0}",
+      "vacuum": "Ground state / vacuum"
+    },
+    "equivalent_groups": [],
+    "labels": [
+      "hadron",
+      "vacuum"
+    ]
+  },
+  "model": {
+    "gauge_structure": "none; global U(1) fermion number only",
+    "name": "one flavor NJL model in 1+1-dimensional spacetime, $\\mathcal{L} = \\bar{\\psi} (i\\gamma^\\mu \\partial_mu - m) \\psi + g(\\bar{\\psi} \\psi)^2$",
+    "spacetime_dimension": "1+1"
+  },
+  "parameter_roles": {
+    "continuum_inputs": [
+      "bare coupling: g",
+      "bare quark mass: m"
+    ],
+    "directly_implied_relations": [
+      "g=m=0.5",
+      "(t,x)=(z_index,z_index) for z_index in [-2,-1,0,1,2]"
+    ],
+    "downstream_discretization_parameters": [
+      "lattice spacing: a",
+      "number of lattice site: L"
+    ]
+  },
+  "resolved_conventions": {
+    "clifford_algebra": "{gamma^mu,gamma^nu}=2*eta^(mu nu)",
+    "dirac_adjoint": "psi_bar=psi_dagger*gamma^0",
+    "field_picture": "Heisenberg fields for separated-time insertions",
+    "gamma_algebra": {
+      "clifford_relation": "{gamma^mu,gamma^nu}=2*eta^(mu nu)",
+      "representation": "representation independent"
+    },
+    "lightcone": {
+      "coordinate_definition": "x^plus/minus=x^0 plus/minus x^1",
+      "gamma_definition": "gamma^plus/minus=gamma^0 plus/minus gamma^1",
+      "normalization": 1.0
+    },
+    "lightcone_coordinates": "x^plus=x^0+x^1; x^minus=x^0-x^1; no square-root-of-two factors",
+    "lightcone_gamma": "gamma^plus=gamma^0+gamma^1; gamma^minus=gamma^0-gamma^1; no square-root-of-two factors",
+    "lightlike_direction": "n^mu=(1,1)",
+    "metric": "eta^(mu nu)=diag(1,-1)",
+    "operator_ordering": "as_written; no time ordering inferred",
+    "time_reversal_representation": "gamma^0=sigma_1; gamma^1=-i*sigma_2 are real matrices; T is antiunitary",
+    "units": "c=1"
+  },
+  "schema_version": "1.0",
+  "symmetries": [
+    {
+      "name": "spacetime translations",
+      "operators": "P^nu=Integral(dx,Theta^(0 nu)); P^0=H; P^1=Integral(dx,psi_dagger*(-i*partial_x)*psi)",
+      "type": "continuous"
+    },
+    {
+      "name": "Lorentz boosts",
+      "operators": "J^01=Integral(dx,t*Theta^01-x*Theta^00)",
+      "type": "continuous"
+    },
+    {
+      "name": "global U(1) fermion number",
+      "operators": "Q=(1/2)*Integral(dx,Sum_alpha(psi_dagger_alpha*psi_alpha-psi_alpha*psi_dagger_alpha)), defined as a charge-conjugation-symmetric renormalized composite operator; psi -> exp(i*theta)*psi",
+      "type": "continuous"
+    },
+    {
+      "name": "charge conjugation C",
+      "operators": "C_hat*psi*C_hat^(-1)=C_D*transpose(psi_bar), where C_D^(-1)*gamma^mu*C_D=-transpose(gamma^mu); C_hat*Q*C_hat^(-1)=-Q",
+      "type": "discrete"
+    },
+    {
+      "name": "spatial reflection P",
+      "operators": "P_hat*psi(t,x)*P_hat^(-1)=gamma^0*psi(t,-x)",
+      "relevant_to_sampling_grid": false,
+      "type": "discrete"
+    },
+    {
+      "name": "antiunitary time reversal T",
+      "operators": "T_hat*psi(t,x)*T_hat^(-1)=gamma^0*psi(-t,x) in the real gamma representation; T_hat*i*T_hat^(-1)=-i",
+      "relevant_to_sampling_grid": false,
+      "type": "discrete"
+    },
+    {
+      "name": "combined PT",
+      "operators": "PT_hat=P_hat*T_hat",
+      "relevant_to_sampling_grid": true,
+      "type": "discrete"
+    }
+  ],
+  "user_independent_physical_parameters": {
+    "bare coupling: g": 0.5,
+    "bare quark mass: m": 0.5,
+    "lattice spacing: a": 1,
+    "number of lattice site: L": 5
+  },
+  "user_input_refs": {
+    "continuum_conventions": "/user_input/continuum_conventions",
+    "external_states": "/user_input/external_states",
+    "model": "/user_input/model",
+    "observable": "/user_input/observable",
+    "parameters": "/user_input/parameters"
+  },
+  "user_simulation_discretization_controls": {}
+}

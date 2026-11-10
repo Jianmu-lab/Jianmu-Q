@@ -1,8 +1,29 @@
 # Benchmark snapshots
 
-Only the final NJL, Schwinger and Z2 benchmark runs are included. Selection follows
+The main NJL, Schwinger and Z2 benchmark directories follow
 the final revised figure sources: NJL `20260929T024841Z_b286d0a8`, Schwinger
 `20260928T035738Z_5c1e78fc`, and Z2 `20260920T073518Z_799c77bd`.
+
+Separate supplementary `gpt-6-sol` runs measuring token usage and timing are
+archived under [`token_usage/`](token_usage/README.md). Their directory names
+contain `token_usage`, and their final-report filenames contain `TokenUsage`.
+They include per-call resource events, stage totals, input-length metrics and
+CSV/JSON summaries. They are distinct from the main physics benchmark runs
+described below. Run `python benchmarks/verify.py` to verify both collections.
+
+## Coverage of manuscript evidence
+
+- The main `njl/`, `schwinger/` and `z2/` snapshots are the historical
+  `gpt-5.6-sol` physics benchmark runs. Available hardware records are retained;
+  the main Schwinger archive contains hardware screening but no submitted result.
+- [`token_usage/`](token_usage/README.md) contains the three supplementary
+  `gpt-6-sol` runs for the resource-usage appendix, including per-call events,
+  cumulative stage usage, original-input length and final reports.
+- The separate earlier Schwinger diagnostic used in the failed-cross-check
+  appendix is not included in this archive. The main Schwinger snapshot and
+  supplementary Schwinger token run are distinct from that diagnostic.
+
+## Snapshot contents
 
 Each directory retains original scientific inputs and contracts, generated
 Qiskit adapters, optimized parameter bundles, noiseless measurement results,

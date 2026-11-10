@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Agents 6-8: independent reference-code generation and result review.
 
-No stage searches for a "latest" file and no stage automatically asks a model
-to repair generated output. A failed reference program remains visible for
-human diagnosis. Numerical acceptance and the hardware manifest are produced
-by ``crosscheck_runtime.py``, not by an LLM.
+No stage searches for a "latest" file. The reference runtime may request up to
+two audited implementation repairs using only classical inputs and diagnostics.
+Failed attempts remain visible for diagnosis. Numerical acceptance and the
+hardware manifest are produced by ``crosscheck_runtime.py``, not by an LLM.
 """
 
 from __future__ import annotations
@@ -17,7 +17,8 @@ import re
 import sys
 from typing import Any, Dict
 
-from openai import OpenAI
+from resource_metrics import OpenAI
+from review_protocol import BATCH_REVIEW_RULES
 from llm_support import api_key_for_model, llm_connection_options
 
 from parameter_contract import (
@@ -118,22 +119,23 @@ def _julia_call_arguments(source: str, function_name: str):
 
 def validate_itensor_reference_source(source: str) -> str:
     """Reject unsupported ITensor contractions before publishing Agent7 output."""
+    errors = []
     if re.search(r"\beigen\s*\(", source) and re.search(
         r"\b(?:vector_to_mps|dense_to_mps|mps_from_vector)\s*\(",
         source,
         flags=re.IGNORECASE,
     ):
-        raise ValueError(
+        errors.append(
             "The ITensor reference diagonalizes a dense Hamiltonian and converts "
             "its eigenvectors to MPS. Requested states must be solved independently "
             "with an MPS/DMRG algorithm."
         )
     calls = _julia_call_arguments(source, "inner")
     if not calls:
-        raise ValueError("Generated ITensor reference contains no inner contractions.")
+        errors.append("Generated ITensor reference contains no inner contractions.")
     for line, arguments in calls:
         if len(arguments) > 4:
-            raise ValueError(
+            errors.append(
                 "Unsupported {}-argument ITensor inner call at line {}; compose "
                 "multi-MPO products first and use a four-argument contraction.".format(
                     len(arguments), line
@@ -144,17 +146,19 @@ def validate_itensor_reference_source(source: str) -> str:
             and arguments[0] == arguments[2]
             and not arguments[0].endswith("'")
         ):
-            raise ValueError(
+            errors.append(
                 "Deprecated inner(psi, A, psi) form at line {}; use "
                 "inner(psi', A, psi) or Apply.".format(line)
             )
         if len(arguments) == 4 and arguments[0].endswith("'"):
-            raise ValueError(
+            errors.append(
                 "Unsupported bra-first four-argument inner call at line {}; "
                 "ITensor requires inner(A, psi, B, phi), with MPO arguments "
                 "first and third. For <psi|H^2|psi>, use "
                 "inner(H, psi, H, psi).".format(line)
             )
+    if errors:
+        raise ValueError("ITensor source validation failed:\n- " + "\n- ".join(errors))
     return source
 
 
@@ -166,6 +170,9 @@ class ModelAgent:
         self.logger = setup_logger(name)
 
     def call_once(self, system: str, prompt: str) -> str:
+        raw_path = getattr(self, "raw_response_path", None)
+        if raw_path and os.path.isfile(raw_path):
+            return _read(raw_path)
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[
@@ -178,6 +185,9 @@ class ModelAgent:
         for chunk in response:
             if chunk.choices and chunk.choices[0].delta.content:
                 content += chunk.choices[0].delta.content
+        if raw_path:
+            with open(raw_path, "w", encoding="utf-8") as handle:
+                handle.write(content)
         return content
 
 
@@ -343,6 +353,7 @@ class Agent7ITensor(ModelAgent):
         parameter_contract: Dict[str, Any],
         observable_specification: Dict[str, Any],
         continuum_conventions: Dict[str, Any],
+        validate_source: bool = True,
     ) -> str:
         prompt = _reference_common_prompt(
             agent2_report, parameter_contract, observable_specification,
@@ -446,10 +457,8 @@ Requirements:
         response = self.call_once(
             "You write auditable independent Julia/ITensor reference programs.", prompt
         )
-        source = validate_itensor_reference_source(
-            extract_single_code_block(response, "julia")
-        )
-        return source
+        source = extract_single_code_block(response, "julia")
+        return validate_itensor_reference_source(source) if validate_source else source
 
 
 class Agent8Reviewer(ModelAgent):
@@ -480,7 +489,7 @@ assign responsibility for a failure.
         return self.call_once(
             "You are a scientific cross-check reviewer. Assess numerical and "
             "physical conclusions without altering the validated record or "
-            "performing workflow-policy review.", prompt
+            "performing workflow-policy review.", prompt + "\n\n" + BATCH_REVIEW_RULES
         ).strip()
 
 
@@ -537,11 +546,19 @@ def main() -> None:
         output = args.output_report
     else:
         inputs = _load_inputs(args)
-        if args.stage == "scipy":
-            content = Agent6SciPy(args.model).generate(*inputs)
-        else:
-            content = Agent7ITensor(args.model, args.julia_executable).generate(*inputs)
         output = args.output_script
+        os.makedirs(os.path.dirname(output) or ".", exist_ok=True)
+        agent = Agent6SciPy(args.model) if args.stage == "scipy" else Agent7ITensor(args.model, args.julia_executable)
+        agent.raw_response_path = output + ".generation.txt"
+        try:
+            content = (agent.generate(*inputs) if args.stage == "scipy"
+                       else agent.generate(*inputs, validate_source=False))
+        except ValueError:
+            if not os.path.isfile(agent.raw_response_path):
+                raise
+            # Preserve malformed output for the same bounded runtime repair path.
+            # No source is considered validated until reference_runtime executes it.
+            content = _read(agent.raw_response_path)
     os.makedirs(os.path.dirname(output) or ".", exist_ok=True)
     with open(output, "w", encoding="utf-8") as handle:
         handle.write(content)

@@ -1,0 +1,378 @@
+{
+  "adapter_interface": {
+    "builder": "build_state_preparation",
+    "returns": [
+      "QuantumCircuit",
+      "ordered_parameters"
+    ],
+    "supports_controlled": true,
+    "supports_inverse": true,
+    "unitary": true
+  },
+  "ansatz": {
+    "current_instance_resource_estimate": {
+      "L": 5,
+      "counting_rule": "Count each Pauli rotation using endpoint H/S basis gates, two CNOTs per support edge, and one RZ; count X, RY, and RZ as one-qubit gates. Counts exclude cancellations or native RXX/RYY/RZZ optimizations.",
+      "hadron_generator_instances_per_layer": 18,
+      "hadron_independent_parameters_per_layer": 18,
+      "hadron_layer_cnot_count_straightforward_pauli_expansion": 94,
+      "hadron_layer_one_qubit_gate_count_straightforward_pauli_expansion": 187,
+      "hadron_level_1_reference_additional_one_qubit_gates": 1,
+      "maximum_control_arity": 1,
+      "reference_cnot_count_straightforward_pauli_expansion": 20,
+      "reference_one_qubit_gate_count_straightforward_pauli_expansion": 80,
+      "vacuum_generator_instances_per_layer": 28,
+      "vacuum_independent_parameters_per_layer": 28,
+      "vacuum_layer_additional_one_qubit_gates": 10
+    },
+    "depth_extension_rule": "For each state label, preserve all existing gates and logical parameter identities as an exact prefix; append one layer with fresh parameters in the same class and index order. Both hadron references always receive the same appended layer and the same fresh parameter identities.",
+    "depth_symbol": "D_ans",
+    "family_id": "open_wilson_njl_sparse_charge_preserving_hopping_zz_v1",
+    "layer_operations": [
+      {
+        "angle": "eta[d,p]",
+        "controls": [],
+        "gate": "RY",
+        "index_ranges": {
+          "d": "current layer index",
+          "p": "0,...,2*L-1"
+        },
+        "operation": "indexed_loop",
+        "state_labels": [
+          "vacuum"
+        ],
+        "targets": [
+          "p"
+        ]
+      },
+      {
+        "angle": "theta[d,n] for each rotation; together exp(-i*theta[d,n]*(S_XX+S_YY)/2)",
+        "controls": [],
+        "gate": "PauliRotation(S_XX(2*n,2*n+1),theta[d,n]) followed by PauliRotation(S_YY(2*n,2*n+1),theta[d,n])",
+        "index_ranges": {
+          "d": "current layer index",
+          "n": "0,...,L-1",
+          "ordering": "For each n apply XX then YY before advancing n"
+        },
+        "operation": "indexed_loop",
+        "state_labels": [
+          "hadron",
+          "vacuum"
+        ],
+        "targets": [
+          "2*n",
+          "2*n+1"
+        ]
+      },
+      {
+        "angle": "The two explicitly signed PauliRotation angles stated in gate",
+        "controls": [],
+        "gate": "PauliRotation(S_XY(p,p+2),(1-2*s)*kappa[d,n,s]) followed by PauliRotation(S_YX(p,p+2),-(1-2*s)*kappa[d,n,s])",
+        "index_ranges": {
+          "d": "current layer index",
+          "n": "0,...,L-2",
+          "ordering": "Increasing n, then increasing s; for each pair apply XY before YX. The target p+1 carries the mandatory intermediate Jordan--Wigner Z, not an exchange endpoint.",
+          "s": "0,1 for each n"
+        },
+        "operation": "indexed_loop",
+        "state_labels": [
+          "hadron",
+          "vacuum"
+        ],
+        "targets": [
+          "p=2*n+s",
+          "p+1",
+          "p+2"
+        ]
+      },
+      {
+        "angle": "zeta[d,n]",
+        "controls": [],
+        "gate": "RZZ",
+        "index_ranges": {
+          "d": "current layer index",
+          "n": "0,...,L-1"
+        },
+        "operation": "indexed_loop",
+        "state_labels": [
+          "hadron",
+          "vacuum"
+        ],
+        "targets": [
+          "2*n",
+          "2*n+1"
+        ]
+      }
+    ],
+    "nested_by_depth": true,
+    "non_imposed_symmetries": {
+      "lorentz_boost": "Continuum-only; no finite-chain constraint.",
+      "spatial_translation": "Broken by the open boundary; no momentum projection or translation constraint."
+    },
+    "parameter_order_rule": "Create separate parameter sets for hadron and vacuum. Within each depth d=0,...,D_ans-1 order vacuum-only eta[d,p] for p=0,...,2*L-1; theta[d,n] for n=0,...,L-1; kappa[d,n,s] for n=0,...,L-2 and s=0,1; zeta[d,n] for n=0,...,L-1. Omit eta for hadron. Gate application uses this same class order. Within a class apply gates in increasing listed indices. All rotations R_P(alpha) mean exp(-i*alpha*P/2), including Qiskit RY, RZ, RXX, and RYY. Hadron level-0 and level-1 circuits use the identical theta, kappa, and zeta objects and values; vacuum parameters are independent.",
+    "physical_sector": {
+      "preserved_exactly": true,
+      "required": true,
+      "rule": "The hadron level-0 and level-1 references both have popcount L, and every hadron-layer generator commutes with Q_qc=N-L; hence both complete ordered circuits remain in Q_qc=0, of dimension binomial(2*L,L). The physical-sector requirement does not assign a charge to the separately prepared unrestricted vacuum. Vacuum RY gates allow access to other popcounts. No gauge or Gauss sector exists."
+    },
+    "primitive_definitions": {
+      "PauliRotation(P,alpha)": "The exact unitary exp(-i*alpha*P/2). For each endpoint X, apply H before its parity ladder and H afterward. For each endpoint Y, apply Sdg then H before the ladder and H then S afterward. Intermediate Z qubits receive no basis change. On contiguous support p,...,q apply CNOT(k,k+1) for k=p,...,q-1, RZ(alpha) on q, and CNOT(k,k+1) for k=q-1,...,p. This defines a finite one- and two-qubit gate expansion; on ZZ support use the same ladder without basis changes. An onsite RXX or RYY may equivalently use Qiskit's exact gate of that name.",
+      "S_AB(p,q)": "For p<q, place A on qubit p and B on qubit q, Z on each qubit strictly between p and q, and I elsewhere; follow Agent 3's qubit ordering.",
+      "exchange_conservation": "XX+YY and XY-YX, including their Jordan--Wigner Z strings, each consist of one fermion-creation and one fermion-annihilation contribution and commute with total number N=sum_p n_p."
+    },
+    "recommended_test_depths": [
+      1,
+      2,
+      3
+    ],
+    "reference_state_rule": "Let n=j+(L-1)/2, p=2*n+s, with centered odd open L and 2*L qubits; the supplied instance has L=5. Bitstrings list qubits 2*L-1 down to 0. Begin every reference at all zeros. Apply X to odd qubits 2*n+1 for every n, then for each n in increasing order apply RXX(pi/4) and RYY(pi/4) on (2*n,2*n+1), followed by RZ(pi/2) on 2*n. This produces the normalized onsite product (|01>-|10>)/sqrt(2) up to global phase and has popcount L. The hadron's internal level-0 reference is this product; its user-target level-1 reference additionally applies RZ(pi) on even qubit 2*((L-1)/2), producing an orthogonal central-site triplet. Apply the same shared hadron ansatz to both references. The vacuum uses an independently parameterized ansatz and the product reference, without prescribing the vacuum charge.",
+    "reference_states": {
+      "hadron": {
+        "auxiliary_references": [
+          {
+            "basis_state": "0000000000",
+            "level_index": 0,
+            "operations_rule": "Use the first four indexed reference operations above, omitting the final central-site RZ(pi). Apply precisely the same hadron layer, parameter objects, and layer order as for the level-1 reference.",
+            "user_visible_target": false
+          }
+        ],
+        "basis_state": "0000000000",
+        "basis_state_general_rule": "2*L zero bits, listed from qubit 2*L-1 down to qubit 0",
+        "operations": [
+          {
+            "angle": null,
+            "controls": [],
+            "gate": "X",
+            "index_ranges": {
+              "n": "0,...,L-1"
+            },
+            "operation": "indexed_loop",
+            "targets": [
+              "2*n+1"
+            ]
+          },
+          {
+            "angle": "pi/4",
+            "controls": [],
+            "gate": "RXX",
+            "index_ranges": {
+              "n": "0,...,L-1",
+              "ordering": "For each n, apply this RXX, then the following RYY and RZ before advancing n"
+            },
+            "operation": "indexed_loop",
+            "targets": [
+              "2*n",
+              "2*n+1"
+            ]
+          },
+          {
+            "angle": "pi/4",
+            "controls": [],
+            "gate": "RYY",
+            "index_ranges": {
+              "n": "0,...,L-1"
+            },
+            "operation": "indexed_loop",
+            "targets": [
+              "2*n",
+              "2*n+1"
+            ]
+          },
+          {
+            "angle": "pi/2",
+            "controls": [],
+            "gate": "RZ",
+            "index_ranges": {
+              "n": "0,...,L-1"
+            },
+            "operation": "indexed_loop",
+            "targets": [
+              "2*n"
+            ]
+          },
+          {
+            "angle": "pi",
+            "controls": [],
+            "gate": "RZ",
+            "index_ranges": {
+              "applies_to": "hadron user-target level-1 reference only"
+            },
+            "operation": "gate",
+            "targets": [
+              "2*((L-1)/2)"
+            ]
+          }
+        ],
+        "reference_orthogonality_rule": "Central-site singlet and triplet are orthogonal, and all other onsite factors coincide.",
+        "reference_popcount": "L; 5 in the supplied instance",
+        "target_level_index": 1
+      },
+      "vacuum": {
+        "basis_state": "0000000000",
+        "basis_state_general_rule": "2*L zero bits, listed from qubit 2*L-1 down to qubit 0",
+        "operations": [
+          {
+            "angle": null,
+            "controls": [],
+            "gate": "X",
+            "index_ranges": {
+              "n": "0,...,L-1"
+            },
+            "operation": "indexed_loop",
+            "targets": [
+              "2*n+1"
+            ]
+          },
+          {
+            "angle": "pi/4",
+            "controls": [],
+            "gate": "RXX",
+            "index_ranges": {
+              "n": "0,...,L-1",
+              "ordering": "For each n, apply this RXX, then the following RYY and RZ before advancing n"
+            },
+            "operation": "indexed_loop",
+            "targets": [
+              "2*n",
+              "2*n+1"
+            ]
+          },
+          {
+            "angle": "pi/4",
+            "controls": [],
+            "gate": "RYY",
+            "index_ranges": {
+              "n": "0,...,L-1"
+            },
+            "operation": "indexed_loop",
+            "targets": [
+              "2*n",
+              "2*n+1"
+            ]
+          },
+          {
+            "angle": "pi/2",
+            "controls": [],
+            "gate": "RZ",
+            "index_ranges": {
+              "n": "0,...,L-1"
+            },
+            "operation": "indexed_loop",
+            "targets": [
+              "2*n"
+            ]
+          }
+        ]
+      }
+    },
+    "symmetry_preservation": [
+      {
+        "conserved_quantity_id": "global_U1",
+        "gate_level_reason": "Both orthogonal references have N=L. Every onsite and string-correct intersite exchange commutes with N; onsite ZZ also commutes with N. Therefore each complete ordered layer, and its repetitions, preserve Q_qc=0. The connected onsite/intersite hopping graph and ZZ interactions provide nontrivial reachability within that sector.",
+        "preserved_exactly": true,
+        "state_labels": [
+          "hadron"
+        ],
+        "strategy": "exact_circuit",
+        "target_eigenvalues": {
+          "hadron": "0"
+        }
+      },
+      {
+        "conserved_quantity_id": "global_U1",
+        "gate_level_reason": "An unrestricted ground state cannot be assigned an unprovided charge. Independent vacuum RY gates change occupation, permitting access to multiple charge sectors; charge is not a hard circuit constraint.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "time_translation",
+        "gate_level_reason": "Neither target has a supplied energy eigenvalue; variational layers need not commute with H_qc.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "hadron",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "hadron": "unspecified",
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "spatial_reflection_P",
+        "gate_level_reason": "No reflection eigenvalue is supplied, and independently ordered edge rotations are not claimed to commute with the fermionic reflection.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "hadron",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "hadron": "unspecified",
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "antiunitary_T",
+        "gate_level_reason": "No antiunitary target character is supplied; the parameterized circuit does not enforce one.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "hadron",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "hadron": "unspecified",
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "combined_PT",
+        "gate_level_reason": "No PT target character is supplied; no PT-compatible complete-layer ordering is imposed.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "hadron",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "hadron": "unspecified",
+          "vacuum": "unspecified"
+        }
+      },
+      {
+        "conserved_quantity_id": "charge_conjugation_C",
+        "gate_level_reason": "Q_qc=0 does not determine charge-conjugation parity, and neither target has a supplied C eigenvalue.",
+        "preserved_exactly": false,
+        "state_labels": [
+          "hadron",
+          "vacuum"
+        ],
+        "strategy": "diagnostic_only",
+        "target_eigenvalues": {
+          "hadron": "unspecified",
+          "vacuum": "unspecified"
+        }
+      }
+    ]
+  },
+  "contract_type": "state_preparation",
+  "literature_sources": [
+    {
+      "applicability": "modified: only the orthogonal-reference/shared-unitary quantum-number-resolving motif applies; periodic momentum sectors, staggered gauge discretization, gauge generators, reference circuits, and Hamiltonian blocks do not apply to the open Wilson--NJL chain",
+      "locator": "section Preparation of hadronic state; equations defining the orthogonal reference states, U(theta), and the multi-state loss",
+      "source_path": "arXiv-2606.22602v1/GPDs_v2.tex"
+    }
+  ],
+  "schema_version": "1.1",
+  "state_labels": [
+    "hadron",
+    "vacuum"
+  ]
+}

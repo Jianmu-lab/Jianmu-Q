@@ -8,7 +8,10 @@ import json
 import argparse
 import copy
 # 引入标准的 OpenAI 库
-from openai import OpenAI
+from resource_metrics import OpenAI
+from review_protocol import BATCH_REVIEW_RULES, merge_partial_fields
+from batch_validation import error_findings
+from parameter_contract import ParameterContractError
 from llm_support import api_key_for_model, llm_connection_options
 from audit_report_support import publish_audit_report
 from machine_contracts import (
@@ -115,11 +118,11 @@ def _normalize_clarifications(value):
 def _merge_reviewed_entries(base_entries, reviewed_entries, identity_keys):
     """Apply identified reviewer corrections without touching omitted entries."""
     if not isinstance(reviewed_entries, list):
-        return copy.deepcopy(base_entries)
+        raise ParameterContractError("Reviewed entries must be a list.")
     merged = copy.deepcopy(base_entries) if isinstance(base_entries, list) else []
     for reviewed in reviewed_entries:
         if not isinstance(reviewed, dict):
-            continue
+            raise ParameterContractError("Each reviewed entry must be an object.")
         identity_key = next(
             (key for key in identity_keys if reviewed.get(key) is not None), None
         )
@@ -132,19 +135,19 @@ def _merge_reviewed_entries(base_entries, reviewed_entries, identity_keys):
         if match is None:
             merged.append(copy.deepcopy(reviewed))
         else:
-            merged[match] = copy.deepcopy(reviewed)
+            merged[match] = merge_partial_fields(merged[match], reviewed)
     return merged
 
 
 def _merge_reviewed_definitions(base_definitions, reviewed_definitions):
     """Apply partial reviewer corrections without deleting omitted definitions."""
     if not isinstance(reviewed_definitions, list):
-        return copy.deepcopy(base_definitions)
+        raise ParameterContractError("Reviewed definitions must be a list.")
     merged = copy.deepcopy(base_definitions) if isinstance(base_definitions, list) else []
     core_kinds = {"lagrangian", "hamiltonian", "observable"}
     for reviewed in reviewed_definitions:
         if not isinstance(reviewed, dict):
-            continue
+            raise ParameterContractError("Each reviewed definition must be an object.")
         match = next(
             (
                 index for index, existing in enumerate(merged)
@@ -166,7 +169,7 @@ def _merge_reviewed_definitions(base_definitions, reviewed_definitions):
         if match is None:
             merged.append(copy.deepcopy(reviewed))
         else:
-            merged[match] = copy.deepcopy(reviewed)
+            merged[match] = merge_partial_fields(merged[match], reviewed)
     return merged
 
 
@@ -194,8 +197,8 @@ def extract_theory_response(
             if key in candidate:
                 contract[key] = candidate[key]
         if isinstance(candidate.get("resolved_conventions"), dict):
-            contract.setdefault("resolved_conventions", {}).update(
-                candidate["resolved_conventions"]
+            contract["resolved_conventions"] = merge_partial_fields(
+                contract.get("resolved_conventions"), candidate["resolved_conventions"]
             )
         if isinstance(candidate.get("model"), dict):
             model = contract.setdefault("model", {})
@@ -304,7 +307,7 @@ class TheoryProcessorAgent:
         independent_physical_parameters, simulation_parameters,
         continuum_conventions, external_states=None, user_clarifications=None,
     ):
-        self.logger.info(f"接收到用户输入 -> 模型: {model_input}")
+        self.logger.info(f"Received user input -> model: {model_input}")
         
         tb = chr(96) * 3 
         states = dict(external_states or {"phi": final_state, "psi": initial_state})
@@ -476,7 +479,7 @@ interface; LaTeX is only a human audit view and must not contain the JSON.
             {"role": "user", "content": prompt}
         ]
 
-        self.logger.info(f"正在呼叫 {self.model_name} 进行物理理论推导 (流式生成中)...")
+        self.logger.info(f"Calling {self.model_name} for physical theory derivation (streaming)...")
         start_time = time.time()
         
         # 调用标准的 chat completions 接口
@@ -494,7 +497,7 @@ interface; LaTeX is only a human audit view and must not contain the JSON.
                 full_content += chunk.choices[0].delta.content
                 
         duration = time.time() - start_time
-        self.logger.info(f"Agent 1 理论分析完成！耗时: {duration:.2f} 秒")
+        self.logger.info(f"Agent1 theoretical analysis completed in {duration:.2f} seconds")
         
         return extract_theory_response(
             full_content, model_input, observable, initial_state, final_state,
@@ -523,8 +526,9 @@ class TheoryReviewerAgent:
         self, latex_report, theory_contract, model_input, observable, initial_state, final_state,
         independent_physical_parameters, simulation_parameters,
         continuum_conventions, external_states=None, user_clarifications=None,
+        validation_findings=None, previous_response=None, raw_response_path=None,
     ):
-        self.logger.info("正在将 Agent 1 的报告送交 Reviewer Agent 进行公式及逻辑审查...")
+        self.logger.info("Sending Agent1 report for review of formulas and reasoning...")
         
         tb = chr(96) * 3
         states = dict(external_states or {"phi": final_state, "psi": initial_state})
@@ -622,6 +626,14 @@ Do not use quantikz, tikz, figures, verbatim or embedded JSON in the report.
 The JSON contract is authoritative. Correct only scientific content; controller
 code preserves the immutable user inputs.
 """
+        prompt += "\n\n" + BATCH_REVIEW_RULES
+        if validation_findings:
+            prompt += (
+                "\nThe previous correction failed validation. Fix all findings together "
+                "and retain every valid intended change in that correction.\n"
+                + json.dumps(validation_findings, ensure_ascii=False, indent=2)
+                + "\nPrevious complete response:\n" + (previous_response or "")
+            )
         messages = [
             {"role": "system", "content": self.system_instruction},
             {"role": "user", "content": prompt}
@@ -629,39 +641,48 @@ code preserves the immutable user inputs.
 
         start_time = time.time()
         
-        response_stream = self.client.chat.completions.create(
-            model=self.model_name,
-            messages=messages,
-#temperature=0.1,
-            stream=True
-        )
-        
-        full_content = ""
-        for chunk in response_stream:
-            if chunk.choices and chunk.choices[0].delta.content:
-                full_content += chunk.choices[0].delta.content
-                
-        duration = time.time() - start_time
-        self.logger.info(f"Reviewer 审查完成！耗时: {duration:.2f} 秒")
+        if raw_response_path and os.path.isfile(raw_response_path):
+            with open(raw_response_path, "r", encoding="utf-8") as handle:
+                full_content = handle.read()
+        else:
+            response_stream = self.client.chat.completions.create(
+                model=self.model_name, messages=messages, stream=True
+            )
+            full_content = ""
+            for chunk in response_stream:
+                if chunk.choices and chunk.choices[0].delta.content:
+                    full_content += chunk.choices[0].delta.content
+            if raw_response_path:
+                with open(raw_response_path, "w", encoding="utf-8") as handle:
+                    handle.write(full_content)
 
-        correction = extract_json_contract_candidate(
-            full_content, "continuum_theory"
-        )
-        correction_keys = {
-            "definitions", "symmetries", "assumptions",
-            "clarifications_required", "resolved_conventions", "model",
-            "external_states",
-        }
-        has_scientific_corrections = any(
-            key in correction for key in correction_keys
-        )
-        corrected_report, corrected_contract = extract_theory_response(
-            full_content, model_input, observable, initial_state, final_state,
-            base_contract=theory_contract,
-            continuum_conventions=continuum_conventions,
-            external_states=states,
-        )
-        return corrected_report, corrected_contract, has_scientific_corrections
+        duration = time.time() - start_time
+        self.logger.info(f"Reviewer completed in {duration:.2f} seconds")
+
+        try:
+            correction = extract_json_contract_candidate(
+                full_content, "continuum_theory"
+            )
+            correction_keys = {
+                "definitions", "symmetries", "assumptions",
+                "clarifications_required", "resolved_conventions", "model",
+                "external_states",
+            }
+            has_scientific_corrections = any(
+                key in correction for key in correction_keys
+            )
+            corrected_report, corrected_contract = extract_theory_response(
+                full_content, model_input, observable, initial_state, final_state,
+                base_contract=theory_contract,
+                continuum_conventions=continuum_conventions,
+                external_states=states,
+            )
+            return corrected_report, corrected_contract, has_scientific_corrections
+        except ParameterContractError:
+            raise
+        except (ValueError, TypeError, KeyError, AttributeError) as error:
+            raise ParameterContractError("Invalid Agent1 correction: {}".format(error)) from error
+
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Run Agent1 formulation and review.")
@@ -709,23 +730,35 @@ if __name__ == "__main__":
         base_url=args.base_url,
         model_name=args.model
     )
-    draft_latex, draft_theory_contract = agent1.process_user_input(
-        model_input=user_model,
-        observable=user_observable,
-        initial_state=user_initial_state,
-        final_state=user_final_state,
-        independent_physical_parameters=user_independent_physical_parameters,
-        simulation_parameters=user_simulation_parameters,
-        continuum_conventions=user_continuum_conventions,
-        external_states=user_external_states,
-        user_clarifications=user_clarifications,
-    )
-    draft_theory_contract = bind_theory_to_run_spec(draft_theory_contract, run_spec)
-    
+    draft_contract_file = os.path.join(contract_directory, f"Agent1_Draft_TheoryContract_{output_tag}.json")
+    draft_report_file = os.path.join(report_directory, f"Agent1_Draft_{output_tag}.tex")
+    if os.path.isfile(draft_contract_file) and os.path.isfile(draft_report_file):
+        with open(draft_contract_file, "r", encoding="utf-8") as handle:
+            draft_theory_contract = validate_theory_contract(
+                json.load(handle), expected_model=user_model,
+                expected_external_states=user_external_states,
+            )
+        with open(draft_report_file, "r", encoding="utf-8") as handle:
+            draft_latex = handle.read()
+    else:
+        draft_latex, draft_theory_contract = agent1.process_user_input(
+            model_input=user_model,
+            observable=user_observable,
+            initial_state=user_initial_state,
+            final_state=user_final_state,
+            independent_physical_parameters=user_independent_physical_parameters,
+            simulation_parameters=user_simulation_parameters,
+            continuum_conventions=user_continuum_conventions,
+            external_states=user_external_states,
+            user_clarifications=user_clarifications,
+        )
+        draft_theory_contract = bind_theory_to_run_spec(draft_theory_contract, run_spec)
+        atomic_json_write(draft_contract_file, draft_theory_contract)
+
     draft_file = os.path.join(report_directory, f"Agent1_Draft_{output_tag}.tex")
     with open(draft_file, "w", encoding="utf-8") as f:
         f.write(draft_latex)
-    agent1.logger.info(f"初稿已保存至: {draft_file}")
+    agent1.logger.info(f"Draft saved to: {draft_file}")
 
     # 2. 启动 Reviewer Agent 进行审查
     reviewer = TheoryReviewerAgent(
@@ -736,24 +769,50 @@ if __name__ == "__main__":
     final_latex = draft_latex
     final_theory_contract = draft_theory_contract
     max_local_revisions = 2
+    pending_findings = []
+    previous_response = None
     for review_number in range(1, max_local_revisions + 1):
-        (
-            reviewed_latex,
-            reviewed_theory_contract,
-            has_scientific_corrections,
-        ) = reviewer.review_and_correct(
-            final_latex,
-            final_theory_contract,
-            user_model,
-            user_observable,
-            user_initial_state,
-            user_final_state,
-            user_independent_physical_parameters,
-            user_simulation_parameters,
-            user_continuum_conventions,
-            user_external_states,
-            user_clarifications,
-        )
+        suffix = "" if review_number == 1 else f"_Attempt{review_number}"
+        review_raw_path = os.path.join(audit_directory, f"Agent1_ReviewerRaw_{output_tag}{suffix}.txt")
+        review_status_path = os.path.join(audit_directory, f"Agent1_ReviewStatus_{output_tag}{suffix}.json")
+        try:
+            (
+                reviewed_latex,
+                reviewed_theory_contract,
+                has_scientific_corrections,
+            ) = reviewer.review_and_correct(
+                final_latex,
+                final_theory_contract,
+                user_model,
+                user_observable,
+                user_initial_state,
+                user_final_state,
+                user_independent_physical_parameters,
+                user_simulation_parameters,
+                user_continuum_conventions,
+                user_external_states,
+                user_clarifications,
+                validation_findings=pending_findings, previous_response=previous_response,
+                raw_response_path=review_raw_path,
+            )
+        except ParameterContractError as error:
+            pending_findings = error_findings(error)
+            with open(review_raw_path, "r", encoding="utf-8") as handle:
+                previous_response = handle.read()
+            atomic_json_write(review_status_path, {
+                "status": "validation_failed", "attempt_number": review_number,
+                "findings": pending_findings, "raw_response_path": review_raw_path,
+            })
+            if review_number == max_local_revisions:
+                raise SystemExit("Agent1 correction budget exhausted: {}. Inspect {}.".format(error, review_status_path))
+            reviewer.logger.warning("Agent1 correction failed validation; returning all findings together: %s", error)
+            continue
+        atomic_json_write(review_status_path, {
+            "status": "corrected" if has_scientific_corrections else "accepted",
+            "attempt_number": review_number, "findings": [], "raw_response_path": review_raw_path,
+        })
+        pending_findings = []
+        previous_response = None
         final_latex = reviewed_latex
         final_theory_contract = reviewed_theory_contract
         # A genuine physical ambiguity belongs to the user, not another model
@@ -763,10 +822,10 @@ if __name__ == "__main__":
         if not has_scientific_corrections:
             break
         reviewer.logger.warning(
-            "Agent1 reviewer 已执行第 %d/%d 次局部科学修正%s。",
+            "Agent1 reviewer applied local scientific correction %d/%d%s.",
             review_number,
             max_local_revisions,
-            "；将再审查一次" if review_number < max_local_revisions else "",
+            "; scheduling another review" if review_number < max_local_revisions else "",
         )
     clarifications = final_theory_contract.get("clarifications_required", [])
     if clarifications:
@@ -808,7 +867,7 @@ if __name__ == "__main__":
         status_filename=f"Agent1_AuditStatus_{output_tag}.json",
     )
     final_file = audit_record["report_path"]
-    reviewer.logger.info(f"审查完毕，最终验证版报告已保存至: {final_file}")
+    reviewer.logger.info(f"Review completed. Final validated report saved to: {final_file}")
     write_stage_output_manifest(
         args.output_manifest,
         "agent1",

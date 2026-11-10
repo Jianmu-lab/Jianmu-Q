@@ -1,0 +1,7 @@
+## Numerical cross-check
+
+- **Classical references agree.** Both solvers converged. Their observable difference is `2.872013737942325e-11`, below both the combined observable uncertainty (`0.00010948005588895789`) and the classical tolerance (`0.0001`). The recorded energy difference is `3.284483796051063e-11`.
+- **D_ans convergence — failed check:** `depth_convergence.series[0]` contains only `D_ans = 32`. Its `adjacent_deltas` are empty, `sufficient_points` and `tail_stable` are both `false`, and `depth_convergence.passed` is `false`. No depth-convergence trend can be assessed from one point; additional depths would be needed to establish tail stability, without requiring point-by-point monotonicity. This limits the convergence claim for `endpoint` and `endpoints[0]`.
+- **N_T convergence:** `trotter_convergence.applicable` is `false`; the sole value is `N_T = 0`. Its recorded `passed: true` is not evidence of a Trotter-convergence scan.
+
+The candidate’s noiseless quantum observable is `7.556127361603765`, versus the validated classical value `7.555480393464439`. The recorded difference, `0.0006469681393257432`, **meets the algorithm tolerance** of `0.001`, but exceeds the combined classical observable uncertainty of `0.00010948005588895789`. Thus it agrees at the recorded algorithm-tolerance level, **not within the recorded classical uncertainty**. The result remains a hardware-demonstration candidate only; the recorded status is `not_approved`, and `hardware_eligible_candidates` is empty.

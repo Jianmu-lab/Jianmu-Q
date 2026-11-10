@@ -1,0 +1,13 @@
+{
+  "outputs": {
+    "adapter": {
+      "path": "benchmarks/token_usage/njl_token_usage_gpt6_sol_20261025T171529Z_2c7c3494/adapters/StatePreparationAdapter_20261025T171529Z_2c7c3494_ansatz2.py"
+    },
+    "vqe_config": {
+      "path": "benchmarks/token_usage/njl_token_usage_gpt6_sol_20261025T171529Z_2c7c3494/runtime/VQE_RunConfig_20261025T171529Z_2c7c3494_ansatz2.json"
+    }
+  },
+  "stage": "agent5_state",
+  "stage_output_schema_version": "1.0",
+  "status": "completed"
+}

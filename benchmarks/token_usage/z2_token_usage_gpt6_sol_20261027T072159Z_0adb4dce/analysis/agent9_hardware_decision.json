@@ -1,0 +1,5 @@
+{
+  "decision": "do_not_submit",
+  "reason": "The supplied evidence does not establish that all 58 recipes will retain a measurable signal relative to their same-circuit noiseless results. The workload is large, and shot precision and ZNE costs are unquantified.",
+  "selected_deployments": []
+}

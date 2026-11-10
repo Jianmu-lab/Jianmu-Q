@@ -1,0 +1,186 @@
+{
+  "any_thresholds_passed": false,
+  "baseline": {
+    "auxiliary": {
+      "energy": -25.120966724592474,
+      "variance": 0.03989873413206624
+    },
+    "glueball": {
+      "energy": -17.559448978003402,
+      "variance": 0.08976837927048109
+    },
+    "objective": -22.60046080906278,
+    "orthogonality_overlap": 1.0863448592559252e-31,
+    "relative_energy_error": 0.0004502411460928934
+  },
+  "elapsed_seconds": 487.7020117091015,
+  "lower_objective_observed": false,
+  "settings": {
+    "adapter": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/adapters/StatePreparationAdapter_20261027T072159Z_0adb4dce.py",
+    "depth": 32,
+    "gradient_tolerance": 1e-08,
+    "job_directory": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/perturb32_20261028T050523Z",
+    "log": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/stage_logs/vqe_perturb32_20261028T050523Z.log",
+    "max_iterations_per_trial": 600,
+    "method": "BFGS",
+    "note": "Only perturb the shared glueball SSVQE parameters. Vacuum remains unchanged. No equal-weight subspace phase.",
+    "objective": "2/3 auxiliary ground energy + 1/3 glueball energy",
+    "scales": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "seeds": [
+      20261028,
+      20261029,
+      20261030
+    ],
+    "source_result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T155045Z/result.json",
+    "source_result_sha256": "1c30a860761cd73317c9593c8904c58fac8211d609a13813a052db18f09cbccc",
+    "workflow_root": "workflow"
+  },
+  "source_result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T155045Z/result.json",
+  "trials": [
+    {
+      "all_ssvqe_thresholds_passed": false,
+      "elapsed_seconds": 161.73403070820495,
+      "final_metrics": {
+        "auxiliary": {
+          "energy": -25.120966728753068,
+          "variance": 0.03989858272802849
+        },
+        "glueball": {
+          "energy": -17.5594489694024,
+          "variance": 0.08976713296488015
+        },
+        "objective": -22.60046080896951,
+        "orthogonality_overlap": 3.2548216060144286e-32,
+        "relative_energy_error": 0.00045024163569425064
+      },
+      "function_evaluations": 606,
+      "gradient_max_abs": 7.220462730061356e-08,
+      "initial_fidelities_to_baseline": [
+        0.9982486430059166,
+        0.9975437387530459
+      ],
+      "initial_metrics": {
+        "auxiliary": {
+          "energy": -25.094684635760085,
+          "variance": 0.47268290225065357
+        },
+        "glueball": {
+          "energy": -17.53998359169446,
+          "variance": 0.3279163339062734
+        },
+        "objective": -22.576450954404876,
+        "orthogonality_overlap": 6.414550421024737e-32,
+        "relative_energy_error": 0.0015582840132394066
+      },
+      "iterations": 600,
+      "lower_objective_observed": false,
+      "max_iterations": 600,
+      "objective_change_vs_baseline": 9.327294492322835e-11,
+      "optimizer_message": "Maximum number of iterations has been exceeded.",
+      "optimizer_status": 1,
+      "optimizer_success": false,
+      "parameter_perturbation_l2": 0.0950219931801698,
+      "scale": 0.01,
+      "seed": 20261028,
+      "trial": 1
+    },
+    {
+      "all_ssvqe_thresholds_passed": false,
+      "elapsed_seconds": 163.12991699995473,
+      "final_metrics": {
+        "auxiliary": {
+          "energy": -25.12096664821974,
+          "variance": 0.03989678446316702
+        },
+        "glueball": {
+          "energy": -17.559449123251564,
+          "variance": 0.08976706608012819
+        },
+        "objective": -22.600460806563678,
+        "orthogonality_overlap": 1.2037062152420224e-33,
+        "relative_energy_error": 0.0004502328780222139
+      },
+      "function_evaluations": 605,
+      "gradient_max_abs": 4.670610427286864e-07,
+      "initial_fidelities_to_baseline": [
+        0.9247126774253261,
+        0.9239978458795888
+      ],
+      "initial_metrics": {
+        "auxiliary": {
+          "energy": -24.06753612662695,
+          "variance": 16.327604237218225
+        },
+        "glueball": {
+          "energy": -16.886005528582047,
+          "variance": 7.7721794117958325
+        },
+        "objective": -21.673692593945315,
+        "orthogonality_overlap": 5.8259380817713885e-33,
+        "relative_energy_error": 0.038785170580045956
+      },
+      "iterations": 600,
+      "lower_objective_observed": false,
+      "max_iterations": 600,
+      "objective_change_vs_baseline": 2.4991031466470304e-09,
+      "optimizer_message": "Maximum number of iterations has been exceeded.",
+      "optimizer_status": 1,
+      "optimizer_success": false,
+      "parameter_perturbation_l2": 0.5118998793871616,
+      "scale": 0.05,
+      "seed": 20261029,
+      "trial": 2
+    },
+    {
+      "all_ssvqe_thresholds_passed": false,
+      "elapsed_seconds": 162.73375979089178,
+      "final_metrics": {
+        "auxiliary": {
+          "energy": -25.12096679828772,
+          "variance": 0.039889170459900924
+        },
+        "glueball": {
+          "energy": -17.55944880147957,
+          "variance": 0.08976415758638723
+        },
+        "objective": -22.60046079935167,
+        "orthogonality_overlap": 1.4301233543290468e-31,
+        "relative_energy_error": 0.00045025119449223106
+      },
+      "function_evaluations": 605,
+      "gradient_max_abs": 6.79950503743379e-07,
+      "initial_fidelities_to_baseline": [
+        0.7631459197227703,
+        0.768565607034575
+      ],
+      "initial_metrics": {
+        "auxiliary": {
+          "energy": -21.86590897380435,
+          "variance": 42.88006435610441
+        },
+        "glueball": {
+          "energy": -15.499627710838075,
+          "variance": 23.657950134727116
+        },
+        "objective": -19.743815219482258,
+        "orthogonality_overlap": 3.381210758614841e-32,
+        "relative_energy_error": 0.11770300081163902
+      },
+      "iterations": 600,
+      "lower_objective_observed": false,
+      "max_iterations": 600,
+      "objective_change_vs_baseline": 9.711111914612047e-09,
+      "optimizer_message": "Maximum number of iterations has been exceeded.",
+      "optimizer_status": 1,
+      "optimizer_success": false,
+      "parameter_perturbation_l2": 0.9796543398202467,
+      "scale": 0.1,
+      "seed": 20261030,
+      "trial": 3
+    }
+  ]
+}

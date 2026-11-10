@@ -9,7 +9,9 @@ import json
 import copy
 import glob
 # 导入标准的 OpenAI 库
-from openai import OpenAI
+from resource_metrics import OpenAI
+from review_protocol import BATCH_REVIEW_RULES
+from batch_validation import error_findings
 from llm_support import api_key_for_model, llm_connection_options
 from audit_report_support import publish_audit_report
 from machine_contracts import (
@@ -226,16 +228,28 @@ def apply_mapping_correction(
         )
     if "observable" in correction:
         observable_correction = correction["observable"]
-        if not isinstance(observable_correction, dict) or set(observable_correction) != {"ordered_factorizations"}:
+        if not isinstance(observable_correction, dict):
+            raise ParameterContractError("observable correction must be an object.")
+        # Existing non-term fields (for example sample_rule) are scientific
+        # mapping data too. Preserve siblings and keep term replacement indexed.
+        allowed_observable = (set(merged["observable"]) - {"terms"}) | {"ordered_factorizations"}
+        unsupported_observable = sorted(set(observable_correction) - allowed_observable)
+        if unsupported_observable:
             raise ParameterContractError(
-                "observable correction may contain only ordered_factorizations."
+                "Unsupported observable correction fields: {}. Use observable_terms "
+                "for indexed term replacements; other fields must already exist."
+                .format(", ".join(unsupported_observable))
             )
-        merged["observable"]["ordered_factorizations"] = _replace_indexed_terms(
-            merged["observable"].get("ordered_factorizations"),
-            observable_correction["ordered_factorizations"],
-            "observable.ordered_factorizations",
-            value_key="factorization",
-        )
+        metadata = {key: value for key, value in observable_correction.items()
+                    if key != "ordered_factorizations"}
+        merged["observable"] = _merge_mapping(merged["observable"], metadata)
+        if "ordered_factorizations" in observable_correction:
+            merged["observable"]["ordered_factorizations"] = _replace_indexed_terms(
+                merged["observable"].get("ordered_factorizations"),
+                observable_correction["ordered_factorizations"],
+                "observable.ordered_factorizations",
+                value_key="factorization",
+            )
     if "conserved_quantities" in correction:
         merged["conserved_quantities"] = _merge_identified_entries(
             merged.get("conserved_quantities"),
@@ -251,9 +265,33 @@ def apply_mapping_correction(
     for key in ("qubits", "physical_sector"):
         if isinstance(correction.get(key), dict):
             merged.setdefault(key, {}).update(correction[key])
-    return normalize_mapping_contract(
-        merged, parameter_contract, discretization_contract
-    )
+    try:
+        return normalize_mapping_contract(
+            merged, parameter_contract, discretization_contract
+        )
+    except ParameterContractError as error:
+        error.candidate = prepare_mapping_contract(merged, parameter_contract)
+        raise
+
+
+def replay_mapping_corrections(mapping, paths, parameter_contract, discretization_contract):
+    """Reapply paid patches locally before another reviewer/generator call."""
+    candidate = copy.deepcopy(mapping)
+    findings = []
+    for path in paths:
+        with open(path, "r", encoding="utf-8") as handle:
+            content = handle.read()
+        try:
+            candidate = apply_mapping_correction(
+                candidate, content, parameter_contract, discretization_contract
+            )
+            findings = []
+        except ParameterContractError as error:
+            findings = error_findings(error)
+            failed_candidate = getattr(error, "candidate", None)
+            if isinstance(failed_candidate, dict):
+                candidate = failed_candidate
+    return candidate, findings
 
 
 def discretization_mapping_projection(discretization_contract, parameter_contract):
@@ -343,20 +381,20 @@ class QuantumTranslatorAgent:
                         full_content += chunk.choices[0].delta.content
                 return full_content
             except Exception as e:
-                self.logger.warning(f"网络或服务器异常 (可能是 503 拥挤): {e}")
+                self.logger.warning(f"Network or server error (possibly HTTP 503): {e}")
                 if attempt < self.max_retries - 1:
                     sleep_time = 5 * (attempt + 1)
-                    self.logger.info(f"等待 {sleep_time} 秒后重试...")
+                    self.logger.info(f"Waiting {sleep_time} seconds before retrying...")
                     time.sleep(sleep_time)
                 else:
-                    self.logger.error("达到最大重试次数，调用失败。")
+                    self.logger.error("Maximum retries reached; request failed.")
                     sys.exit(1)
 
     def translate_to_quantum_language(
         self, agent2_report, parameter_contract, discretization_contract,
         raw_response_path=None,
     ):
-        self.logger.info("接收到 Agent 2 的格点化报告，开始翻译为量子计算机可执行语言 (Pauli 算符与线路)...")
+        self.logger.info("Received Agent2 lattice report; translating to Pauli operators and quantum circuits...")
         
         tb = chr(96) * 3 
         labels = parameter_contract["external_states"]["labels"]
@@ -508,7 +546,7 @@ Required envelope:
                 if final_latex_content and not final_latex_content.endswith("\n"):
                     handle.write("\n")
         
-        self.logger.info("Agent 3 量子语言翻译完成！")
+        self.logger.info("Agent3 quantum translation completed.")
         return extract_translation_response(
             final_latex_content, parameter_contract, discretization_contract
         )
@@ -556,7 +594,11 @@ local nested `hamiltonian` object and never place `terms` inside it;
 for a corrected ordered observable factorization use
 `"observable": {{"ordered_factorizations": [{{"index": N,
 "factorization": COMPLETE_FACTORIZATION}}]}}`;
-identify corrected conserved quantities by `id` and corrected circuit
+for an erroneous existing non-term observable field (such as `sample_rule`),
+include only that field under `observable`; preserve every unaffected sibling.
+Never place `terms` under `observable`: use indexed `observable_terms` instead.
+Do not introduce new observable field names.
+Identify corrected conserved quantities by `id` and corrected circuit
 definitions by their existing `id`, `name`, or `type`. Include `qubits` or
 `physical_sector` only when those fields are directly implicated. Omit every
 unchanged entry and section. This is a small stage-specific correction
@@ -567,7 +609,7 @@ physical-sector validation tests.
 Preserve every lattice-symmetry classification and mapped target eigenvalue;
 change one only when the reviewer identified a concrete error in it.
 """
-        content = self._call_model_with_retry(prompt, self.system_instruction)
+        content = self._call_model_with_retry(prompt + "\n\n" + BATCH_REVIEW_RULES, self.system_instruction)
         if raw_response_path:
             with open(raw_response_path, "w", encoding="utf-8") as handle:
                 handle.write(content)
@@ -673,12 +715,13 @@ injects schema/version/type metadata; provide only the semantic decision:
 }}
 {tb}
 """
+        prompt += "\n\n" + BATCH_REVIEW_RULES
         messages = [
             {"role": "system", "content": self.system_instruction},
             {"role": "user", "content": prompt}
         ]
         
-        self.logger.info("正在将 mapping contract 送交只读 Reviewer（单次 review）...")
+        self.logger.info("Sending the mapping contract to the read-only reviewer (one review call)...")
         full_content = ""
         model_calls = 1
         start_time = time.time()
@@ -721,9 +764,9 @@ injects schema/version/type metadata; provide only the semantic decision:
             }
             atomic_json_write(review_status_path, record)
             if blocked:
-                self.logger.error("Reviewer 发现 fatal 科学问题；mapping 保持不变。")
+                self.logger.error("Reviewer found fatal scientific issues; preserving the mapping.")
                 return render_review_audit(decision), reviewed, record
-            self.logger.info("Reviewer 只读审查完成，耗时: %.2f 秒", time.time() - start_time)
+            self.logger.info("Read-only review completed in %.2f seconds", time.time() - start_time)
             return render_review_audit(decision), reviewed, record
         except Exception as error:
             if not os.path.isfile(raw_response_path):
@@ -753,7 +796,7 @@ injects schema/version/type metadata; provide only the semantic decision:
                 "machine_chain_blocked": False,
             }
             atomic_json_write(review_status_path, record)
-            self.logger.warning("Reviewer 输出无法结构化；保留已验证 mapping 并继续: %s", error)
+            self.logger.warning("Reviewer output could not be structured; continuing with the validated mapping: %s", error)
             fallback = {
                 "verdict": "accept",
                 "findings": [{
@@ -797,7 +840,7 @@ if __name__ == "__main__":
     agent2_report_text = discretization_mapping_projection(
         discretization_contract, parameter_contract
     )
-    print("成功读取 Agent 2 格点离散化机器契约")
+    print("Loaded Agent2 lattice-discretization machine contract.")
 
     draft_file, draft_mapping_file = reusable_or_new_mapping_draft_paths(
         report_directory, contract_directory, output_tag
@@ -827,20 +870,37 @@ if __name__ == "__main__":
             expected_discretization_contract=discretization_contract,
             expected_parameter_contract=parameter_contract,
         )
-        agent3.logger.info("读取已验证 Agent3 mapping checkpoint；跳过付费翻译。")
+        agent3.logger.info("Loaded validated Agent3 mapping checkpoint; skipping paid translation.")
     else:
-        replayed_raw = latest_generator_raw_path(audit_directory, output_tag)
+        candidate_checkpoint = os.path.join(
+            audit_directory, "Agent3_RevisionCandidate_{}.json".format(output_tag)
+        )
+        replayed_raw = os.path.join(
+            audit_directory, "Agent3_GeneratorRaw_{}.txt".format(output_tag)
+        )
+        if not os.path.isfile(replayed_raw):
+            replayed_raw = None
         recovered = None
         invalid_replayed_mapping = None
         invalid_replayed_error = None
-        if replayed_raw:
+        if os.path.isfile(candidate_checkpoint):
+            with open(candidate_checkpoint, "r", encoding="utf-8") as handle:
+                invalid_replayed_mapping = json.load(handle)
+            try:
+                valid = normalize_mapping_contract(
+                    invalid_replayed_mapping, parameter_contract, discretization_contract
+                )
+                recovered = render_mapping_audit(valid), valid
+            except ParameterContractError as error:
+                invalid_replayed_error = error
+        elif replayed_raw:
             try:
                 with open(replayed_raw, "r", encoding="utf-8") as handle:
                     recovered = extract_translation_response(
                         handle.read(), parameter_contract, discretization_contract
                     )
                 agent3.logger.info(
-                    "零成本重新验证已保存的 Agent3 generator 原始响应: %s",
+                    "Revalidating saved Agent3 generator response without an API call: %s",
                     replayed_raw,
                 )
             except ParameterContractError as error:
@@ -853,7 +913,7 @@ if __name__ == "__main__":
                     )
                 invalid_replayed_error = error
                 agent3.logger.warning(
-                    "已保存的 Agent3 响应未通过预检；将只修正错误及关联项: %s",
+                    "Saved Agent3 response failed preflight; correcting findings and related entries: %s",
                     error,
                 )
         if recovered is not None:
@@ -861,10 +921,7 @@ if __name__ == "__main__":
         elif invalid_replayed_mapping is not None:
             draft_mapping_contract = invalid_replayed_mapping
             agent3_draft_latex = render_mapping_audit(draft_mapping_contract)
-            draft_preflight_findings = [{
-                "severity": "fatal",
-                "message": str(invalid_replayed_error),
-            }]
+            draft_preflight_findings = error_findings(invalid_replayed_error)
         else:
             try:
                 agent3_draft_latex, draft_mapping_contract = (
@@ -887,12 +944,9 @@ if __name__ == "__main__":
                         parameter_contract,
                     )
                 agent3_draft_latex = render_mapping_audit(draft_mapping_contract)
-                draft_preflight_findings = [{
-                    "severity": "fatal",
-                    "message": str(error),
-                }]
+                draft_preflight_findings = error_findings(error)
                 agent3.logger.warning(
-                    "Agent3 可执行性预检发现问题；将与完整科学审查合并: %s",
+                    "Agent3 executable preflight found issues; combining with full scientific review: %s",
                     error,
                 )
         if not draft_preflight_findings:
@@ -905,7 +959,33 @@ if __name__ == "__main__":
                 expected_discretization_contract=discretization_contract,
                 expected_parameter_contract=parameter_contract,
             )
-            agent3.logger.info("Agent3 已验证 mapping checkpoint 已保存。")
+            agent3.logger.info("Validated Agent3 mapping checkpoint saved.")
+
+    # A prior invocation may have paid for a usable correction that an older
+    # merger rejected. Revalidate saved patches locally instead of regenerating.
+    saved_corrections = sorted(
+        glob.glob(os.path.join(audit_directory, "Agent3_GeneratorRaw_{}_Attempt*.txt".format(output_tag))),
+        key=lambda path: int(re.search(r"_Attempt(\d+)\.txt$", path).group(1)),
+    )
+    if saved_corrections:
+        draft_mapping_contract, draft_preflight_findings = replay_mapping_corrections(
+            draft_mapping_contract, saved_corrections, parameter_contract, discretization_contract
+        )
+        atomic_json_write(os.path.join(audit_directory, "Agent3_CorrectionReplay_{}.json".format(output_tag)), {
+            "raw_response_paths": saved_corrections,
+            "status": "needs_revision" if draft_preflight_findings else "validated",
+            "findings": draft_preflight_findings,
+        })
+        if not draft_preflight_findings:
+            agent3_draft_latex = render_mapping_audit(draft_mapping_contract)
+            with open(draft_file, "w", encoding="utf-8") as handle:
+                handle.write(agent3_draft_latex)
+            save_machine_contract(
+                draft_mapping_contract, draft_mapping_file, validate_mapping_contract,
+                expected_discretization_contract=discretization_contract,
+                expected_parameter_contract=parameter_contract,
+            )
+        agent3.logger.info("Replayed %d saved corrections offline; %d findings remain.", len(saved_corrections), len(draft_preflight_findings))
 
     # 2. 运行 Agent 3.5 (Reviewer). At most two bounded local corrections
     # are allowed; the complete mapping is never regenerated here.
@@ -949,7 +1029,7 @@ if __name__ == "__main__":
         }
         atomic_json_write(initial_reviewer_status_file, reviewer_record)
         agent3.logger.warning(
-            "Agent3 reviewer 发现 fatal 问题；执行第 %d/%d 次局部关联项修正。",
+            "Agent3 reviewer found fatal issues; applying related-entry correction %d/%d.",
             revision_number, max_local_revisions,
         )
         try:
@@ -961,13 +1041,38 @@ if __name__ == "__main__":
                 reviewer_record.get("findings", []),
                 raw_response_path=revision_raw_file,
             )
-        except Exception as error:
-            raise SystemExit(
-                "Agent3 automatic revision failed deterministic validation: {}. "
-                "Inspect {} and {}.".format(
-                    error, initial_reviewer_status_file, revision_raw_file
+        except ParameterContractError as error:
+            reviewer_record["automatic_revision"]["status"] = "validation_failed"
+            reviewer_record["automatic_revision"]["remaining_findings"] = error_findings(error)
+            reviewer_record["findings"] = reviewer_record.get("findings", []) + error_findings(error)
+            atomic_json_write(initial_reviewer_status_file, reviewer_record)
+            revision_count = revision_number
+            candidate = getattr(error, "candidate", None)
+            if isinstance(candidate, dict):
+                draft_mapping_contract = candidate
+                atomic_json_write(os.path.join(
+                    audit_directory, "Agent3_RevisionCandidate_{}.json".format(output_tag)
+                ), candidate)
+                agent3.logger.warning("Issues remain after correction; batching all remaining findings for the next round: %s", error)
+                if revision_count < max_local_revisions:
+                    reviewer_raw_file, reviewer_status_file = next_review_paths(
+                        audit_directory, "Agent3", output_tag
+                    )
+                continue
+            with open(revision_raw_file, "r", encoding="utf-8") as handle:
+                previous_patch = handle.read()
+            reviewer_record["findings"].append({
+                "severity": "fatal",
+                "message": "The previous correction could not be merged. Correct its "
+                           "envelope and every known finding together, preserving all "
+                           "valid intended changes:\n" + previous_patch,
+            })
+            atomic_json_write(initial_reviewer_status_file, reviewer_record)
+            if revision_count < max_local_revisions:
+                reviewer_raw_file, reviewer_status_file = next_review_paths(
+                    audit_directory, "Agent3", output_tag
                 )
-            )
+            continue
         # The corrected, validated mapping becomes the paid-stage checkpoint.
         with open(draft_file, "w", encoding="utf-8") as handle:
             handle.write(agent3_draft_latex)
@@ -1024,8 +1129,8 @@ if __name__ == "__main__":
         status_filename=f"Agent3_AuditStatus_{output_tag}.json",
     )
     final_file = audit_record["report_path"]
-    reviewer.logger.info(f"格点化终稿已保存至: {final_file}")
-    reviewer.logger.info("参数契约保持由 Agent2 单独拥有；Agent3 不再复制。")
+    reviewer.logger.info(f"Final lattice report saved to: {final_file}")
+    reviewer.logger.info("Agent2 retains sole ownership of the parameter contract; Agent3 does not duplicate it.")
     write_stage_output_manifest(
         args.output_manifest,
         "agent3",

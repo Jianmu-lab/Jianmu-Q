@@ -1,0 +1,123 @@
+{
+  "convergence": {
+    "details": {
+      "charge_commutator_basis": "Every Hamiltonian hopping has one creation and one annihilation; Coulomb terms contain only number operators",
+      "charge_commutator_residual": 0.0,
+      "convention": "gamma^- = gamma^0-gamma^1; beta*gamma^- = 1-alpha; normalization 1",
+      "dmrg_scans_sweeps_bond_cutoff": [
+        [
+          10.0,
+          40.0,
+          1e-08
+        ],
+        [
+          20.0,
+          100.0,
+          1e-10
+        ],
+        [
+          32.0,
+          200.0,
+          1e-12
+        ]
+      ],
+      "energy_changes": {
+        "(0, 0)": 2.3075408250861074e-10,
+        "(0, 1)": 4.313873702699311e-10
+      },
+      "gauss_residual": 0.0,
+      "gauss_residual_basis": "Exact link elimination, including charge-dependent boundary fluxes",
+      "observable_scan_differences": [
+        8.226514756563774e-05,
+        5.947195756174997e-09,
+        0.0,
+        7.183108059828279e-09,
+        8.227000468830574e-05
+      ],
+      "quadrature_nodes": [
+        8,
+        12
+      ],
+      "time_taylor_orders": [
+        20,
+        30
+      ],
+      "tolerances": {
+        "energy_change": 2e-05,
+        "energy_variance": 2e-06,
+        "observable_uncertainty": 2e-05
+      },
+      "wilson_taylor_orders": [
+        12,
+        18
+      ]
+    },
+    "passed": false
+  },
+  "energy_variance": 5.331912689143792e-11,
+  "ground_state_energy": -8.146728168233993,
+  "method": "itensor_mps",
+  "observable_samples": [
+    {
+      "observable_imag": -0.05151252363778659,
+      "observable_real": 0.18554841990012028,
+      "sample_id": "sample_0000",
+      "sample_values": {
+        "z_index": -2
+      },
+      "uncertainty_imag": 8.228516216962719e-05,
+      "uncertainty_real": 8.228516216962719e-05
+    },
+    {
+      "observable_imag": -0.21515762466887614,
+      "observable_real": 0.1369057275091482,
+      "sample_id": "sample_0001",
+      "sample_values": {
+        "z_index": -1
+      },
+      "uncertainty_imag": 2.5961799745615072e-08,
+      "uncertainty_real": 2.5961799745615072e-08
+    },
+    {
+      "observable_imag": -0.29191060311973205,
+      "observable_real": -0.07482751343948764,
+      "sample_id": "sample_0002",
+      "sample_values": {
+        "z_index": 0
+      },
+      "uncertainty_imag": 2.0014603989440074e-08,
+      "uncertainty_real": 2.0014603989440074e-08
+    },
+    {
+      "observable_imag": -0.12276512345076973,
+      "observable_real": -0.22352785258779992,
+      "sample_id": "sample_0003",
+      "sample_values": {
+        "z_index": 1
+      },
+      "uncertainty_imag": 2.7197712049268354e-08,
+      "uncertainty_real": 2.7197712049268354e-08
+    },
+    {
+      "observable_imag": 0.04410040376400452,
+      "observable_real": -0.1874484207476465,
+      "sample_id": "sample_0004",
+      "sample_values": {
+        "z_index": 2
+      },
+      "uncertainty_imag": 8.229001929229519e-05,
+      "uncertainty_real": 8.229001929229519e-05
+    }
+  ],
+  "reference_schema_version": "1.0",
+  "state_results": {
+    "phi": {
+      "energy": -8.146728168233993,
+      "energy_variance": 5.331912689143792e-11
+    },
+    "psi": {
+      "energy": -6.58187647328201,
+      "energy_variance": 0.0
+    }
+  }
+}

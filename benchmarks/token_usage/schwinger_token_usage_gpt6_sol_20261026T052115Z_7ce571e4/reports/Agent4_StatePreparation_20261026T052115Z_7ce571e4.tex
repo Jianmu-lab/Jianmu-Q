@@ -1,0 +1,117 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+
+\section*{(0) Hamiltonian, targets, encoding, and sector}
+The authoritative Hamiltonian is the supplied ten-qubit Pauli sum at
+\(a=1,\ L=5,\ g=m=0.5,\ r=1\), with mode \(n=2t+u\)
+(\(t=0,\ldots,4;\ u=0,1\)) and Pauli strings written from qubit 9 to
+qubit 0. Both targets have \(Q=0\), equivalently five occupied modes:
+\(\phi\) is energy level 0 and \(\psi\) is level 1 within the same
+252-dimensional sector. They require orthogonal references followed by
+one shared unitary, not identification as equivalent states. Gauss's
+law is already eliminated exactly and holds on the full mapped Fock
+space.
+
+\section*{(1) Literature candidates and applicability}
+The quantum-number-resolving, shared-unitary multistate construction in
+\texttt{arXiv-2606.22602v1/GPDs\_v2.tex}, ``Preparation of hadronic
+state,'' equations for \(U(\theta)\) and the multistate loss, supports
+the shared-unitary choice. Its periodic, momentum-resolved lattice
+Schwinger model is not this open, two-component Wilson discretization:
+its reference states and four Hamiltonian blocks cannot be transplanted.
+The staggered-fermion wavepacket preparation in
+\texttt{arXiv-2401.08044v2/main\_v6.tex}, ``Hadron Wavepacket
+Preparation,'' equation for \(H_{\rm ad}(t)\), has a different target
+and discretization and is incompatible as a state-preparation layer
+here. The SU(2) staggered theory in
+\texttt{arXiv-2102.08920v3/main.tex}, ``Results: SU(2) gauge
+theory,'' equation for \(H_l\), differs in gauge group and encoding.
+The reported SC-ADAPT vacuum results in
+\texttt{arXiv-2308.04481v3/Schwinger-v5.tex}, ``Building Scalable State
+Preparation Quantum Circuits using SC-ADAPT-VQE with Classical
+Computing,'' Table \texttt{Echifmp5gp3}, do not supply in the extracted
+passage a transferable, complete Wilson-fermion gate layer. No
+literature circuit is claimed as a direct match. The selected gate
+layer below is a proposed Hamiltonian-local baseline; the
+shared-unitary multistate organization is adapted from the first
+source.
+
+\section*{(2) Orthogonal references}
+Start both circuits in \(\lvert0101010101\rangle\), whose occupied
+qubits are \(0,2,4,6,8\). On every site apply
+\(R_{XX}^{(2t,2t+1)}(\pi/4)\),
+\(R_{YY}^{(2t,2t+1)}(\pi/4)\), and \(S^\dagger_{2t+1}\), in that
+order. This produces the product of local
+\((\lvert10\rangle-\lvert01\rangle)/\sqrt2\) states, with occupation
+notation ordered by \((2t,2t+1)\); it is the \(\phi\) reference.
+For the \(\psi\) reference additionally apply \(Z_5\), a
+number-preserving, central-site local excitation. The two references
+are normalized, orthogonal, and have exactly five occupations. Both
+receive the identical ordered layer and parameters.
+
+\section*{(3) Selected scalable layer and ordering}
+For each depth \(d\), first visit all nine adjacent mode pairs
+\((n,n+1)\), \(n=0,\ldots,2L-2\), applying
+\(R_{XX}(\theta_{d,n})R_{YY}(\theta_{d,n})\).
+These are the five onsite and four nearest cross-site hopping pairs of
+the mapped Hamiltonian. Then, for \(t=0,\ldots,L-2\), apply
+\(R_{ZZ}^{(2t+1,2t+2)}(\lambda_{d,t})\).
+No parameters are shared between distinct pairs; the entire layer,
+including its order, is shared between \(\phi\) and \(\psi\).
+Qiskit rotations mean \(R_{PP}(\alpha)=\exp(-i\alpha P\otimes P/2)\).
+
+\section*{(3a) Compilation and symmetry self-audit}
+There is no orbital, Fourier, Bogoliubov, or other custom basis
+transform. Each displayed rotation has a standard invertible
+Pauli-rotation decomposition. Every \(XX+YY\) pair commutes with
+\(Z_n+Z_{n+1}\); each \(ZZ\) gate commutes with total \(Q\).
+Consequently every gate \emph{pair} representing a hopping generator,
+each \(ZZ\) gate, and their complete ordered layer preserve \(Q=0\)
+for arbitrary parameters. The references do too. These adjacent
+Jordan--Wigner hopping pairs need no intervening parity string.
+The mapped Gauss operators are identically zero, so the references
+and complete layer satisfy them exactly without a penalty or
+projection. Repeated nearest-neighbor hopping and density-entangling
+layers are not confined to a fixed local-occupation pattern; their
+noncommuting generators provide orbital mixing and non-Gaussian
+correlations within the five-particle sector. Finite depth is an
+approximation, not a claim of exact eigenstate reachability.
+
+\section*{(4) Cost and depth}
+The selected \(D_{\rm ans}=1\) layer has 13 independent parameters
+and 13 generator instances at \(L=5\): nine hopping and four \(ZZ\).
+Using two CNOTs per adjacent two-qubit Pauli rotation gives 44 CNOTs
+and 22 parameterized \(R_Z\) rotations, plus local Pauli-basis gates;
+maximum control arity is one. The minimum viable baseline is this
+same selected layer. An expanded candidate that directly adds all
+eight distance-two, parity-string same-spin kinetic generators would
+have 21 parameters and, under the same Pauli-ladder estimate, 108
+CNOTs per layer. It offers direct first-layer representation of those
+Hamiltonian terms, but no established invariant or reachability
+obstruction requires that extra cost initially.
+
+Per layer, gate count and parameters scale as \(O(L)\); a serial
+schedule has \(O(L)\) depth before connectivity-dependent
+parallelization. Test \(D_{\rm ans}=1,2,3\) initially: a 44-CNOT layer
+makes these shallow depths more informative than starting with a
+large pool. Depth \(D+1\) is exactly depth \(D\) followed by one
+newly parameterized, identically ordered layer; further depths may
+be appended if needed.
+
+\section*{(4a) Finite-lattice symmetry strategy}
+For both states, vector charge \(Q=0\) and the mapped local Gauss
+relations are exact circuit constraints. Time translations, charge
+conjugation, reflection, time reversal, \(PT\), and \(CP\) are
+diagnostic only: their target eigenvalues are unspecified and the
+ordered layer is not asserted to preserve them. Open boundaries
+break spatial translations, and axial charge is not conserved; neither
+is imposed.
+
+\section*{(5) Adapter handoff}
+Prepare the two stated orthogonal references, then append the same
+parameterized adjacent-hopping/adjacent-\(ZZ\) layers in the specified
+order. Return each finite unitary circuit and its ordered parameters;
+the circuit has an inverse and an exact mathematical controlled form.
+
+\end{document}

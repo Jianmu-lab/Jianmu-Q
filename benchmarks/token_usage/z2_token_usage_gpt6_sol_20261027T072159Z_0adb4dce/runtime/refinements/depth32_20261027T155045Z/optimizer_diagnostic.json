@@ -1,0 +1,291 @@
+{
+  "source_result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/depth32_20261027T155045Z/result.json",
+  "baseline": [
+    {
+      "energy": -25.120966724592474,
+      "variance": 0.03989873413206624
+    },
+    {
+      "energy": -17.559448978003402,
+      "variance": 0.08976837927048109
+    }
+  ],
+  "gradient": {
+    "max_abs": 1.0602049648486891e-07,
+    "l2": 5.377116078627247e-07,
+    "target_gtol": 1e-08
+  },
+  "directional_gradient_checks": [
+    {
+      "direction": 0,
+      "step": 0.01,
+      "analytic": -5.377116078627247e-07,
+      "finite_difference": 4.255219536730692e-05,
+      "difference": 4.3089906975169644e-05
+    },
+    {
+      "direction": 0,
+      "step": 0.001,
+      "analytic": -5.377116078627247e-07,
+      "finite_difference": -1.0679812589842186e-07,
+      "difference": 4.309134819643028e-07
+    },
+    {
+      "direction": 0,
+      "step": 0.0001,
+      "analytic": -5.377116078627247e-07,
+      "finite_difference": -5.329425789568631e-07,
+      "difference": 4.769028905861533e-09
+    },
+    {
+      "direction": 0,
+      "step": 1e-05,
+      "analytic": -5.377116078627247e-07,
+      "finite_difference": -5.39301936441916e-07,
+      "difference": 1.5903285791913636e-09
+    },
+    {
+      "direction": 0,
+      "step": 1e-06,
+      "analytic": -5.377116078627247e-07,
+      "finite_difference": -5.542233338928781e-07,
+      "difference": 1.6511726030153468e-08
+    },
+    {
+      "direction": 1,
+      "step": 0.01,
+      "analytic": 3.3527478359418274e-08,
+      "finite_difference": -1.9173306498032616e-06,
+      "difference": 1.95085812816268e-06
+    },
+    {
+      "direction": 1,
+      "step": 0.001,
+      "analytic": 3.3527478359418274e-08,
+      "finite_difference": 1.3999468251313374e-08,
+      "difference": 1.95280101081049e-08
+    },
+    {
+      "direction": 1,
+      "step": 0.0001,
+      "analytic": 3.3527478359418274e-08,
+      "finite_difference": 3.2933655802480644e-08,
+      "difference": 5.938225569376307e-10
+    },
+    {
+      "direction": 1,
+      "step": 1e-05,
+      "analytic": 3.3527478359418274e-08,
+      "finite_difference": 3.2507330161024584e-08,
+      "difference": 1.0201481983936908e-09
+    },
+    {
+      "direction": 1,
+      "step": 1e-06,
+      "analytic": 3.3527478359418274e-08,
+      "finite_difference": 1.4210854715202004e-08,
+      "difference": 1.931662364421627e-08
+    },
+    {
+      "direction": 2,
+      "step": 0.01,
+      "analytic": -2.6718571082279376e-08,
+      "finite_difference": -5.629245514171544e-06,
+      "difference": 5.602526943089264e-06
+    },
+    {
+      "direction": 2,
+      "step": 0.001,
+      "analytic": -2.6718571082279376e-08,
+      "finite_difference": -8.273914886558487e-08,
+      "difference": 5.6020577783305494e-08
+    },
+    {
+      "direction": 2,
+      "step": 0.0001,
+      "analytic": -2.6718571082279376e-08,
+      "finite_difference": -2.7284841053187847e-08,
+      "difference": 5.662699709084714e-10
+    },
+    {
+      "direction": 2,
+      "step": 1e-05,
+      "analytic": -2.6718571082279376e-08,
+      "finite_difference": -2.4336088699783428e-08,
+      "difference": 2.3824823824959477e-09
+    },
+    {
+      "direction": 2,
+      "step": 1e-06,
+      "analytic": -2.6718571082279376e-08,
+      "finite_difference": -5.5067062021407764e-08,
+      "difference": 2.834849093912839e-08
+    },
+    {
+      "direction": 3,
+      "step": 0.01,
+      "analytic": 2.671704017059085e-08,
+      "finite_difference": -1.5888574722566773e-05,
+      "difference": 1.5915291762737365e-05
+    },
+    {
+      "direction": 3,
+      "step": 0.001,
+      "analytic": 2.671704017059085e-08,
+      "finite_difference": -1.3244871865936148e-07,
+      "difference": 1.5916575882995232e-07
+    },
+    {
+      "direction": 3,
+      "step": 0.0001,
+      "analytic": 2.671704017059085e-08,
+      "finite_difference": 2.5472957076999592e-08,
+      "difference": 1.2440830935912588e-09
+    },
+    {
+      "direction": 3,
+      "step": 1e-05,
+      "analytic": 2.671704017059085e-08,
+      "finite_difference": 2.788880237858393e-08,
+      "difference": 1.1717622079930785e-09
+    },
+    {
+      "direction": 3,
+      "step": 1e-06,
+      "analytic": 2.671704017059085e-08,
+      "finite_difference": 3.730349362740526e-08,
+      "difference": 1.058645345681441e-08
+    }
+  ],
+  "steepest_descent_line": [
+    {
+      "step": 1,
+      "objective_change": 11.81950080596976
+    },
+    {
+      "step": 0.1,
+      "objective_change": 0.18418982963042296
+    },
+    {
+      "step": 0.01,
+      "objective_change": 0.0018472430103706472
+    },
+    {
+      "step": 0.001,
+      "objective_change": 1.846899149171577e-05
+    },
+    {
+      "step": 0.0001,
+      "objective_change": 1.846378054892739e-07
+    },
+    {
+      "step": 1e-05,
+      "objective_change": 1.8415278191241669e-09
+    },
+    {
+      "step": 1e-06,
+      "objective_change": 1.7926993223227328e-11
+    },
+    {
+      "step": 1e-07,
+      "objective_change": 1.4921397450962104e-13
+    },
+    {
+      "step": 1e-08,
+      "objective_change": 0.0
+    }
+  ],
+  "reverse_vs_exact_state_derivative_max_error": 1.3637203345739923e-14,
+  "tangent_singular_values": {
+    "max": 2.248656241299395,
+    "min": 0.0006070521182859733,
+    "condition": 3704.2227076787603,
+    "below_1e_6": 0,
+    "below_1e_8": 0
+  },
+  "local_optimizer_trials": [
+    {
+      "method": "BFGS",
+      "success": false,
+      "message": "Desired error not necessarily achieved due to precision loss.",
+      "nit": 1,
+      "objective_change": 0.0,
+      "gradient_max_abs": 8.932247601051331e-08,
+      "seconds": 1.0571660995483398,
+      "states": [
+        {
+          "energy": -25.120966724638635,
+          "variance": 0.039898733415270726
+        },
+        {
+          "energy": -17.559448977911078,
+          "variance": 0.0897683802040774
+        }
+      ]
+    },
+    {
+      "method": "L-BFGS-B",
+      "success": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "nit": 2,
+      "objective_change": -3.552713678800501e-14,
+      "gradient_max_abs": 1.0093990984011945e-07,
+      "seconds": 4.50277304649353,
+      "states": [
+        {
+          "energy": -25.120966724821574,
+          "variance": 0.039898730570143925
+        },
+        {
+          "energy": -17.559448977545298,
+          "variance": 0.08976838390236708
+        }
+      ]
+    }
+  ],
+  "local_curvature": {
+    "finite_difference_step": 0.0001,
+    "antisymmetry_max": 1.33396982696099e-10,
+    "smallest_eigenvalues": [
+      1.2205737999554965e-05,
+      6.331599151574814e-05,
+      8.71052713929543e-05,
+      0.00011344510661815393,
+      0.00014383692808828892,
+      0.0002248747404322845,
+      0.00026272291121789965,
+      0.0003033414169237763,
+      0.00036571110216013794,
+      0.00039811380225637794
+    ],
+    "largest_eigenvalue": 97.52100025669283,
+    "negative_below_1e_5": 0,
+    "minimum_curvature_direction_probes": [
+      {
+        "step": -0.1,
+        "objective_change": 6.342392566693889e-08
+      },
+      {
+        "step": -0.01,
+        "objective_change": 6.048352929610701e-10
+      },
+      {
+        "step": -0.001,
+        "objective_change": 5.439204642243567e-12
+      },
+      {
+        "step": 0.001,
+        "objective_change": 6.760814130757353e-12
+      },
+      {
+        "step": 0.01,
+        "objective_change": 6.159623922030733e-10
+      },
+      {
+        "step": 0.1,
+        "objective_change": 6.092217930131483e-08
+      }
+    ],
+    "seconds": 149.1360788345337
+  }
+}

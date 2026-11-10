@@ -1,0 +1,75 @@
+{
+  "bra": {
+    "kind": "sector_eigenstate",
+    "level_index": 0,
+    "quantum_numbers": {
+      "charge": 0
+    }
+  },
+  "continuum_conventions": {
+    "lightcone": {
+      "coordinate_definition": "x^plus/minus=x^0 plus/minus x^1",
+      "gamma_definition": "gamma^plus/minus=gamma^0 plus/minus gamma^1",
+      "normalization": 1.0
+    }
+  },
+  "hardware_mode": "full_d1_nt1",
+  "hardware_validation": true,
+  "ket": {
+    "kind": "sector_eigenstate",
+    "level_index": 1,
+    "quantum_numbers": {
+      "charge": 0
+    }
+  },
+  "llm": "gpt-6-sol",
+  "model": "Schwinger model",
+  "observable": {
+    "components": [
+      "real",
+      "imag"
+    ],
+    "coordinate_convention": "lattice_indices",
+    "expression": "\\bar{\\psi}(z n) W(z n,0) \\gamma^- \\psi(0), n^mu=(1,1), gamma^- = gamma^0 - gamma^1",
+    "maximum_points": 10000,
+    "operators": [
+      {
+        "id": "bar_psi_zn",
+        "operator": "\\bar{\\psi}",
+        "position": {
+          "t_index": "z_index",
+          "x_index": "z_index"
+        }
+      },
+      {
+        "id": "psi_0",
+        "operator": "\\psi",
+        "position": {
+          "t_index": 0,
+          "x_index": 0
+        }
+      }
+    ],
+    "ordering": "as_written",
+    "position_grid": {
+      "z_index": [
+        "-2:2"
+      ]
+    },
+    "transporters": [
+      {
+        "from": "psi_0",
+        "id": "wilson line",
+        "path": "straight lattice path",
+        "to": "bar_psi_zn"
+      }
+    ]
+  },
+  "parameters": {
+    "bare coupling: g": 0.5,
+    "bare mass: m": 0.5,
+    "lattice spacing: a": 1,
+    "number of lattice site: L": 5
+  },
+  "through": "final_report"
+}

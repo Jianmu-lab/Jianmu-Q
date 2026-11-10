@@ -1,0 +1,15 @@
+{
+  "all_glueball_thresholds_passed": false,
+  "elapsed_seconds": 159.77072191610932,
+  "iteration": 1200,
+  "metrics": {
+    "energy": -17.566562379837602,
+    "loss": -17.56656237953429,
+    "overlap_with_vacuum": 4.177880340682135e-12,
+    "relative_energy_error": 4.531960801316735e-05,
+    "variance": 0.012403214964876952
+  },
+  "pid": 97106,
+  "result": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/runtime/refinements/vqd32_20261028T052127Z/result.json",
+  "status": "completed"
+}

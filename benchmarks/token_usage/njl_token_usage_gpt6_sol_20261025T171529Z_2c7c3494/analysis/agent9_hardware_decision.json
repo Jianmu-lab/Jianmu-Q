@@ -1,0 +1,5 @@
+{
+  "decision": "do_not_submit",
+  "reason": "No single backend is supported as capable of a meaningful comparison for all five samples: the small or cancelling ideal signals are vulnerable to the reported circuit errors, and the artifact lacks the per-recipe uncertainty and noise evidence needed to establish their survival.",
+  "selected_deployments": []
+}

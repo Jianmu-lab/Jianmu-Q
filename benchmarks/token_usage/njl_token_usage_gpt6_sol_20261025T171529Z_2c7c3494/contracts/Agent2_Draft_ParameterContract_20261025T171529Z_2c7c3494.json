@@ -1,0 +1,208 @@
+{
+  "constraints": [
+    {
+      "applies_when": "always",
+      "id": "geometry_and_insertions",
+      "parameters": [
+        "number of lattice site: L",
+        "lattice spacing: a"
+      ],
+      "reason": "All supplied insertions must exist without periodic identification or coordinate rescaling.",
+      "requirement": "Use the specified centered open-chain site indices and require each observable spatial index to belong to those site indices; physical insertion time and position are each z*a.",
+      "severity": "fatal"
+    },
+    {
+      "applies_when": "always",
+      "id": "wilson_open_boundary",
+      "parameters": [
+        "Wilson parameter: r",
+        "lattice spacing: a"
+      ],
+      "reason": "This is the selected finite open-boundary second-derivative operator.",
+      "requirement": "Retain onsite Wilson coefficient r/a at every site, including endpoints, and Wilson hopping -r/(2*a) only on retained nearest-neighbor links.",
+      "severity": "fatal"
+    },
+    {
+      "applies_when": "always",
+      "id": "charge_sector_path",
+      "parameters": [],
+      "reason": "The ordered two-insertion observable visits an intermediate charge sector.",
+      "requirement": "Select the zero-based level-1 hadron within Q_lat=0; do not substitute the unrestricted ground state. Define evolution after the annihilation insertion in Q_lat=q-1 for each external state of charge q, without imposing Q_lat=0 on the vacuum.",
+      "severity": "fatal"
+    },
+    {
+      "applies_when": "always",
+      "id": "unshifted_hamiltonian_and_direct_composite",
+      "parameters": [
+        "bare coupling: g",
+        "bare quark mass: m"
+      ],
+      "reason": "Neither Hamiltonian coefficients nor the observable may depend on an unknown interacting-vacuum expectation value.",
+      "requirement": "Use the direct finite-CAR B_j^2 and the unshifted Hamiltonian; implement vacuum subtraction only between the two external-state matrix elements.",
+      "severity": "fatal"
+    }
+  ],
+  "discretizations": [
+    {
+      "parameter_references": [
+        "lattice spacing: a",
+        "number of lattice site: L"
+      ],
+      "scheme": "centered open spatial chain; continuous exact Hamiltonian time",
+      "sector": "spacetime",
+      "settings": {
+        "coordinate_rule": "For lattice index z, t=z*a and x=z*a in units c=1; exact Hamiltonian real-time evolution is used.",
+        "independent_gauge_constraint_count": 0,
+        "nearest_neighbor_link_count": 4,
+        "nearest_neighbor_link_indices": "j=-2,-1,0,1 for link (j,j+1)",
+        "plaquette_count": 0,
+        "site_indices": "j=-2,-1,0,1,2",
+        "spatial_boundary_condition": "open; fields outside the retained sites are zero for spatial differences",
+        "spatial_dimension": 1,
+        "vertex_count": 5
+      },
+      "truncation": {
+        "reason": "",
+        "scheme": "none",
+        "settings": {}
+      }
+    },
+    {
+      "parameter_references": [
+        "bare coupling: g",
+        "bare quark mass: m",
+        "lattice spacing: a",
+        "Wilson parameter: r"
+      ],
+      "scheme": "two-component centered-difference Wilson fermions with direct local scalar four-fermion composite and Jordan-Wigner encoding",
+      "sector": "fermion",
+      "settings": {
+        "charge_operator": "Q_lat=sum_{j=-2}^{2}(n_{j,0}+n_{j,1}-1)",
+        "fermionic_mode_count": 10,
+        "gamma_0": "sigma_1",
+        "gamma_0_gamma_1": "sigma_3",
+        "gamma_0_gamma_minus": "identity-sigma_3",
+        "gamma_1": "-i*sigma_2",
+        "local_composite_prescription": "B_j^2 evaluated directly in the finite CAR algebra; no normal ordering or interacting-vacuum counterterm",
+        "mode_index": "p=2*(j+2)+s",
+        "spinor_component_indices": "s=0,1",
+        "wilson_boundary_prescription": "Full onsite r/a at every retained site; Wilson hopping -r/(2*a) on each retained nearest-neighbor link."
+      },
+      "truncation": {
+        "reason": "A fermionic mode's two-dimensional occupation space is exact.",
+        "scheme": "none",
+        "settings": {
+          "local_mode_occupation": [
+            0,
+            1
+          ]
+        }
+      }
+    }
+  ],
+  "external_states": {
+    "definitions": {
+      "hadron": "Quantum-number-sector eigenstate; level_index=1; quantum_numbers={\"charge\": 0}",
+      "vacuum": "Ground state / vacuum"
+    },
+    "equivalent_groups": [],
+    "labels": [
+      "hadron",
+      "vacuum"
+    ]
+  },
+  "model": {
+    "gauge_structure": "none",
+    "name": "one flavor NJL model in 1+1-dimensional spacetime",
+    "spacetime_dimension": "1+1"
+  },
+  "parameters": [
+    {
+      "domain": {},
+      "immutable": true,
+      "name": "bare coupling: g",
+      "required_for_run": true,
+      "role": "Coefficient of the continuum scalar four-fermion interaction.",
+      "selected_value": 0.5,
+      "source_ref": "/user_input/parameters/bare coupling: g",
+      "symbol": "g",
+      "type": "real",
+      "unit": null
+    },
+    {
+      "domain": {},
+      "immutable": true,
+      "name": "bare quark mass: m",
+      "required_for_run": true,
+      "role": "Continuum bare fermion mass.",
+      "selected_value": 0.5,
+      "source_ref": "/user_input/parameters/bare quark mass: m",
+      "symbol": "m",
+      "type": "real",
+      "unit": null
+    },
+    {
+      "domain": {
+        "exclusive_minimum": 0
+      },
+      "immutable": true,
+      "name": "lattice spacing: a",
+      "required_for_run": true,
+      "role": "Spatial spacing and the scale of insertion-coordinate indices.",
+      "selected_value": 1,
+      "source_ref": "/user_input/parameters/lattice spacing: a",
+      "symbol": "a",
+      "type": "real",
+      "unit": null
+    },
+    {
+      "domain": {},
+      "immutable": true,
+      "name": "number of lattice site: L",
+      "required_for_run": true,
+      "role": "Number of spatial sites.",
+      "selected_value": 5,
+      "source_ref": "/user_input/parameters/number of lattice site: L",
+      "symbol": "L",
+      "type": "integer",
+      "unit": null
+    },
+    {
+      "domain": {},
+      "name": "Wilson parameter: r",
+      "required_for_run": true,
+      "role": "Chosen spatial Wilson second-derivative coefficient.",
+      "selected_value": 1,
+      "symbol": "r",
+      "type": "real",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.1",
+  "validation_obligations": [
+    {
+      "description": "The Q_lat=0 sector is nonempty and contains a zero-based level-1 Hamiltonian eigenstate.",
+      "id": "hadron_sector_exists",
+      "severity": "fatal",
+      "stage": "post_construction"
+    },
+    {
+      "description": "Each requested state is an eigenstate meeting its stated ground-state or sector-level definition; any degeneracy affecting a named state's identity requires resolution without assigning an unprovided discrete-symmetry eigenvalue.",
+      "id": "external_state_resolution",
+      "severity": "fatal",
+      "stage": "post_construction"
+    },
+    {
+      "description": "For each external-state charge q, the lattice operators and Hamiltonian are defined on the q-1 sector visited between the ordered insertions, and the second insertion returns to q.",
+      "id": "insertion_sector_support",
+      "severity": "fatal",
+      "stage": "post_construction"
+    },
+    {
+      "description": "The constructed finite Hamiltonian commutes with Q_lat.",
+      "id": "finite_charge_conservation",
+      "severity": "fatal",
+      "stage": "post_construction"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "outputs": {
+    "audit_status": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/audit/Agent1_AuditStatus_20261027T072159Z_0adb4dce.json"
+    },
+    "report": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/reports/Agent1_Verified_Report_20261027T072159Z_0adb4dce.tex"
+    },
+    "theory_contract": {
+      "path": "benchmarks/token_usage/z2_token_usage_gpt6_sol_20261027T072159Z_0adb4dce/contracts/Agent1_TheoryContract_20261027T072159Z_0adb4dce.json"
+    }
+  },
+  "stage": "agent1",
+  "stage_output_schema_version": "1.0",
+  "status": "completed"
+}
